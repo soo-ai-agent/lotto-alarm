@@ -1,8 +1,16 @@
+import { Dimensions } from 'react-native';
 import { palette, radius, space, type as typeScale } from '../../design/tokens';
 import type { Theme } from '../../design/tokens';
 
 const SLOT_SIZE = 38;
 const TAB_SIZE = 40;
+const GRID_COLUMNS = 7;
+const GRID_GAP = space.sm;
+
+/** 1~45 를 한 줄에 7칸씩. 세로 고정이라 진입 시 폭 한 번만 읽는다 */
+const KEY_SIZE = Math.floor(
+  (Dimensions.get('window').width - space.xl * 2 - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS,
+);
 
 export const manualStyles = (theme: Theme) => ({
   screen: { flex: 1, backgroundColor: theme.bg },
@@ -59,11 +67,12 @@ export const manualStyles = (theme: Theme) => ({
   keyGrid: {
     flexDirection: 'row' as const,
     flexWrap: 'wrap' as const,
-    gap: space.sm,
+    gap: GRID_GAP,
     paddingHorizontal: space.xl,
     paddingTop: space.xl - 4,
   },
   slotSize: SLOT_SIZE,
+  keySize: KEY_SIZE,
   ctaWrap: { paddingHorizontal: 20, paddingBottom: 30 },
   cta: (isEnabled: boolean) => ({
     alignItems: 'center' as const,

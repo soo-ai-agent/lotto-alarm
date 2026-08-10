@@ -16,12 +16,13 @@ BFF 도입 시 `src/api/draw.ts` 와 `src/services/drawService.ts` 의 변환부
 | `src/services` 결과 enum·ServiceError | 완료 + drawService 테스트 |
 | `src/hooks` useTicketStore·useDrawCheck·useHome | 완료 |
 | `src/enums` 도메인·결과·메시지 | 완료 |
-| `src/components` Ball·GameResult | 완료 |
+| `src/components` Ball·GameResult·홈 조각·축하 연출 | 완료 |
 | `src/design` 토큰·테마 | 완료 |
 | `src/ads` 배너·전면 | 완료 (실 광고 단위 ID만 채우면 됨) |
 | `app/_layout.tsx`·`app/index.tsx`·`app/onboarding.tsx` | 완료 (스플래시 유지 → 첫 실행 판정 → 온보딩) |
-| `app/home.tsx` 홈 | 구현됨 (`useHome`) — 지난 회차 허이로·이번 회차·인라인 재시도·배너 |
+| `app/home.tsx` 홈 | 구현됨 (`useHome`) — 지난 회차 히어로·이번 회차·빈 상태·인라인 재시도·축하 연출·배너 |
 | `app/scan.tsx`·`app/manual.tsx`·`app/ticket/[id].tsx`·`app/history.tsx` | 구현됨 (`useScan`·`useManualEntry`·`useTicketDetail`·`useHistory`) |
+| `app/unavailable.tsx` 연결 불가 | 구현됨 (`useUnavailable`) |
 
 ## 화면 작업 방식
 화면은 훅 1개 호출 + JSX 만. `useState`/`useEffect` 를 화면에 두지 않는다.
@@ -40,13 +41,20 @@ BFF 도입 시 `src/api/draw.ts` 와 `src/services/drawService.ts` 의 변환부
 - 밴드(`theme.band`, 높이 10)로 구분
 - 하단: "이번 회차"(브랜드색) + 상태 칩(`statusLabel`) + 우측 "이전 회차 보기 ›"
 - 티켓이 있으면 `headline` + "내 번호" 게임 목록, 없으면 미등록 헤드라인
+- 티켓이 하나도 없으면(`isEmpty`) 용지 일러스트 + 저장 안내, CTA 는 "첫 티켓 스캔하기"
+- 추첨 전에는 `daysUntilDraw` 로 "N일 남았어요", 판정 중에는 서브라인 옆 `CheckingSpinner`
 - `onRefresh` 로 당겨서 새로고침, `inlineErrorMessage` 는 인라인 배너 + `onRetry`
+- 판정 직후 당첨이면 `Celebration` 오버레이 (등수별 강도) — 화면을 눌러 닫는다
 - 하단 고정: QR 스캔 CTA + `AdBanner`
+- 티켓이 없어도 최근 추첨 회차는 조회한다 (`latestDrawnRound`) — 빈 상태에도 히어로가 보인다
 
 ### `app/scan.tsx`
-`expo-camera` `CameraView`(QR만) → `registerFromQr` → 결과 enum 분기
-(`OK` 저장 시트 후 홈 복귀 + `showInterstitialIfReady()`, `DUPLICATED` 중복 시트, `INVALID_QR` 무시).
-하단 "번호 직접 입력" → `/manual`. 이 화면에는 배너를 두지 않는다.
+`expo-camera` `CameraView`(QR만) → `inspectQr`(저장하지 않고 읽기만) → 결과 enum 분기.
+`OK` 면 저장 확인 시트(회차·게임 수·금액·게임별 번호)를 띄우고, "저장하기" 를 눌렀을 때만
+`registerScanned` 로 기기에 쓴다 → 홈 복귀 + `showInterstitialIfReady()`.
+`DUPLICATED` 는 중복 시트(등록일 표기 + 기존 티켓 보기), `INVALID_QR` 은 알리지 않고 계속 스캔한다.
+조준 영역의 `ScanLine` 이 유일한 애니메이션이다. 하단 "번호 직접 입력" → `/manual`.
+이 화면에는 배너를 두지 않는다.
 
 ### `app/manual.tsx`
 게임 탭 A~E(최대 5), 슬롯 6칸, 선택방식 3개, 1~45 그리드.
@@ -55,7 +63,13 @@ BFF 도입 시 `src/api/draw.ts` 와 `src/services/drawService.ts` 의 변환부
 ### `app/ticket/[id].tsx`
 헤드라인은 결과에 따라 (낙첨 "이번엔 스치지 않았어요" / 당첨 "{금액} 당첨됐어요").
 당첨번호 카드 + 게임별 맞은 번호(원색)/틀린 번호(외곽선, `BallRow` 의 `matched`).
-삭제는 `notify.confirm` → `removeTicket`.
+삭제는 하단 시트로 확인(`isDeleteSheetOpen`) → `removeTicket` → 홈으로 replace.
+
+### `app/unavailable.tsx` — 연결 불가 (`useUnavailable`)
+아는 회차가 하나도 없는 채로 조회가 전부 실패했을 때(`CheckPendingResult.ALL_FAILED`)만
+`useHome` 이 `push` 한다. 일부 회차만 실패하면 홈이 인라인으로 처리하고 여기까지 오지 않는다.
+"다시 시도" 는 이 화면에서 직접 재조회하고, 한 회차라도 채워지면 `/home` 으로 `replace` 한다.
+"내 번호만 보기"·뒤로가기는 `back()` — 홈의 인라인 재시도 상태로 돌아간다.
 
 ### `app/history.tsx`
 `formatMonthKey` 로 월별 섹션. 이번 회차는 제외. 행: 회차 / 추첨일·게임 수 / 결과 요약 / ›
@@ -63,6 +77,7 @@ BFF 도입 시 `src/api/draw.ts` 와 `src/services/drawService.ts` 의 변환부
 ## 반드시 지킬 제약
 1. 낙첨을 실패로 연출하지 않는다 — 경고색·X 아이콘·위로 문구 금지
 2. 1·2등만 `palette.highlight` (`isHighlightRank`). 3~5등은 잉크색 볼드
+   축하 연출도 같은 계단을 따른다 (`toCelebrationLevel`: 1등 전면 → 2등 절반 → 3등 은은 → 4·5등 금액만)
 3. 햅틱은 `useDrawCheck` 한 곳에서만
 4. 판정 중에는 해당 회차만 표시. 전체 화면 로딩 금지
 5. 조회 실패는 인라인. 팝업은 삭제 확인만
@@ -70,5 +85,7 @@ BFF 도입 시 `src/api/draw.ts` 와 `src/services/drawService.ts` 의 변환부
 
 ## 남은 미검증 항목
 - 용지 QR 실제 포맷 — `src/lib/ticketQr.ts` 를 실기기 스캔으로 검증
-- 1~3등 당첨금은 회차별이라 별도 조회 필요 (현재 4·5등만 고정값)
+- 1~3등 당첨금은 회차별이라 별도 조회 필요 (현재 4·5등만 고정값).
+  그래서 축하 화면은 1~3등에서 금액 대신 등수를 크게 보여준다 — BFF 도입 시 금액으로 바꾼다
+- `npm run lint` 은 ESLint 설정 파일이 없어 아직 돌지 않는다
 - 동행복권 엔드포인트 차단 정책 변경 가능성 → 인라인 재시도로 이미 처리

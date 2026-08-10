@@ -2,17 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { loadTickets, removeTicket } from '../services/ticketService';
 import { loadDraws } from '../services/drawService';
-import { formatDrawDate } from '../lib/round';
+import { formatDrawDate, formatRegisteredDate } from '../lib/round';
 import { formatWon, judgeGame, judgeTicket } from '../lib/lottoRules';
 import { Rank, RoundCheckStatus } from '../enums/lotto';
-import { TicketResultMessages } from '../enums/messages';
+import { TicketDetailMessages, TicketResultMessages, TicketSourceMessages } from '../enums/messages';
 import { notify } from '../lib/notify';
 import type { Draw, Game, Ticket } from '../types/lotto';
-
-const DELETE_TITLE = '이 티켓을 삭제할까요?';
-const DELETE_CONFIRM = '삭제';
-const NO_MATCH_HEADLINE = '이번엔 스치지 않았어요';
-const WAITING_HEADLINE = '추첨을 기다리고 있어요';
 
 export interface DetailGameRow {
   game: Game;
@@ -32,7 +27,10 @@ export interface TicketDetailView {
   headline: string;
   registeredLine: string;
   rows: DetailGameRow[];
-  onDelete: () => void;
+  isDeleteSheetOpen: boolean;
+  onAskDelete: () => void;
+  onCancelDelete: () => void;
+  onConfirmDelete: () => void;
   onBack: () => void;
 }
 
@@ -42,6 +40,7 @@ export function useTicketDetail(): TicketDetailView {
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [draw, setDraw] = useState<Draw | null>(null);
   const [isReady, setIsReady] = useState(false);
+  const [isDeleteSheetOpen, setIsDeleteSheetOpen] = useState(false);
 
   const load = useCallback(async (): Promise<void> => {
     const [tickets, draws] = await Promise.all([loadTickets(), loadDraws()]);
@@ -58,6 +57,7 @@ export function useTicketDetail(): TicketDetailView {
   const remove = useCallback(async (): Promise<void> => {
     const tickets = await loadTickets();
     await removeTicket(params.id, tickets);
+    setIsDeleteSheetOpen(false);
     notify.info(TicketResultMessages.DELETED);
     router.replace('/home');
   }, [params.id, router]);
@@ -70,22 +70,24 @@ export function useTicketDetail(): TicketDetailView {
     headline: toHeadline(ticket, draw),
     registeredLine: ticket === null ? '' : toRegisteredLine(ticket),
     rows: toRows(ticket, draw),
-    onDelete: () => notify.confirm(DELETE_TITLE, DELETE_CONFIRM, () => void remove()),
+    isDeleteSheetOpen,
+    onAskDelete: () => setIsDeleteSheetOpen(true),
+    onCancelDelete: () => setIsDeleteSheetOpen(false),
+    onConfirmDelete: () => void remove(),
     onBack: () => router.back(),
   };
 }
 
 function toHeadline(ticket: Ticket | null, draw: Draw | null): string {
-  if (ticket === null || draw === null) return WAITING_HEADLINE;
+  if (ticket === null || draw === null) return TicketDetailMessages.WAITING_HEADLINE;
   const verdict = judgeTicket(ticket, draw);
-  if (verdict.bestRank === Rank.NONE) return NO_MATCH_HEADLINE;
+  if (verdict.bestRank === Rank.NONE) return TicketDetailMessages.NO_MATCH_HEADLINE;
   if (verdict.fixedTotal > 0) return `${formatWon(verdict.fixedTotal)} 당첨됐어요`;
   return `${verdict.bestRank}등 당첨됐어요`;
 }
 
 function toRegisteredLine(ticket: Ticket): string {
-  const registered = new Date(ticket.registeredAt);
-  return `${registered.getMonth() + 1}월 ${registered.getDate()}일 등록`;
+  return `${formatRegisteredDate(ticket.registeredAt)} 등록 · ${TicketSourceMessages[ticket.source]}`;
 }
 
 function toRows(ticket: Ticket | null, draw: Draw | null): DetailGameRow[] {

@@ -5,11 +5,7 @@ import { useManualEntry } from '../src/hooks/useManualEntry';
 import { useTheme } from '../src/design/useTheme';
 import { manualStyles } from '../src/components/manual/Manual.styles';
 import { Ball } from '../src/components/ball/Ball';
-
-const SCREEN_TITLE = '번호 직접 입력';
-const HEADLINE_SUFFIX = '회\n번호를 선택해 주세요';
-const CLEAR_LABEL = '지우기';
-const KEY_SIZE = 40;
+import { ManualEntryMessages } from '../src/enums/messages';
 
 export default function ManualEntryScreen(): React.ReactElement {
   const view = useManualEntry();
@@ -21,14 +17,14 @@ export default function ManualEntryScreen(): React.ReactElement {
         <Pressable onPress={view.onBack} style={styles.backButton}>
           <Text style={styles.backLabel}>‹</Text>
         </Pressable>
-        <Text style={styles.navTitle}>{SCREEN_TITLE}</Text>
+        <Text style={styles.navTitle}>{ManualEntryMessages.TITLE}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.header}>
           <Text style={styles.headline}>
             {view.round}
-            {HEADLINE_SUFFIX}
+            {ManualEntryMessages.HEADLINE_SUFFIX}
           </Text>
           <Text style={styles.subline}>{view.subline}</Text>
         </View>
@@ -55,7 +51,7 @@ export default function ManualEntryScreen(): React.ReactElement {
             ),
           )}
           <Pressable onPress={view.onClearGame}>
-            <Text style={styles.clearLabel}>{CLEAR_LABEL}</Text>
+            <Text style={styles.clearLabel}>{ManualEntryMessages.CLEAR}</Text>
           </Pressable>
         </View>
 
@@ -76,7 +72,7 @@ export default function ManualEntryScreen(): React.ReactElement {
               onPress={() => view.onToggleNumber(key.value)}
               style={{ opacity: key.isDimmed ? 0.35 : 1 }}
             >
-              <Ball value={key.value} size={KEY_SIZE} isMuted={!key.isSelected} />
+              <Ball value={key.value} size={styles.keySize} isMuted={!key.isSelected} />
             </Pressable>
           ))}
         </View>

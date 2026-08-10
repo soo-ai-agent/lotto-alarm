@@ -9,11 +9,15 @@
 
 | 프로토타입 | RN |
 |---|---|
-| `{{isHomeFull}}` / `{{isHomeEmpty}}` | `app/index.tsx` |
+| `{{isSplash}}` | `app/index.tsx` (진입 판정 중 화면) |
+| `{{isOnboarding}}` | `app/onboarding.tsx` |
+| `{{isHomeFull}}` / `{{isHomeEmpty}}` | `app/home.tsx` (같은 화면의 두 상태 — `isEmpty`) |
 | `{{isScan}}` | `app/scan.tsx` |
 | `{{isManual}}` | `app/manual.tsx` |
 | `{{isDetail}}` | `app/ticket/[id].tsx` |
 | `{{isHistory}}` | `app/history.tsx` |
+| `{{isUnavailable}}` | `app/unavailable.tsx` |
+| `{{hasCelebration}}` | `src/components/celebration/Celebration.tsx` (홈 위에 겹침) |
 | 바텀시트 (`sheet*`) | 같은 파일 안 `<Modal>` 또는 조건부 `<View>` |
 
 요소 매핑:
@@ -69,5 +73,5 @@ npx expo prebuild --clean
 ## 5. 하지 말 것
 - 디자인에 없는 화면·섹션·카피 추가
 - 프로토타입의 데모 칩·시뮬레이션 로직 이관
-- 임의 애니메이션 추가 (스캔 라인 제외)
+- 임의 애니메이션 추가 (디자인에 있는 것만: 스캔 선·스플래시 볼 점프·등수별 축하 연출)
 - 프로토타입 인라인 스타일 값 하드코딩

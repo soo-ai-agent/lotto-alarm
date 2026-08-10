@@ -8,6 +8,18 @@ export const palette = {
   ball: { first: '#FBC400', second: '#69C8F2', third: '#FF7272', fourth: '#AAAAAA', fifth: '#B0D840' },
 } as const;
 
+/** 등수별 축하 연출 전용 값. 1·2등만 어두운 전면 연출을 쓴다 */
+export const celebration = {
+  gold: '#FFD666',
+  grandScrim: 'rgba(12,13,16,.92)',
+  bigScrim: 'rgba(12,13,16,.88)',
+  onScrim: '#FFFFFF',
+  onScrimSub: 'rgba(255,255,255,.6)',
+  grandGlow: 'rgba(255,214,102,.45)',
+  bigGlow: 'rgba(232,89,12,.4)',
+  ringColors: ['rgba(255,214,102,.7)', 'rgba(232,89,12,.6)', 'rgba(255,255,255,.35)'],
+} as const;
+
 export const lightTheme = {
   bg: '#FFFFFF',
   band: '#F2F4F6',
@@ -20,6 +32,9 @@ export const lightTheme = {
   secondaryInk: '#4E5968',
   ballMissBorder: '#DCDFE4',
   ballMissInk: '#A9AFB8',
+  /** 3~5등 축하 연출 배경. 화면 바탕을 덮되 어둡게 하지 않는다 */
+  quietScrim: 'rgba(255,255,255,.95)',
+  plainScrim: 'rgba(255,255,255,.96)',
 } as const;
 
 export type Theme = { [K in keyof typeof lightTheme]: string };
@@ -36,6 +51,8 @@ export const darkTheme: Theme = {
   secondaryInk: '#C4C9D0',
   ballMissBorder: '#383C44',
   ballMissInk: '#666C76',
+  quietScrim: 'rgba(23,24,28,.95)',
+  plainScrim: 'rgba(23,24,28,.96)',
 };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;

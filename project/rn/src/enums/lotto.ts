@@ -30,6 +30,17 @@ export enum TicketSource {
   MANUAL = 'MANUAL',
 }
 
+/**
+ * 축하 연출 강도. 1·2등만 전면 강조를 허용하고 아래로 갈수록 담담해진다.
+ * 낙첨에는 연출이 없다 (기획 제약).
+ */
+export enum CelebrationLevel {
+  GRAND = 'GRAND',
+  BIG = 'BIG',
+  QUIET = 'QUIET',
+  PLAIN = 'PLAIN',
+}
+
 /** 회차 카드에 표시할 판정 진행 상태 */
 export enum RoundCheckStatus {
   WAITING_DRAW = 'WAITING_DRAW',

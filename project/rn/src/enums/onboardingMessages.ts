@@ -14,6 +14,9 @@ export enum OnboardingMessages {
   LOCAL_ONLY_POINT_NO_ACCOUNT = '로그인·회원가입 없음',
   LOCAL_ONLY_POINT_ON_DEVICE = '티켓과 결과는 기기 안에만 저장',
   LOCAL_ONLY_POINT_CAMERA = '카메라 권한은 스캔할 때만 요청',
+
+  SAMPLE_CAPTION = '1236회 · 8월 8일 추첨',
+  SAMPLE_RESULT = '5등 5,000원',
 }
 
 export const ONBOARDING_TITLE: Record<OnboardingStep, OnboardingMessages> = {

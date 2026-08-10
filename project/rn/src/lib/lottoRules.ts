@@ -1,4 +1,4 @@
-import { GameLabel, PickMode, Rank } from '../enums/lotto';
+import { CelebrationLevel, GameLabel, PickMode, Rank } from '../enums/lotto';
 import type { Draw, Game, GameVerdict, Ticket, TicketVerdict } from '../types/lotto';
 
 /** 로또 규칙. React·통신·저장소를 모른다 */
@@ -61,6 +61,14 @@ export function judgeTicket(ticket: Ticket, draw: Draw): TicketVerdict {
 /** 1·2등만 강한 강조를 허용한다 (기획 제약) */
 export function isHighlightRank(rank: Rank): boolean {
   return rank === Rank.FIRST || rank === Rank.SECOND;
+}
+
+/** 등수별 축하 연출 강도. 3등은 은은하게, 4·5등은 금액만 담담하게 알린다 */
+export function toCelebrationLevel(rank: Rank): CelebrationLevel {
+  if (rank === Rank.FIRST) return CelebrationLevel.GRAND;
+  if (rank === Rank.SECOND) return CelebrationLevel.BIG;
+  if (rank === Rank.THIRD) return CelebrationLevel.QUIET;
+  return CelebrationLevel.PLAIN;
 }
 
 export function formatWon(amount: number): string {

@@ -1,5 +1,7 @@
-import { radius, space, ballSize, type as typeScale } from '../../design/tokens';
+import { palette, radius, space, ballSize, type as typeScale } from '../../design/tokens';
 import type { Theme } from '../../design/tokens';
+
+const OVERLAY = 'rgba(0,0,0,.45)';
 
 export const ticketDetailStyles = (theme: Theme) => ({
   screen: { flex: 1, backgroundColor: theme.bg },
@@ -40,6 +42,33 @@ export const ticketDetailStyles = (theme: Theme) => ({
     borderRadius: radius.sm,
   },
   deleteLabel: { fontSize: 14, fontWeight: '600' as const, color: theme.sub },
+  overlay: { flex: 1, backgroundColor: OVERLAY, justifyContent: 'flex-end' as const },
+  sheet: {
+    backgroundColor: theme.bg,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: space.xl,
+    paddingBottom: 40,
+  },
+  sheetTitle: { fontSize: 20, fontWeight: '700' as const, letterSpacing: -0.4, color: theme.ink },
+  sheetBody: { fontSize: 13.5, color: theme.sub, marginTop: 6, marginBottom: space.xl - 4 },
+  sheetActions: { flexDirection: 'row' as const, gap: space.sm + 2 },
+  sheetCancel: {
+    flex: 1,
+    alignItems: 'center' as const,
+    backgroundColor: theme.secondaryBg,
+    paddingVertical: space.lg - 1,
+    borderRadius: radius.md,
+  },
+  sheetCancelLabel: { color: theme.secondaryInk, fontSize: 15, fontWeight: '700' as const },
+  sheetConfirm: {
+    flex: 1,
+    alignItems: 'center' as const,
+    backgroundColor: palette.highlight,
+    paddingVertical: space.lg - 1,
+    borderRadius: radius.md,
+  },
+  sheetConfirmLabel: { color: palette.onBrand, fontSize: 15, fontWeight: '700' as const },
   heroBallSize: ballSize.hero,
   detailBallSize: ballSize.detail,
 });

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTicketDetail } from '../../src/hooks/useTicketDetail';
 import { useTheme } from '../../src/design/useTheme';
@@ -7,9 +7,7 @@ import { ticketDetailStyles } from '../../src/components/ticket/TicketDetail.sty
 import { Ball, BallRow } from '../../src/components/ball/Ball';
 import { GameResult } from '../../src/components/game/GameResult';
 import { AdBanner } from '../../src/ads/AdBanner';
-
-const DRAW_LABEL = '당첨번호';
-const DELETE_LABEL = '이 티켓 삭제';
+import { TicketDetailMessages } from '../../src/enums/messages';
 
 export default function TicketDetailScreen(): React.ReactElement {
   const view = useTicketDetail();
@@ -32,7 +30,7 @@ export default function TicketDetailScreen(): React.ReactElement {
 
           {view.draw !== null && (
             <View style={styles.drawCard}>
-              <Text style={styles.drawCardLabel}>{DRAW_LABEL}</Text>
+              <Text style={styles.drawCardLabel}>{TicketDetailMessages.DRAW_NUMBERS}</Text>
               <View style={styles.drawBallRow}>
                 <BallRow numbers={view.draw.numbers} size={styles.heroBallSize} />
                 <Text style={styles.bonusMark}>+</Text>
@@ -50,7 +48,7 @@ export default function TicketDetailScreen(): React.ReactElement {
                     {row.game.label}
                     <Text style={styles.gameMode}> {row.game.mode}</Text>
                   </Text>
-                  <GameResult status={row.status} rank={row.rank} prize={row.prize} />
+                  <GameResult status={row.status} rank={row.rank} prize={row.prize} isSingleLine />
                 </View>
                 <BallRow numbers={row.game.numbers} matched={row.matched} size={styles.detailBallSize} />
               </View>
@@ -60,14 +58,31 @@ export default function TicketDetailScreen(): React.ReactElement {
           <Text style={styles.registeredLine}>{view.registeredLine}</Text>
 
           <View style={styles.deleteWrap}>
-            <Pressable onPress={view.onDelete} style={styles.deleteButton}>
-              <Text style={styles.deleteLabel}>{DELETE_LABEL}</Text>
+            <Pressable onPress={view.onAskDelete} style={styles.deleteButton}>
+              <Text style={styles.deleteLabel}>{TicketDetailMessages.DELETE}</Text>
             </Pressable>
           </View>
         </ScrollView>
       )}
 
       <AdBanner />
+
+      <Modal visible={view.isDeleteSheetOpen} transparent animationType="slide">
+        <View style={styles.overlay}>
+          <View style={styles.sheet}>
+            <Text style={styles.sheetTitle}>{TicketDetailMessages.DELETE_TITLE}</Text>
+            <Text style={styles.sheetBody}>{TicketDetailMessages.DELETE_BODY}</Text>
+            <View style={styles.sheetActions}>
+              <Pressable onPress={view.onCancelDelete} style={styles.sheetCancel}>
+                <Text style={styles.sheetCancelLabel}>{TicketDetailMessages.DELETE_CANCEL}</Text>
+              </Pressable>
+              <Pressable onPress={view.onConfirmDelete} style={styles.sheetConfirm}>
+                <Text style={styles.sheetConfirmLabel}>{TicketDetailMessages.DELETE_CONFIRM}</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }

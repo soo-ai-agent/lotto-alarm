@@ -37,4 +37,12 @@ export interface TicketVerdict {
   fixedTotal: number;
 }
 
+/** 판정 직후 한 번 띄우는 축하 연출. 등수에 따라 강도가 다르다 */
+export interface Celebration {
+  round: number;
+  rank: Rank;
+  /** 4·5등 고정 당첨금 합계. 1~3등은 0 */
+  fixedTotal: number;
+}
+
 import type { Rank } from '../enums/lotto';

@@ -2,7 +2,11 @@ import { palette } from '../../design/tokens';
 import type { Theme } from '../../design/tokens';
 
 export const gameResultStyles = (theme: Theme) => ({
-  container: { alignItems: 'flex-start' as const },
+  /** 등수와 금액은 왼쪽 정렬한 블록. 상세에서는 한 줄로 붙인다 */
+  container: (isSingleLine: boolean) =>
+    isSingleLine
+      ? { flexDirection: 'row' as const, gap: 4 }
+      : { alignItems: 'flex-start' as const },
   neutral: { fontSize: 12.5, fontWeight: '400' as const, color: theme.sub },
   pending: { fontSize: 12.5, fontWeight: '400' as const, color: theme.faint },
   rank: (isHighlight: boolean) => ({

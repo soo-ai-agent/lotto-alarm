@@ -2,21 +2,26 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useTicketStore } from './useTicketStore';
 import { useDrawCheck } from './useDrawCheck';
-import { currentRound, formatDrawDate, formatDrawDateTime } from '../lib/round';
+import { currentRound, daysUntilDraw, formatDrawDate, formatDrawDateTime } from '../lib/round';
 import { formatWon, judgeTicket } from '../lib/lottoRules';
 import { Rank, RoundCheckStatus } from '../enums/lotto';
-import { DrawResultMessages } from '../enums/messages';
-import type { Draw, Ticket } from '../types/lotto';
+import { CheckPendingResult } from '../enums/results';
+import { DrawCountdownMessages, DrawResultMessages, EmptyStateMessages, HomeMessages } from '../enums/messages';
+import type { Celebration, Draw, Ticket } from '../types/lotto';
 
 export interface HomeView {
   isReady: boolean;
+  /** 티켓을 한 장도 등록하지 않은 첫 실행 상태 */
+  isEmpty: boolean;
   /** 상단 히어로. 판정이 끝난 지난 회차가 없으면 없음 */
   previousDraw: { round: number; drawDate: string; draw: Draw } | null;
   currentRoundNumber: number;
-  currentDrawDateTime: string;
+  /** 헤드라인 아래 한 줄. 빈 상태에서는 스캔 안내로 바뀐다 */
+  subline: string;
   currentStatus: RoundCheckStatus;
   statusLabel: string;
   headline: string;
+  scanCtaLabel: string;
   /** 이번 회차에 등록한 티켓 전부. 등록 순서대로 */
   currentTickets: Ticket[];
   /** 티켓이 2장 이상일 때만 장수를 보여준다 */
@@ -24,9 +29,12 @@ export interface HomeView {
   currentDraw: Draw | null;
   previousTicketCount: number;
   inlineErrorMessage: string | null;
+  /** 방금 판정한 회차에서 당첨이 나온 경우에만 있다 */
+  celebration: Celebration | null;
   isRefreshing: boolean;
   onRefresh: () => void;
   onRetry: () => void;
+  onDismissCelebration: () => void;
   onOpenScan: () => void;
   onOpenHistory: () => void;
   onOpenTicket: (id: string) => void;
@@ -44,8 +52,12 @@ export function useHome(): HomeView {
 
   const runCheck = useCallback(async (): Promise<void> => {
     const [tickets, draws] = await Promise.all([ticketStore.load(), drawCheck.load()]);
-    await drawCheck.checkPending(tickets, draws);
-  }, [drawCheck, ticketStore]);
+    const result = await drawCheck.checkPending(tickets, draws);
+    // 아는 회차가 하나도 없는 채로 전부 실패하면 인라인이 아니라 연결 불가 화면으로 보낸다
+    if (result === CheckPendingResult.ALL_FAILED && Object.keys(draws).length === 0) {
+      router.push('/unavailable');
+    }
+  }, [drawCheck, router, ticketStore]);
 
   useEffect(() => {
     void runCheck().finally(() => setIsReady(true));
@@ -59,26 +71,31 @@ export function useHome(): HomeView {
     setIsRefreshing(false);
   }, [runCheck]);
 
+  const isEmpty = ticketStore.tickets.length === 0;
   const currentTickets = ticketStore.tickets.filter((ticket) => ticket.round === round);
   const currentDraw = drawCheck.draws[round] ?? null;
   const status = toStatus(currentDraw, drawCheck.checkingRounds.includes(round), drawCheck.failedRounds.includes(round));
 
   return {
     isReady,
+    isEmpty,
     previousDraw: toPreviousDraw(drawCheck.draws, round),
     currentRoundNumber: round,
-    currentDrawDateTime: formatDrawDateTime(round),
+    subline: isEmpty ? EmptyStateMessages.NO_TICKET_BODY : formatDrawDateTime(round),
     currentStatus: status,
     statusLabel: toStatusLabel(status, currentTickets.length),
-    headline: toHeadline(round, currentTickets, currentDraw),
+    headline: toHeadline({ round, tickets: currentTickets, draw: currentDraw, status, isEmpty }),
+    scanCtaLabel: isEmpty ? HomeMessages.FIRST_SCAN_CTA : HomeMessages.SCAN_CTA,
     currentTickets,
     currentTicketCountLabel: currentTickets.length > 1 ? `${currentTickets.length}장` : null,
     currentDraw,
     previousTicketCount: ticketStore.tickets.filter((ticket) => ticket.round !== round).length,
     inlineErrorMessage: drawCheck.failedRounds.length > 0 ? DrawResultMessages.FETCH_FAILED : null,
+    celebration: drawCheck.celebration,
     isRefreshing,
     onRefresh: () => void refresh(),
     onRetry: () => void runCheck(),
+    onDismissCelebration: drawCheck.dismissCelebration,
     onOpenScan: () => router.push('/scan'),
     onOpenHistory: () => router.push('/history'),
     onOpenTicket: (id: string) => router.push(`/ticket/${id}`),
@@ -98,11 +115,28 @@ function toStatusLabel(status: RoundCheckStatus, ticketCount: number): string {
   return DrawResultMessages.WAITING_DRAW;
 }
 
-/** 여러 장이면 회차 전체를 합산해 한 문장으로 말한다 */
-function toHeadline(round: number, tickets: Ticket[], draw: Draw | null): string {
-  if (tickets.length === 0) return `${round}회 티켓이\n아직 없어요`;
-  if (draw === null) return `${round}회 추첨을\n기다리고 있어요`;
+interface HeadlineInput {
+  round: number;
+  tickets: Ticket[];
+  draw: Draw | null;
+  status: RoundCheckStatus;
+  isEmpty: boolean;
+}
 
+/** 여러 장이면 회차 전체를 합산해 한 문장으로 말한다 */
+function toHeadline({ round, tickets, draw, status, isEmpty }: HeadlineInput): string {
+  if (isEmpty) return EmptyStateMessages.NO_TICKET_TITLE;
+  if (tickets.length === 0) return `${round}회 티켓이\n아직 없어요`;
+  if (status === RoundCheckStatus.CHECKING) return `${round}회 결과를\n확인하고 있어요`;
+  if (draw === null) return toCountdownHeadline(round);
+
+  const verdict = toRoundVerdict(tickets, draw);
+  if (verdict.bestRank === Rank.NONE) return `${round}회 결과가\n확인됐어요`;
+  if (verdict.fixedTotal > 0) return `${round}회,\n${formatWon(verdict.fixedTotal)} 당첨됐어요`;
+  return `${round}회,\n${verdict.bestRank}등 당첨됐어요`;
+}
+
+function toRoundVerdict(tickets: Ticket[], draw: Draw): { bestRank: Rank; fixedTotal: number } {
   let bestRank = Rank.NONE;
   let fixedTotal = 0;
   for (const ticket of tickets) {
@@ -112,10 +146,20 @@ function toHeadline(round: number, tickets: Ticket[], draw: Draw | null): string
     }
     fixedTotal += verdict.fixedTotal;
   }
+  return { bestRank, fixedTotal };
+}
 
-  if (bestRank === Rank.NONE) return `${round}회 결과가\n확인됐어요`;
-  if (fixedTotal > 0) return `${round}회,\n${formatWon(fixedTotal)} 당첨됐어요`;
-  return `${round}회,\n${bestRank}등 당첨됐어요`;
+function toCountdownHeadline(round: number): string {
+  const days = daysUntilDraw(round);
+  if (days === 0) return `${round}회 추첨은\n오늘 밤이에요`;
+  return `${round}회 추첨까지\n${toCountdown(days)}`;
+}
+
+function toCountdown(days: number): string {
+  if (days === 1) return DrawCountdownMessages.ONE_DAY;
+  if (days === 2) return DrawCountdownMessages.TWO_DAYS;
+  if (days === 3) return DrawCountdownMessages.THREE_DAYS;
+  return `${days}일 남았어요`;
 }
 
 function toPreviousDraw(draws: Record<number, Draw>, round: number) {

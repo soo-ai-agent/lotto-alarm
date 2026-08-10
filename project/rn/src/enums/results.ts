@@ -12,3 +12,10 @@ export enum CheckRoundResult {
   OK = 'OK',
   NOT_DRAWN_YET = 'NOT_DRAWN_YET',
 }
+
+/** 미판정 회차 일괄 조회 결과. ALL_FAILED 일 때만 연결 불가 화면을 띄운다 */
+export enum CheckPendingResult {
+  OK = 'OK',
+  NOTHING_TO_CHECK = 'NOTHING_TO_CHECK',
+  ALL_FAILED = 'ALL_FAILED',
+}

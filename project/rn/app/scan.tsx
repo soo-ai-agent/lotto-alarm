@@ -5,12 +5,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScanSheet, useScan } from '../src/hooks/useScan';
 import { useTheme } from '../src/design/useTheme';
 import { scanStyles } from '../src/components/scan/Scan.styles';
-import { CameraResultMessages } from '../src/enums/messages';
-
-const MANUAL_LABEL = '번호 직접 입력';
-const PERMISSION_CTA = '허용하기';
-const CLOSE_LABEL = '닫기';
-const OPEN_EXISTING_LABEL = '기존 티켓 보기';
+import { ScanLine } from '../src/components/scan/ScanLine';
+import { BallRow } from '../src/components/ball/Ball';
+import { CameraResultMessages, ScanSheetMessages } from '../src/enums/messages';
 
 export default function ScanScreen(): React.ReactElement {
   const view = useScan();
@@ -23,10 +20,10 @@ export default function ScanScreen(): React.ReactElement {
         <View style={styles.permissionBox}>
           <Text style={styles.permissionText}>{CameraResultMessages.PERMISSION_REQUIRED}</Text>
           <Pressable onPress={() => void requestPermission()} style={styles.permissionButton}>
-            <Text style={styles.permissionButtonLabel}>{PERMISSION_CTA}</Text>
+            <Text style={styles.permissionButtonLabel}>{CameraResultMessages.ALLOW}</Text>
           </Pressable>
           <Pressable onPress={view.onClose}>
-            <Text style={styles.guideSub}>{CLOSE_LABEL}</Text>
+            <Text style={styles.guideSub}>{ScanSheetMessages.CLOSE}</Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -53,6 +50,7 @@ export default function ScanScreen(): React.ReactElement {
             <View style={styles.corner('top', 'right')} />
             <View style={styles.corner('bottom', 'left')} />
             <View style={styles.corner('bottom', 'right')} />
+            <ScanLine />
           </View>
           <Text style={styles.guide}>{CameraResultMessages.GUIDE}</Text>
           <Text style={styles.guideSub}>{CameraResultMessages.GUIDE_SUB}</Text>
@@ -60,21 +58,51 @@ export default function ScanScreen(): React.ReactElement {
 
         <View style={styles.manualWrap}>
           <Pressable onPress={view.onOpenManual}>
-            <Text style={styles.manualLabel}>{MANUAL_LABEL}</Text>
+            <Text style={styles.manualLabel}>{CameraResultMessages.MANUAL_ENTRY}</Text>
           </Pressable>
         </View>
       </SafeAreaView>
 
+      <Modal visible={view.sheet === ScanSheet.CONFIRM_SAVE} transparent animationType="slide">
+        <View style={styles.overlay}>
+          <View style={styles.sheet}>
+            <Text style={styles.sheetTitle}>{view.confirmTitle}</Text>
+            <Text style={styles.sheetBody}>{view.confirmMeta}</Text>
+
+            <View style={styles.sheetGameList}>
+              {view.confirmGames.map((game) => (
+                <View key={game.label} style={styles.sheetGameRow}>
+                  <Text style={styles.sheetGameLabel}>
+                    {game.label}
+                    <Text style={styles.sheetGameMode}> {game.mode}</Text>
+                  </Text>
+                  <BallRow numbers={game.numbers} size={styles.sheetBallSize} />
+                </View>
+              ))}
+            </View>
+
+            <View style={styles.sheetActions}>
+              <Pressable onPress={view.onRescan} style={styles.sheetRescan}>
+                <Text style={styles.sheetRescanLabel}>{ScanSheetMessages.RESCAN}</Text>
+              </Pressable>
+              <Pressable onPress={view.onSave} style={styles.sheetSave}>
+                <Text style={styles.sheetSaveLabel}>{ScanSheetMessages.SAVE}</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
       <Modal visible={view.sheet === ScanSheet.CONFIRM_DUPLICATED} transparent animationType="slide">
         <View style={styles.overlay}>
           <View style={styles.sheet}>
-            <Text style={styles.sheetTitle}>{view.duplicatedMessage}</Text>
-            <Text style={styles.sheetBody}>등록된 기록이 있습니다</Text>
+            <Text style={styles.sheetTitle}>{view.duplicatedTitle}</Text>
+            <Text style={styles.sheetBody}>{view.duplicatedMeta}</Text>
             <Pressable onPress={view.onOpenDuplicated} style={styles.sheetPrimary}>
-              <Text style={styles.sheetPrimaryLabel}>{OPEN_EXISTING_LABEL}</Text>
+              <Text style={styles.sheetPrimaryLabel}>{ScanSheetMessages.OPEN_EXISTING}</Text>
             </Pressable>
             <Pressable onPress={view.onCloseSheet} style={styles.sheetSecondary}>
-              <Text style={styles.sheetSecondaryLabel}>{CLOSE_LABEL}</Text>
+              <Text style={styles.sheetSecondaryLabel}>{ScanSheetMessages.CLOSE}</Text>
             </Pressable>
           </View>
         </View>

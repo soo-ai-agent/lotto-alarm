@@ -2,13 +2,12 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { BallRow } from '../ball/Ball';
 import { useTheme } from '../../design/useTheme';
-import { LOCAL_ONLY_POINTS } from '../../enums/onboardingMessages';
+import { LOCAL_ONLY_POINTS, OnboardingMessages } from '../../enums/onboardingMessages';
 import { OnboardingStep } from '../../enums/onboarding';
 import { onboardingStyles } from './Onboarding.styles';
 
-const SAMPLE_NUMBERS = [8, 13, 21, 27, 36, 44];
-const SAMPLE_CAPTION = '1156회 · 8월 1일 추첨';
-const SAMPLE_RESULT = '5등 5,000원';
+/** 온보딩 설명용 예시. 실제 티켓이 아니라 화면을 보여주기 위한 고정 값이다 */
+const SAMPLE_NUMBERS = [12, 18, 21, 40, 42, 44];
 
 /** 온보딩 카드. 단계에 따라 티켓 예시 또는 저장 정책을 보여준다 */
 export function OnboardingCard({ step }: { step: OnboardingStep }): React.ReactElement {
@@ -24,8 +23,8 @@ export function OnboardingCard({ step }: { step: OnboardingStep }): React.ReactE
           <BallRow numbers={SAMPLE_NUMBERS} />
         </View>
         <View style={styles.cardCaptionRow}>
-          <Text style={styles.cardCaption}>{SAMPLE_CAPTION}</Text>
-          <Text style={styles.cardResult}>{SAMPLE_RESULT}</Text>
+          <Text style={styles.cardCaption}>{OnboardingMessages.SAMPLE_CAPTION}</Text>
+          <Text style={styles.cardResult}>{OnboardingMessages.SAMPLE_RESULT}</Text>
         </View>
       </View>
     );

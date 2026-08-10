@@ -1,6 +1,6 @@
 import { readTickets, writeTickets } from '../api/ticketStorage';
 import { MAX_GAMES, hasSameGames, isCompleteGame } from '../lib/lottoRules';
-import { parseTicketQr } from '../lib/ticketQr';
+import { parseTicketQr, type ParsedTicket } from '../lib/ticketQr';
 import { RegisterTicketResult } from '../enums/results';
 import { TicketSource } from '../enums/lotto';
 import type { Game, Ticket } from '../types/lotto';
@@ -16,11 +16,31 @@ export interface RegisterOutcome {
   duplicatedTicketId: string | null;
 }
 
-export async function registerFromQr(raw: string, tickets: Ticket[]): Promise<RegisterOutcome> {
+export interface InspectOutcome {
+  result: RegisterTicketResult;
+  /** OK 일 때만 있다 — 사용자가 확인한 뒤 저장한다 */
+  parsed: ParsedTicket | null;
+  /** DUPLICATED 일 때만 있다 */
+  duplicatedTicket: Ticket | null;
+}
+
+/** 저장하지 않고 읽기만 한다. 회차·게임을 확인시킨 뒤 registerScanned 로 저장한다 */
+export function inspectQr(raw: string, tickets: Ticket[]): InspectOutcome {
   const parsed = parseTicketQr(raw);
   if (parsed === null) {
-    return { result: RegisterTicketResult.INVALID_QR, tickets: null, duplicatedTicketId: null };
+    return { result: RegisterTicketResult.INVALID_QR, parsed: null, duplicatedTicket: null };
   }
+
+  const duplicated = tickets.find(
+    (ticket) => ticket.round === parsed.round && hasSameGames(ticket.games, parsed.games),
+  );
+  if (duplicated !== undefined) {
+    return { result: RegisterTicketResult.DUPLICATED, parsed: null, duplicatedTicket: duplicated };
+  }
+  return { result: RegisterTicketResult.OK, parsed, duplicatedTicket: null };
+}
+
+export function registerScanned(parsed: ParsedTicket, tickets: Ticket[]): Promise<RegisterOutcome> {
   return register(parsed.round, parsed.games, TicketSource.QR, tickets);
 }
 

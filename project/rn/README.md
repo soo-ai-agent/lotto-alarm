@@ -21,14 +21,14 @@ npm run typecheck
 
 ## 구조
 ```
-app/              화면 (expo-router) — 진입·온보딩·홈·스캔·번호입력·상세·이전회차
+app/              화면 (expo-router) — 진입·온보딩·홈·스캔·번호입력·상세·이전회차·연결불가
 src/hooks/        화면 상태 (useHome 조립 훅 + 단일책임 훅)
 src/services/     업무 규칙·결과 enum·ServiceError
 src/api/          동행복권 조회, 기기 저장소
 src/lib/          로또 규칙·회차 주기·QR 파싱·HTTP·notify·listState
 src/enums/        enum 선언 (도메인·결과·메시지)
 src/types/        DTO·도메인 타입
-src/components/   Ball, GameResult (+ *.styles.ts)
+src/components/   Ball, GameResult, 홈 조각, 축하 연출, 스캔 선 (+ *.styles.ts)
 src/design/       토큰·테마 훅
 src/ads/          AdMob 배너·전면광고
 ```

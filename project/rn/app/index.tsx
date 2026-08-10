@@ -19,7 +19,7 @@ export default function BootstrapScreen(): React.ReactElement {
         {APP_NAME}
       </Text>
       <Text style={{ position: 'absolute', bottom: 56, fontSize: 11.5, color: theme.faint }}>
-        {EmptyStateMessages.LOCAL_ONLY}
+        {EmptyStateMessages.ON_DEVICE_ONLY}
       </Text>
     </View>
   );

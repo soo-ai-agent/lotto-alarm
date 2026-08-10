@@ -1,7 +1,14 @@
-import { judgeGame, judgeTicket, hasSameGames } from '../lib/lottoRules';
+import { judgeGame, judgeTicket, hasSameGames, toCelebrationLevel } from '../lib/lottoRules';
 import { parseTicketQr } from '../lib/ticketQr';
-import { currentRound, drawAt, isDrawn } from '../lib/round';
-import { GameLabel, PickMode, Rank, TicketSource } from '../enums/lotto';
+import {
+  currentRound,
+  daysUntilDraw,
+  drawAt,
+  formatRegisteredDate,
+  isDrawn,
+  latestDrawnRound,
+} from '../lib/round';
+import { CelebrationLevel, GameLabel, PickMode, Rank, TicketSource } from '../enums/lotto';
 import type { Draw, Ticket } from '../types/lotto';
 
 const draw: Draw = { round: 1156, numbers: [8, 13, 21, 29, 35, 42], bonus: 4, drawDate: '2026-08-01' };
@@ -66,5 +73,53 @@ describe('isDrawn', () => {
   it('추첨 전 회차는 false', () => {
     const now = new Date('2026-08-10T00:00:00Z');
     expect(isDrawn(currentRound(now), now)).toBe(false);
+  });
+});
+
+describe('latestDrawnRound', () => {
+  it('판매 중인 회차가 아직 추첨 전이면 직전 회차', () => {
+    const now = new Date('2026-08-12T00:00:00Z');
+    expect(latestDrawnRound(now)).toBe(currentRound(now) - 1);
+  });
+
+  it('추첨 직후에는 방금 추첨한 회차', () => {
+    const now = new Date('2026-08-08T12:00:00Z');
+    expect(latestDrawnRound(now)).toBe(currentRound(now));
+  });
+});
+
+describe('daysUntilDraw', () => {
+  it('추첨일 당일은 0', () => {
+    const round = 1237;
+    expect(daysUntilDraw(round, drawAt(round))).toBe(0);
+  });
+
+  it('이틀 전이면 2 (시:분이 아니라 날짜로 센다)', () => {
+    const round = 1237;
+    const twoDaysBefore = new Date(drawAt(round).getTime() - 2 * 24 * 60 * 60 * 1000);
+    expect(daysUntilDraw(round, twoDaysBefore)).toBe(2);
+  });
+
+  it('이미 추첨한 회차는 0 이하로 내려가지 않는다', () => {
+    const round = 1237;
+    const afterDraw = new Date(drawAt(round).getTime() + 3 * 24 * 60 * 60 * 1000);
+    expect(daysUntilDraw(round, afterDraw)).toBe(0);
+  });
+});
+
+describe('formatRegisteredDate', () => {
+  it('KST 날짜로 표기한다', () => {
+    // UTC 로는 8월 9일이지만 KST 로는 8월 10일이다
+    expect(formatRegisteredDate('2026-08-09T20:00:00.000Z')).toBe('8월 10일');
+  });
+});
+
+describe('toCelebrationLevel', () => {
+  it('1등만 전면 연출', () => expect(toCelebrationLevel(Rank.FIRST)).toBe(CelebrationLevel.GRAND));
+  it('2등은 절반 강도', () => expect(toCelebrationLevel(Rank.SECOND)).toBe(CelebrationLevel.BIG));
+  it('3등은 은은하게', () => expect(toCelebrationLevel(Rank.THIRD)).toBe(CelebrationLevel.QUIET));
+  it('4·5등은 담담하게', () => {
+    expect(toCelebrationLevel(Rank.FOURTH)).toBe(CelebrationLevel.PLAIN);
+    expect(toCelebrationLevel(Rank.FIFTH)).toBe(CelebrationLevel.PLAIN);
   });
 });
