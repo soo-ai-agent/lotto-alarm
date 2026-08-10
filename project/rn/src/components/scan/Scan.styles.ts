@@ -13,6 +13,8 @@ export const SCAN_LINE_TRAVEL = FRAME_SIZE - SCAN_LINE_TOP - 16;
 
 export const scanStyles = (theme: Theme) => ({
   screen: { flex: 1, backgroundColor: CAMERA_BG },
+  /** 카메라 미리보기 위에 얹는 층 — 배경을 깔면 미리보기를 가린다 */
+  cameraOverlay: { flex: 1 },
   header: { height: 48, alignItems: 'flex-end' as const, justifyContent: 'center' as const, paddingHorizontal: space.lg, zIndex: 5 },
   closeButton: {
     width: 34,

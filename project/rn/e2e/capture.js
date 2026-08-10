@@ -11,6 +11,7 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const { chromium } = require('playwright');
+const { makeQrVideo } = require('./fixtures/makeQrVideo');
 
 const DIST_DIR = path.resolve(__dirname, 'dist');
 const PORT = Number(process.env.E2E_PORT || 4173);
@@ -33,7 +34,8 @@ const TICKETS_KEY = 'lotto-log/tickets/v1';
 const DRAWS_KEY = 'lotto-log/draws/v1';
 const ONBOARDING_KEY = 'lotto-log/onboarding-done/v1';
 
-const QR_TWO_GAMES = 'http://m.dhlottery.co.kr/?v=1237q031117263442m010203040506';
+/** 실제 용지 QR 과 같은 형식 (docs/TICKET_QR.md) — 1237회 2게임 */
+const QR_TWO_GAMES = 'http://m.dhlottery.co.kr/qr.do?method=winQr&v=1237q031117263442m010203040506';
 
 /** 1237 당첨번호에서 역산한 등수별 내 번호 */
 const NUMBERS = {
@@ -103,7 +105,15 @@ function serve() {
 }
 
 async function openApp(browser, options) {
-  const { tickets = [], draws = [], onboarded = true, time = BEFORE_DRAW, dark = false, offlineRounds = [] } = options;
+  const {
+    tickets = [],
+    draws = [],
+    onboarded = true,
+    time = BEFORE_DRAW,
+    dark = false,
+    offlineRounds = [],
+    realCamera = false,
+  } = options;
   const context = await browser.newContext({ ...PHONE, colorScheme: dark ? 'dark' : 'light', locale: 'ko-KR' });
   const page = await context.newPage();
 
@@ -123,6 +133,13 @@ async function openApp(browser, options) {
       body: JSON.stringify(drawBody(round)),
     });
   });
+
+  if (realCamera) {
+    await context.grantPermissions(['camera']);
+    await context.addInitScript(() => {
+      window.__useRealCamera = true;
+    });
+  }
 
   await context.addInitScript(
     ([ticketsKey, drawsKey, onboardingKey, ticketsValue, drawsValue, onboardedValue]) => {
@@ -443,6 +460,42 @@ async function main() {
   );
 
   await browser.close();
+
+  // 13. 실제 광학 인식 — 가짜 카메라에 QR 영상을 물려 화면이 스스로 인식하게 한다
+  const { y4mPath } = await makeQrVideo(QR_TWO_GAMES, path.resolve(__dirname, 'fixtures'));
+  const cameraBrowser = await chromium.launch({
+    executablePath: CHROMIUM,
+    args: [
+      '--use-fake-ui-for-media-stream',
+      '--use-fake-device-for-media-stream',
+      `--use-file-for-fake-video-capture=${y4mPath}`,
+    ],
+  });
+
+  await scenario(
+    cameraBrowser,
+    '카메라로 실제 QR 인식',
+    { offlineRounds: 'all', realCamera: true },
+    async (page, capture) => {
+      await tap(page, '첫 티켓 스캔하기');
+      // 주입 없이, 카메라에 비친 QR 만으로 확인 시트가 떠야 한다
+      await settle(page, 1500);
+      await expectVisible(page, ['1237회 티켓을 저장할까요?', '2게임 · 2,000원']);
+      const camera = await page.evaluate(() => ({
+        isRealCamera: window.__useRealCamera === true,
+        error: window.__cameraError,
+      }));
+      if (!camera.isRealCamera) throw new Error('실제 카메라 경로가 아니다');
+      if (camera.error !== undefined) throw new Error(`카메라 오류: ${camera.error}`);
+      await capture('scan-camera-recognized');
+
+      await tap(page, '저장하기');
+      await expectVisible(page, ['내 번호', '1237회 추첨까지']);
+      await capture('home-after-camera-scan');
+    },
+  );
+
+  await cameraBrowser.close();
   server.close();
   report();
 }

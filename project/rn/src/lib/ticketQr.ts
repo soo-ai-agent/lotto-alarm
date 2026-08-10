@@ -3,12 +3,19 @@ import type { Game } from '../types/lotto';
 
 /**
  * 동행복권 용지 QR 파싱.
- * 예: http://m.dhlottery.co.kr/?v=1157q030811243340m071219263145
- * v = 회차 + (q|m|s + 두 자리 번호 6개) × 게임 수. q=자동 m=수동 s=반자동.
- * 실제 용지로 검증한 뒤 이 파일만 고치면 된다.
+ *
+ * QR 안에는 URL 하나만 들어 있다. 당첨금·판매점·발행일 같은 정보는 없고,
+ * 회차와 내가 고른 번호뿐이다 — 판정은 서버가 그 둘로 한다.
+ *   http://m.dhlottery.co.kr/qr.do?method=winQr&v=1157m071822232944m131418223539…0000000645.net
+ *
+ * v = 회차 4자리 + (구분문자 1 + 두 자리 번호 6개) × 게임 수 + 꼬리 숫자
+ * 꼬리는 용지 일련번호로 보이며 판정에 쓰이지 않아 버린다.
+ * 구분문자는 q=자동 m=수동 s=반자동 으로 알려져 있으나 실물 용지로 확인이 필요하다
+ * (docs/TICKET_QR.md). 그래서 모르는 문자는 버리지 않고 자동으로 본다.
  */
-const TICKET_PATTERN = /[?&]v=(\d{3,4})((?:[qms]\d{12})+)/i;
-const GAME_PATTERN = /([qms])(\d{12})/gi;
+const TICKET_PATTERN = /[?&]v=(\d{4})((?:[a-z]\d{12})+)/i;
+const GAME_PATTERN = /([a-z])(\d{12})/gi;
+const NUMBER_PATTERN = /\d{2}/g;
 
 export interface ParsedTicket {
   round: number;
@@ -24,7 +31,7 @@ export function parseTicketQr(raw: string): ParsedTicket | null {
   const pattern = new RegExp(GAME_PATTERN);
   let gameMatch: RegExpExecArray | null = pattern.exec(ticketMatch[2]);
   while (gameMatch !== null && games.length < MAX_GAMES) {
-    const numbers = (gameMatch[2].match(/\d{2}/g) ?? []).map(Number);
+    const numbers = (gameMatch[2].match(NUMBER_PATTERN) ?? []).map(Number);
     const game: Game = {
       label: GAME_LABELS[games.length],
       mode: toPickMode(gameMatch[1].toLowerCase()),

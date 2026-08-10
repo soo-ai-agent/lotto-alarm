@@ -1,3 +1,5 @@
 node_modules/
 .expo/
 e2e/dist/
+e2e/fixtures/ticket-qr.png
+e2e/fixtures/ticket-qr.y4m

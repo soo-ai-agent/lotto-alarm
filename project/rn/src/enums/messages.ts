@@ -29,6 +29,7 @@ export enum CameraResultMessages {
   GUIDE_SUB = '인식되면 자동으로 등록됩니다',
   MANUAL_ENTRY = '번호 직접 입력',
   ALLOW = '허용하기',
+  NOT_A_TICKET = '로또 용지의 QR이 아니에요',
 }
 
 export enum EmptyStateMessages {

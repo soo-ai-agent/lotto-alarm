@@ -37,7 +37,7 @@ export default function ScanScreen(): React.ReactElement {
         barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
         onBarcodeScanned={(event) => view.onScanned(event.data)}
       />
-      <SafeAreaView style={styles.screen}>
+      <SafeAreaView style={styles.cameraOverlay}>
         <View style={styles.header}>
           <Pressable onPress={view.onClose} style={styles.closeButton}>
             <Text style={styles.closeLabel}>✕</Text>
@@ -53,7 +53,7 @@ export default function ScanScreen(): React.ReactElement {
             <ScanLine />
           </View>
           <Text style={styles.guide}>{CameraResultMessages.GUIDE}</Text>
-          <Text style={styles.guideSub}>{CameraResultMessages.GUIDE_SUB}</Text>
+          <Text style={styles.guideSub}>{view.guideMessage}</Text>
         </View>
 
         <View style={styles.manualWrap}>

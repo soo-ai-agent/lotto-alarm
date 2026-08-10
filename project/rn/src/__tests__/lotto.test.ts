@@ -49,13 +49,48 @@ describe('hasSameGames', () => {
 });
 
 describe('parseTicketQr', () => {
-  it('회차와 게임을 읽는다', () => {
-    const parsed = parseTicketQr('http://m.dhlottery.co.kr/?v=1157q030811243340m071219263145');
+  // 실제 용지 QR 이 담고 있는 URL 형식 (docs/TICKET_QR.md)
+  const REAL_TICKET =
+    'http://m.dhlottery.co.kr/qr.do?method=winQr&v=1157m071822232944m131418223539m051617202641m012328303435m0507122025260000000645.net';
+
+  it('실제 용지 형식에서 회차와 5게임을 읽는다', () => {
+    const parsed = parseTicketQr(REAL_TICKET);
     expect(parsed?.round).toBe(1157);
-    expect(parsed?.games).toHaveLength(2);
-    expect(parsed?.games[1].mode).toBe(PickMode.MANUAL);
+    expect(parsed?.games).toHaveLength(5);
+    expect(parsed?.games[0].numbers).toEqual([7, 18, 22, 23, 29, 44]);
+    expect(parsed?.games[4].numbers).toEqual([5, 7, 12, 20, 25, 26]);
   });
-  it('형식이 다르면 null', () => expect(parseTicketQr('https://example.com')).toBeNull());
+
+  it('꼬리의 일련번호를 게임으로 오인하지 않는다', () => {
+    // 마지막 게임 뒤 0000000645.net 은 번호가 아니다
+    expect(parseTicketQr(REAL_TICKET)?.games.every((game) => game.numbers.length === 6)).toBe(true);
+  });
+
+  it('게임이 하나뿐인 용지도 읽는다', () => {
+    const parsed = parseTicketQr('http://m.dhlottery.co.kr/qr.do?method=winQr&v=1107m061430314041');
+    expect(parsed?.round).toBe(1107);
+    expect(parsed?.games).toHaveLength(1);
+  });
+
+  it('네 자리로 0 을 채운 회차를 읽는다', () => {
+    const parsed = parseTicketQr('http://m.dhlottery.co.kr/qr.do?method=winQr&v=0843m192130333442');
+    expect(parsed?.round).toBe(843);
+  });
+
+  it('구분문자로 선택방식을 읽는다', () => {
+    const parsed = parseTicketQr('http://m.dhlottery.co.kr/?v=1157q030811243340m071219263145s020304050607');
+    expect(parsed?.games.map((game) => game.mode)).toEqual([
+      PickMode.AUTO,
+      PickMode.MANUAL,
+      PickMode.SEMI_AUTO,
+    ]);
+  });
+
+  it('로또 QR 이 아니면 null', () => {
+    expect(parseTicketQr('https://example.com')).toBeNull();
+    expect(parseTicketQr('http://m.dhlottery.co.kr/qr.do?method=winQr')).toBeNull();
+    expect(parseTicketQr('http://m.dhlottery.co.kr/?v=1157m0718')).toBeNull();
+  });
 });
 
 describe('currentRound', () => {

@@ -92,8 +92,9 @@ function toGameKey(games: Game[]): string {
   return games.map((game) => [...game.numbers].sort((a, b) => a - b).join(',')).join('|');
 }
 
+/** 용지 QR 의 게임 구분문자. 모르는 문자는 자동으로 본다 (docs/TICKET_QR.md) */
 export function toPickMode(code: string): PickMode {
-  if (code === 'q') return PickMode.AUTO;
   if (code === 'm') return PickMode.MANUAL;
-  return PickMode.SEMI_AUTO;
+  if (code === 's') return PickMode.SEMI_AUTO;
+  return PickMode.AUTO;
 }

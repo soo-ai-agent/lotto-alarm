@@ -1,11 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { inspectQr, loadTickets, registerScanned } from '../services/ticketService';
 import { showInterstitialIfReady } from '../ads/interstitial';
 import { formatWon, PRICE_PER_GAME } from '../lib/lottoRules';
 import { formatDrawDate, formatRegisteredDate } from '../lib/round';
 import { RegisterTicketResult } from '../enums/results';
-import { TicketResultMessages } from '../enums/messages';
+import { CameraResultMessages, TicketResultMessages } from '../enums/messages';
 import { notify } from '../lib/notify';
 import type { ParsedTicket } from '../lib/ticketQr';
 import type { Game, Ticket } from '../types/lotto';
@@ -18,6 +18,8 @@ export enum ScanSheet {
 
 export interface ScanView {
   sheet: ScanSheet;
+  /** 조준 영역 아래 안내. 로또 용지가 아닌 QR 을 비추면 바뀐다 */
+  guideMessage: string;
   /** 저장 확인 시트 내용. 인식 전에는 없다 */
   confirmTitle: string;
   confirmMeta: string;
@@ -41,16 +43,29 @@ export function useScan(): ScanView {
   /** 확인 시트에 띄운 인식 결과. 저장 전까지는 기기에 쓰지 않는다 */
   const [scanned, setScanned] = useState<ParsedTicket | null>(null);
   const [duplicated, setDuplicated] = useState<Ticket | null>(null);
+  const [isUnknownCode, setIsUnknownCode] = useState(false);
+  /**
+   * 카메라는 같은 코드를 초당 여러 번 올린다. 상태 반영을 기다리면 그 사이에
+   * 같은 용지가 여러 번 처리되므로 ref 로 즉시 잠근다.
+   */
+  const isBusy = useRef(false);
 
   const inspect = useCallback(async (raw: string): Promise<void> => {
     const outcome = inspectQr(raw, await loadTickets());
+
     if (outcome.result === RegisterTicketResult.DUPLICATED) {
       setDuplicated(outcome.duplicatedTicket);
       setSheet(ScanSheet.CONFIRM_DUPLICATED);
       return;
     }
-    // 인식 실패는 알리지 않는다 — 계속 비추면 된다
-    if (outcome.result !== RegisterTicketResult.OK || outcome.parsed === null) return;
+    // 로또 용지가 아닌 QR 은 안내 문구만 바꾼다 — 팝업 없이 계속 비추면 된다
+    if (outcome.result !== RegisterTicketResult.OK || outcome.parsed === null) {
+      setIsUnknownCode(true);
+      isBusy.current = false;
+      return;
+    }
+
+    setIsUnknownCode(false);
     setScanned(outcome.parsed);
     setSheet(ScanSheet.CONFIRM_SAVE);
   }, []);
@@ -77,8 +92,11 @@ export function useScan(): ScanView {
     duplicatedTicketId: duplicated?.id ?? null,
     duplicatedTitle: TicketResultMessages.DUPLICATED,
     duplicatedMeta: duplicated === null ? '' : toDuplicatedMeta(duplicated),
+    guideMessage: isUnknownCode ? CameraResultMessages.NOT_A_TICKET : CameraResultMessages.GUIDE_SUB,
     onScanned: (raw: string) => {
-      if (sheet === ScanSheet.NONE) void inspect(raw);
+      if (isBusy.current) return;
+      isBusy.current = true;
+      void inspect(raw);
     },
     onSave: () => {
       if (scanned !== null) void save(scanned);
@@ -86,6 +104,7 @@ export function useScan(): ScanView {
     onRescan: () => {
       setSheet(ScanSheet.NONE);
       setScanned(null);
+      isBusy.current = false;
     },
     onOpenDuplicated: () => {
       if (duplicated !== null) router.replace(`/ticket/${duplicated.id}`);
@@ -93,6 +112,7 @@ export function useScan(): ScanView {
     onCloseSheet: () => {
       setSheet(ScanSheet.NONE);
       setDuplicated(null);
+      isBusy.current = false;
     },
     onOpenManual: () => router.push('/manual'),
     onClose: () => router.back(),

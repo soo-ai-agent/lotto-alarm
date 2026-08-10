@@ -17,6 +17,7 @@ npm run e2e      # 화면 흐름 검증 + 전체 화면 캡처 (e2e/shots/)
 - `CLAUDE.md` — 코드 규칙 (레이어, 화면 무상태, 결과 enum vs ServiceError, 메시지 enum, notify 단일 창구)
 - `docs/HANDOFF.md` — 화면별 작업 지시와 현재 구현 상태
 - `docs/DESIGN_TO_RN.md` — 디자인 → RN 전환 규칙, 광고 슬롯·API·빌드 체크리스트
+- `docs/TICKET_QR.md` — 용지 QR 에 실제로 담긴 정보와 파싱 규칙
 - `e2e/README.md` — E2E 하네스(무엇이 진짜고 무엇이 대역인지, 실행 방법)
 
 디자인 원본은 프로젝트 루트의 `로또 기록 프로토타입.dc.html` 이다.
