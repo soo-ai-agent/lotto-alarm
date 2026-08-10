@@ -1,0 +1,91 @@
+import { GameLabel, PickMode, Rank } from '../enums/lotto';
+import type { Draw, Game, GameVerdict, Ticket, TicketVerdict } from '../types/lotto';
+
+/** 로또 규칙. React·통신·저장소를 모른다 */
+
+export const GAME_LABELS: readonly GameLabel[] = [
+  GameLabel.A,
+  GameLabel.B,
+  GameLabel.C,
+  GameLabel.D,
+  GameLabel.E,
+];
+export const MAX_GAMES = 5;
+export const NUMBERS_PER_GAME = 6;
+export const PRICE_PER_GAME = 1000;
+export const MIN_NUMBER = 1;
+export const MAX_NUMBER = 45;
+
+const FIXED_PRIZE: Record<Rank, number> = {
+  [Rank.NONE]: 0,
+  [Rank.FIRST]: 0,
+  [Rank.SECOND]: 0,
+  [Rank.THIRD]: 0,
+  [Rank.FOURTH]: 50000,
+  [Rank.FIFTH]: 5000,
+};
+
+export function judgeGame(numbers: number[], draw: Draw): GameVerdict {
+  const matched = numbers.filter((number) => draw.numbers.includes(number));
+  const hasBonus = numbers.includes(draw.bonus);
+  const rank = toRank(matched.length, hasBonus);
+  return {
+    rank,
+    matched: rank === Rank.SECOND ? [...matched, draw.bonus] : matched,
+    fixedPrize: FIXED_PRIZE[rank],
+  };
+}
+
+function toRank(matchedCount: number, hasBonus: boolean): Rank {
+  if (matchedCount === 6) return Rank.FIRST;
+  if (matchedCount === 5 && hasBonus) return Rank.SECOND;
+  if (matchedCount === 5) return Rank.THIRD;
+  if (matchedCount === 4) return Rank.FOURTH;
+  if (matchedCount === 3) return Rank.FIFTH;
+  return Rank.NONE;
+}
+
+export function judgeTicket(ticket: Ticket, draw: Draw): TicketVerdict {
+  let bestRank = Rank.NONE;
+  let fixedTotal = 0;
+  for (const game of ticket.games) {
+    const verdict = judgeGame(game.numbers, draw);
+    if (verdict.rank !== Rank.NONE && (bestRank === Rank.NONE || verdict.rank < bestRank)) {
+      bestRank = verdict.rank;
+    }
+    fixedTotal += verdict.fixedPrize;
+  }
+  return { bestRank, fixedTotal };
+}
+
+/** 1·2등만 강한 강조를 허용한다 (기획 제약) */
+export function isHighlightRank(rank: Rank): boolean {
+  return rank === Rank.FIRST || rank === Rank.SECOND;
+}
+
+export function formatWon(amount: number): string {
+  return `${amount.toLocaleString('ko-KR')}원`;
+}
+
+export function isCompleteGame(game: Game): boolean {
+  const unique = new Set(game.numbers);
+  if (unique.size !== NUMBERS_PER_GAME) return false;
+  return game.numbers.every(
+    (number) => Number.isInteger(number) && number >= MIN_NUMBER && number <= MAX_NUMBER,
+  );
+}
+
+export function hasSameGames(left: Game[], right: Game[]): boolean {
+  if (left.length !== right.length) return false;
+  return toGameKey(left) === toGameKey(right);
+}
+
+function toGameKey(games: Game[]): string {
+  return games.map((game) => [...game.numbers].sort((a, b) => a - b).join(',')).join('|');
+}
+
+export function toPickMode(code: string): PickMode {
+  if (code === 'q') return PickMode.AUTO;
+  if (code === 'm') return PickMode.MANUAL;
+  return PickMode.SEMI_AUTO;
+}

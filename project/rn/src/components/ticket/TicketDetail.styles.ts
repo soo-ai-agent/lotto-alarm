@@ -1,0 +1,45 @@
+import { radius, space, ballSize, type as typeScale } from '../../design/tokens';
+import type { Theme } from '../../design/tokens';
+
+export const ticketDetailStyles = (theme: Theme) => ({
+  screen: { flex: 1, backgroundColor: theme.bg },
+  navBar: { height: 48, flexDirection: 'row' as const, alignItems: 'center' as const, paddingHorizontal: space.md },
+  backButton: { width: 32, height: 32, alignItems: 'center' as const, justifyContent: 'center' as const },
+  backLabel: { fontSize: 22, color: theme.ink },
+  scroll: { paddingBottom: 60 },
+  header: { paddingHorizontal: space.xl, paddingTop: space.sm },
+  roundLine: { fontSize: 14, color: theme.sub, marginBottom: 6 },
+  headline: { ...typeScale.headline, color: theme.ink },
+  drawCard: {
+    marginHorizontal: space.xl,
+    marginVertical: space.lg,
+    padding: space.lg,
+    backgroundColor: theme.fill,
+    borderRadius: radius.lg,
+  },
+  drawCardLabel: { fontSize: 12, fontWeight: '600' as const, color: theme.sub, marginBottom: space.md },
+  drawBallRow: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 6 },
+  bonusMark: { color: theme.chevron, fontSize: 14 },
+  sectionLabel: { ...typeScale.section, color: theme.ink, paddingHorizontal: space.xl, paddingTop: space.sm },
+  gameList: { paddingHorizontal: space.xl },
+  gameRow: { paddingVertical: space.md + 2 },
+  gameHeader: {
+    flexDirection: 'row' as const,
+    alignItems: 'baseline' as const,
+    justifyContent: 'space-between' as const,
+    marginBottom: 9,
+  },
+  gameLabel: { fontSize: 14, fontWeight: '700' as const, color: theme.ink },
+  gameMode: { fontSize: 11, fontWeight: '400' as const, color: theme.sub },
+  registeredLine: { ...typeScale.caption, color: theme.faint, paddingHorizontal: space.xl, paddingTop: space.sm },
+  deleteWrap: { alignItems: 'center' as const, marginTop: space.lg },
+  deleteButton: {
+    paddingHorizontal: space.xl - 4,
+    paddingVertical: space.md - 1,
+    backgroundColor: theme.secondaryBg,
+    borderRadius: radius.sm,
+  },
+  deleteLabel: { fontSize: 14, fontWeight: '600' as const, color: theme.sub },
+  heroBallSize: ballSize.hero,
+  detailBallSize: ballSize.detail,
+});

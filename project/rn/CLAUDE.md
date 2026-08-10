@@ -1,0 +1,71 @@
+# 코드 규칙
+
+프론트엔드 스킬(React + TypeScript) 기준을 이 저장소에 적용한 것이다. 예측 가능성이 목적이다.
+
+## 레이어 (고정)
+```
+app/                 화면 (expo-router). 훅 1개 호출 + JSX 만. default export
+src/hooks/           화면 상태 전부. 단일책임 훅 + 조립 훅
+src/services/        업무 규칙·상태코드 분기·결과 enum 번역. React 를 모른다
+src/api/             서버 통신·기기 저장소 요청 함수
+src/lib/             도메인 규칙(로또 판정·회차·QR), HTTP 클라이언트, notify, listState
+src/enums/           enum 선언은 전부 여기
+src/types/           DTO·도메인 타입
+src/components/      props 만 그리는 컴포넌트 + 짝이 되는 *.styles.ts
+src/design/          토큰·테마 훅
+src/ads/             광고 설정·컴포넌트
+```
+참조는 `app → hooks → services → api → lib` 한 방향. 역방향·건너뛰기 금지.
+새 폴더를 만들지 않는다. 들어갈 곳이 없으면 설계가 틀린 것이다.
+
+## 화면·훅
+- 화면·컴포넌트에 `useState`/`useEffect` 를 두지 않는다. 화면 상태는 전부 훅에 있다
+- 화면은 훅 1개를 호출하고 JSX 만 반환한다. 50줄을 크게 넘으면 훅 분해가 덜 된 것이다
+- 데이터 로딩 `useEffect` 는 조립 훅(`useHome` 등)에만 둔다
+- 단일책임 훅이 다른 단일책임 훅을 import 하지 않는다. 조합은 조립 훅의 일
+- 파생값은 상태로 만들지 않고 렌더 중에 계산한다
+- `key={index}` 금지
+
+## 통신·에러
+- 서버 통신은 `src/api/` 의 요청 함수로만. 컴포넌트·훅·화면에서 `fetch` 직접 호출 금지
+- HTTP 상태코드 분기와 업무 규칙은 `src/services/` 에 둔다. 훅은 상태코드를 모른다
+- 예상된 비정상 분기는 결과 enum 반환(`RegisterTicketResult`·`CheckRoundResult`), 진짜 실패는 `ServiceError` throw. 불리언 반환 금지
+- 조회 실패는 `ErrorLevel.INLINE` — 화면이 인라인으로 그린다. 팝업 금지
+- 알림은 `notify.*` 한 창구로만. `Alert`·토스트 직접 호출 금지
+
+## 문장·enum
+- 사용자에게 보이는 문장은 전부 `src/enums/messages.ts` 의 `*Messages` enum 에 모은다. 인라인 문자열 금지
+- enum 선언은 `src/enums/` 에만 둔다. 멤버는 `UPPER_SNAKE_CASE`
+- 닫힌 값 집합은 문자열 리터럴 union 대신 enum
+
+## 타입
+- `any` 금지. `unknown` 은 사유 주석을 달고 즉시 좁힌다
+- DTO 필드 이름은 서버 계약 그대로 둔다 (`drwNo`·`bnusNo` 개명 금지)
+- 습관적 `?` 금지. nullable 마다 "왜 없음이 가능한지" 주석
+- `object`·`Record<string, unknown>` 으로 데이터를 뭉개지 않는다
+
+## 이름·스타일
+- 컴포넌트 `PascalCase.tsx`, 그 외 `camelCase.ts`. JSX 없으면 `.ts`
+- default export 는 화면만. hooks·services·api·lib·types 는 named
+- 축약 금지 (`btn`·`res`·`tk` 대신 `button`·`result`·`ticket`). `data`·`info`·`temp` 류 금지
+- 불리언은 `is`/`has`/`can` 접두어. 핸들러는 `handleX`, props 콜백은 `onX`
+- 스타일 정의는 컴포넌트에 두지 않고 `Foo.styles.ts` 로 뺀다
+- 색·간격·반경·글자 크기는 `src/design/tokens.ts` 에서 가져온다. 하드코딩 금지
+
+## 상한
+함수 50줄, 파일 250줄, 중첩 3단계, 인자 4개. 넘으면 쪼갠다.
+
+## 테스트 필수 영역
+- `src/lib/` 도메인 규칙(로또 판정·회차·QR) — 전부
+- `src/services/drawService.ts` — 성공 / 추첨 전 / 실패 3케이스
+- UI 스냅샷 테스트는 만들지 않는다
+
+## 최소 구현 원칙 (ponytail)
+표준 라이브러리 → 플랫폼 기능 → 라이브러리 순으로 찾는다.
+"나중에 필요할 것 같아서" 만드는 추상화·설정·플래그 금지. 미룬 것은 `// ponytail: <이유>` 주석.
+
+## 기획 제약 (코드로 강제)
+- 낙첨에 경고색·아이콘·위로 문구를 쓰지 않는다
+- `palette.highlight` 는 1·2등에만 (`isHighlightRank`)
+- 햅틱은 당첨 확인 시점 한 곳(`useDrawCheck`)에서만
+- 전체 화면 로딩, 조회 실패 팝업 금지

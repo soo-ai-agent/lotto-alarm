@@ -1,0 +1,63 @@
+/** 디자인 토큰. 화면·스타일 파일은 색·간격·크기 리터럴을 직접 쓰지 않는다 */
+export const palette = {
+  brand: '#3182F6',
+  onBrand: '#FFFFFF',
+  /** 1·2등 강조에만 사용 */
+  highlight: '#E8590C',
+  /** 동행복권 공식 번호 색상 구간 */
+  ball: { first: '#FBC400', second: '#69C8F2', third: '#FF7272', fourth: '#AAAAAA', fifth: '#B0D840' },
+} as const;
+
+export const lightTheme = {
+  bg: '#FFFFFF',
+  band: '#F2F4F6',
+  fill: '#F9FAFB',
+  ink: '#191F28',
+  sub: '#8B95A1',
+  faint: '#B0B8C1',
+  chevron: '#D1D6DB',
+  secondaryBg: '#F2F4F6',
+  secondaryInk: '#4E5968',
+  ballMissBorder: '#DCDFE4',
+  ballMissInk: '#A9AFB8',
+} as const;
+
+export type Theme = { [K in keyof typeof lightTheme]: string };
+
+export const darkTheme: Theme = {
+  bg: '#17181C',
+  band: '#101114',
+  fill: '#212328',
+  ink: '#ECEDEF',
+  sub: '#8E939C',
+  faint: '#6B7078',
+  chevron: '#4A4E56',
+  secondaryBg: '#2A2D33',
+  secondaryInk: '#C4C9D0',
+  ballMissBorder: '#383C44',
+  ballMissInk: '#666C76',
+};
+
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
+export const radius = { sm: 12, md: 14, lg: 16, pill: 999 } as const;
+export const ballSize = { row: 26, detail: 30, hero: 31, sheet: 22, key: 40 } as const;
+
+export const type = {
+  headline: { fontSize: 24, fontWeight: '700', lineHeight: 33, letterSpacing: -0.4 },
+  section: { fontSize: 15, fontWeight: '700' },
+  body: { fontSize: 14, fontWeight: '400' },
+  caption: { fontSize: 12, fontWeight: '400' },
+  label: { fontSize: 12, fontWeight: '700', letterSpacing: 0.5 },
+} as const;
+
+const BALL_RANGE_SIZE = 10;
+
+export function ballColor(value: number): string {
+  const { first, second, third, fourth, fifth } = palette.ball;
+  const bucket = Math.ceil(value / BALL_RANGE_SIZE);
+  if (bucket <= 1) return first;
+  if (bucket === 2) return second;
+  if (bucket === 3) return third;
+  if (bucket === 4) return fourth;
+  return fifth;
+}

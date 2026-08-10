@@ -1,0 +1,73 @@
+# 디자인 → RN 전환 규칙
+
+파이프라인: **디자인 화면 추가 → RN 화면 생성 → 광고 슬롯 삽입 및 API 연결 → 스토어 빌드**.
+매번 같은 결과가 나오도록 아래 매핑을 기계적으로 적용한다.
+
+## 1. 디자인 화면 추가 → RN 화면 생성
+
+디자인 원본은 `.dc.html` 프로토타입이다. 화면 하나는 `<sc-if value="{{isX}}">` 블록 하나에 대응한다.
+
+| 프로토타입 | RN |
+|---|---|
+| `{{isHomeFull}}` / `{{isHomeEmpty}}` | `app/index.tsx` |
+| `{{isScan}}` | `app/scan.tsx` |
+| `{{isManual}}` | `app/manual.tsx` |
+| `{{isDetail}}` | `app/ticket/[id].tsx` |
+| `{{isHistory}}` | `app/history.tsx` |
+| 바텀시트 (`sheet*`) | 같은 파일 안 `<Modal>` 또는 조건부 `<View>` |
+
+요소 매핑:
+
+| 프로토타입 | RN |
+|---|---|
+| `<div style="display:flex">` | `<View style={{ flexDirection: 'row' }}>` |
+| 텍스트를 가진 `<span>`·`<div>` | `<Text>` |
+| `onClick=` | `<Pressable onPress=>` (핸들러는 훅에서 온다) |
+| `overflow:auto` | `<ScrollView>` |
+| `<sc-for list>` | `.map()` 또는 20행 이상이면 `<FlatList>` |
+| `position:absolute; bottom:` | 동일 |
+| 상태바·홈 인디케이터 목업 | 삭제. `SafeAreaView` 가 대신한다 |
+| 데모 칩 (`빈 상태`·`추첨 시뮬레이션`) | **전환하지 않는다.** 프로토타입 전용 |
+
+변환 시 지킬 것:
+- 색·간격 리터럴을 그대로 옮기지 않는다. `src/design/tokens.ts` 이름으로 치환
+  (`#3182F6` → `palette.brand`, `#E8590C` → `palette.highlight`, `#8B95A1` → `theme.sub`)
+- 프로토타입의 화면 문구는 `src/enums/messages.ts` 로 옮긴다. JSX 인라인 문자열 금지
+- 프로토타입 로직 클래스의 계산(`judge`·`summary`·`rankText`)은 다시 쓰지 않는다.
+  이미 `src/lib/lottoRules.ts` 와 `src/hooks/useHome.ts` 에 있다
+- 화면에는 상태를 두지 않는다. 필요한 값은 훅이 계산해 내려준다
+
+## 2. 광고 슬롯 삽입
+
+- 배너: `AD_POLICY.bannerScreens` 화면의 최하단에 `<AdBanner />`. 스크롤 컨테이너 **밖**
+- 스크롤 하단 여백 = 배너 높이 + CTA 높이 + 24
+- 전면광고: 티켓 저장 성공 직후에만 `showInterstitialIfReady()`
+- 결과 공개 화면(홈 판정 직후·티켓 상세)에서는 전면광고를 호출하지 않는다
+- 새 지면을 추가할 때는 `src/ads/adConfig.ts` 에 단위 ID를 먼저 등록한다
+
+## 3. API 연결
+
+- 외부 호출은 `src/api/` 요청 함수로만. 화면·훅에서 `fetch` 금지
+- 응답 타입은 `src/types/` 에 서버 필드 이름 그대로 둔다
+- 상태코드 분기·도메인 변환은 `src/services/` 에서. 추첨 전 같은 예상 분기는 결과 enum,
+  통신 실패는 `ServiceError(ErrorLevel.INLINE)`
+- BFF 도입 시 `src/api/draw.ts` 의 URL 과 `drawService` 변환부만 바꾼다
+
+## 4. 스토어 빌드 체크리스트
+
+```bash
+npm run typecheck && npm test && npm run lint
+npx expo prebuild --clean
+```
+- [ ] `adConfig.ts` 프로덕션 광고 단위 ID가 실제 값인가
+- [ ] `app.json` AdMob 앱 ID(iOS/Android)가 실제 값인가
+- [ ] iOS ATT 문구(`NSUserTrackingUsageDescription`)가 있는가
+- [ ] 개인정보처리방침에 광고 식별자 수집 고지가 있는가
+- [ ] 버전·빌드 번호를 올렸는가
+- [ ] 실기기에서 실제 용지 QR 이 인식되는가
+
+## 5. 하지 말 것
+- 디자인에 없는 화면·섹션·카피 추가
+- 프로토타입의 데모 칩·시뮬레이션 로직 이관
+- 임의 애니메이션 추가 (스캔 라인 제외)
+- 프로토타입 인라인 스타일 값 하드코딩
