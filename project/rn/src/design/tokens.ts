@@ -15,8 +15,9 @@ export const celebration = {
   bigScrim: 'rgba(12,13,16,.88)',
   onScrim: '#FFFFFF',
   onScrimSub: 'rgba(255,255,255,.6)',
-  grandGlow: 'rgba(255,214,102,.45)',
-  bigGlow: 'rgba(232,89,12,.4)',
+  /** blur 필터가 없어 옅은 원을 겹쳐 번짐을 만든다 — 한 겹은 이만큼만 */
+  grandGlow: 'rgba(255,214,102,.055)',
+  bigGlow: 'rgba(232,89,12,.05)',
   ringColors: ['rgba(255,214,102,.7)', 'rgba(232,89,12,.6)', 'rgba(255,255,255,.35)'],
 } as const;
 

@@ -59,7 +59,7 @@ export default function HomeScreen(): React.ReactElement {
             </Pressable>
           )}
 
-          {view.isEmpty && <EmptyTicketArt />}
+          {view.isReady && view.isEmpty && <EmptyTicketArt />}
 
           {view.currentTickets.length > 0 && (
             <>

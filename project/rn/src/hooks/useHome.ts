@@ -2,7 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useTicketStore } from './useTicketStore';
 import { useDrawCheck } from './useDrawCheck';
-import { currentRound, daysUntilDraw, formatDrawDate, formatDrawDateTime } from '../lib/round';
+import {
+  currentRound,
+  daysUntilDraw,
+  formatDrawDate,
+  formatDrawDateTime,
+  latestDrawnRound,
+} from '../lib/round';
 import { formatWon, judgeTicket } from '../lib/lottoRules';
 import { Rank, RoundCheckStatus } from '../enums/lotto';
 import { CheckPendingResult } from '../enums/results';
@@ -52,9 +58,11 @@ export function useHome(): HomeView {
 
   const runCheck = useCallback(async (): Promise<void> => {
     const [tickets, draws] = await Promise.all([ticketStore.load(), drawCheck.load()]);
+    const hasLatestDraw = draws[latestDrawnRound()] !== undefined;
     const result = await drawCheck.checkPending(tickets, draws);
-    // 아는 회차가 하나도 없는 채로 전부 실패하면 인라인이 아니라 연결 불가 화면으로 보낸다
-    if (result === CheckPendingResult.ALL_FAILED && Object.keys(draws).length === 0) {
+    // 가장 최근 추첨 회차조차 모르는 채로 전부 실패하면 보여줄 결과가 없다 — 전체 화면으로 알린다.
+    // 일부 회차만 실패한 경우는 홈이 인라인으로 처리한다
+    if (result === CheckPendingResult.ALL_FAILED && !hasLatestDraw) {
       router.push('/unavailable');
     }
   }, [drawCheck, router, ticketStore]);
@@ -162,11 +170,14 @@ function toCountdown(days: number): string {
   return `${days}일 남았어요`;
 }
 
+/**
+ * 히어로는 "가장 최근에 추첨이 끝난 회차" 하나만 보여준다.
+ * 오래된 회차를 지난 회차 결과로 내걸지 않으려고 회차 번호로 못 박는다.
+ */
 function toPreviousDraw(draws: Record<number, Draw>, round: number) {
-  const previousRound = Object.keys(draws)
-    .map(Number)
-    .filter((candidate) => candidate !== round)
-    .sort((a, b) => b - a)[0];
-  if (previousRound === undefined) return null;
-  return { round: previousRound, drawDate: formatDrawDate(previousRound), draw: draws[previousRound] };
+  const previousRound = latestDrawnRound();
+  if (previousRound === round) return null;
+  const draw = draws[previousRound];
+  if (draw === undefined) return null;
+  return { round: previousRound, drawDate: formatDrawDate(previousRound), draw };
 }

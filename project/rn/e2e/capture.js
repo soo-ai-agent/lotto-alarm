@@ -1,0 +1,465 @@
+/**
+ * E2E: 실제 화면·훅·서비스·도메인 규칙을 브라우저(react-native-web)에서 끝까지 돌린다.
+ *
+ * 대역으로 바꾼 것은 하드웨어에 묶인 부분뿐이다 — 카메라 미리보기(QR 문자열은 주입),
+ * 햅틱, AdMob. 회차 조회는 Playwright 가 가로채 동행복권 응답 형식으로 돌려준다.
+ * 저장은 실제 AsyncStorage(웹=localStorage)를 쓴다.
+ *
+ *   node e2e/capture.js            (사전: e2e/README.md 의 빌드·서빙 절차)
+ */
+const fs = require('fs');
+const http = require('http');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const DIST_DIR = path.resolve(__dirname, 'dist');
+const PORT = Number(process.env.E2E_PORT || 4173);
+const BASE_URL = process.env.E2E_URL || `http://127.0.0.1:${PORT}/`;
+const CHROMIUM = process.env.E2E_CHROMIUM || '/opt/pw-browsers/chromium';
+const SHOT_DIR = path.resolve(__dirname, 'shots');
+const PHONE = { viewport: { width: 375, height: 812 }, deviceScaleFactor: 2 };
+
+/** 1235·1236 은 실제 추첨 결과, 1237 은 아직 추첨 전이라 테스트용으로 만든 값이다 */
+const DRAWS = {
+  1235: { numbers: [6, 7, 11, 15, 39, 43], bonus: 20, date: '2026-08-01' },
+  1236: { numbers: [12, 18, 21, 29, 34, 38], bonus: 10, date: '2026-08-08' },
+  1237: { numbers: [3, 11, 17, 26, 34, 42], bonus: 7, date: '2026-08-15' },
+};
+
+const BEFORE_DRAW = new Date('2026-08-10T03:00:00Z'); // 월 12:00 KST — 1237 판매 중
+const AFTER_DRAW = new Date('2026-08-15T12:00:00Z'); // 토 21:00 KST — 1237 추첨 직후
+
+const TICKETS_KEY = 'lotto-log/tickets/v1';
+const DRAWS_KEY = 'lotto-log/draws/v1';
+const ONBOARDING_KEY = 'lotto-log/onboarding-done/v1';
+
+const QR_TWO_GAMES = 'http://m.dhlottery.co.kr/?v=1237q031117263442m010203040506';
+
+/** 1237 당첨번호에서 역산한 등수별 내 번호 */
+const NUMBERS = {
+  rank1: [3, 11, 17, 26, 34, 42],
+  rank2: [3, 11, 17, 26, 34, 7],
+  rank3: [3, 11, 17, 26, 34, 45],
+  rank5: [3, 11, 17, 40, 44, 45],
+  none: [1, 2, 4, 5, 6, 8],
+};
+
+const results = [];
+let shotIndex = 0;
+
+function ticket(round, games, id = 'seed-1', registeredAt = '2026-08-10T03:00:00.000Z') {
+  return {
+    id,
+    round,
+    games: games.map((numbers, index) => ({
+      label: 'ABCDE'[index],
+      mode: index === 0 ? '자동' : '수동',
+      numbers,
+    })),
+    source: 'QR',
+    registeredAt,
+  };
+}
+
+function storedDraws(rounds) {
+  return Object.fromEntries(
+    rounds.map((round) => [
+      round,
+      { round, drawDate: DRAWS[round].date, bonus: DRAWS[round].bonus, numbers: DRAWS[round].numbers },
+    ]),
+  );
+}
+
+function drawBody(round) {
+  const draw = DRAWS[round];
+  if (draw === undefined) return { returnValue: 'fail' };
+  return {
+    returnValue: 'success',
+    drwNo: round,
+    drwNoDate: draw.date,
+    bnusNo: draw.bonus,
+    drwtNo1: draw.numbers[0],
+    drwtNo2: draw.numbers[1],
+    drwtNo3: draw.numbers[2],
+    drwtNo4: draw.numbers[3],
+    drwtNo5: draw.numbers[4],
+    drwtNo6: draw.numbers[5],
+  };
+}
+
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.ttf': 'font/ttf' };
+
+/** 내보낸 번들을 그대로 서빙한다. 없는 경로는 SPA 라우팅이라 index.html 로 넘긴다 */
+function serve() {
+  const server = http.createServer((request, response) => {
+    const requested = path.join(DIST_DIR, new URL(request.url, BASE_URL).pathname);
+    const file = fs.existsSync(requested) && fs.statSync(requested).isFile()
+      ? requested
+      : path.join(DIST_DIR, 'index.html');
+    response.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(response);
+  });
+  return new Promise((resolve) => server.listen(PORT, '127.0.0.1', () => resolve(server)));
+}
+
+async function openApp(browser, options) {
+  const { tickets = [], draws = [], onboarded = true, time = BEFORE_DRAW, dark = false, offlineRounds = [] } = options;
+  const context = await browser.newContext({ ...PHONE, colorScheme: dark ? 'dark' : 'light', locale: 'ko-KR' });
+  const page = await context.newPage();
+
+  page.on('pageerror', (error) => {
+    throw new Error(`페이지 오류: ${error.message}`);
+  });
+
+  // 시각은 고정하되 흐르게는 해야 한다 — RN Animated 가 Date.now 로 프레임을 계산한다
+  await page.clock.install({ time });
+  await page.route(/dhlottery\.co\.kr/, (route) => {
+    const round = Number(new URL(route.request().url()).searchParams.get('drwNo'));
+    if (offlineRounds === 'all' || offlineRounds.includes(round)) return route.abort('connectionfailed');
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify(drawBody(round)),
+    });
+  });
+
+  await context.addInitScript(
+    ([ticketsKey, drawsKey, onboardingKey, ticketsValue, drawsValue, onboardedValue]) => {
+      if (ticketsValue !== null) window.localStorage.setItem(ticketsKey, ticketsValue);
+      if (drawsValue !== null) window.localStorage.setItem(drawsKey, drawsValue);
+      if (onboardedValue) window.localStorage.setItem(onboardingKey, 'true');
+    },
+    [
+      TICKETS_KEY,
+      DRAWS_KEY,
+      ONBOARDING_KEY,
+      tickets.length > 0 ? JSON.stringify(tickets) : null,
+      draws.length > 0 ? JSON.stringify(storedDraws(draws)) : null,
+      onboarded,
+    ],
+  );
+
+  await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+  return { context, page };
+}
+
+/** 보이는 화면 안에서만 찾는다 — 지나온 화면도 DOM 에 남아 있다 */
+function visible(page, text) {
+  return page.locator(`text=${text}`).locator('visible=true').first();
+}
+
+async function expectVisible(page, texts) {
+  for (const text of texts) {
+    await visible(page, text).waitFor({ state: 'visible', timeout: 8000 });
+  }
+}
+
+/** 가짜 시계를 흘려 애니메이션을 끝까지 진행시킨다 */
+async function settle(page, ms = 900) {
+  await page.clock.runFor(ms);
+  await page.waitForTimeout(150);
+}
+
+async function tap(page, text) {
+  await visible(page, text).click({ timeout: 8000 });
+  await settle(page);
+}
+
+/** 글자가 정확히 일치하는 것만 누른다 (번호 3 vs 13, 시트의 "삭제" vs "이 티켓 삭제") */
+async function tapExact(page, text) {
+  await page.getByText(String(text), { exact: true }).locator('visible=true').first().click({ timeout: 8000 });
+  await settle(page, 300);
+}
+
+/** 오버레이는 페이드로 들어온다 — 투명한 채로 캡처되지 않았는지 확인한다 */
+async function assertOverlayVisible(page) {
+  await settle(page, 900);
+  const opacity = await visible(page, '화면을 눌러 닫기').evaluate((node) => {
+    const overlay = node.parentElement.parentElement;
+    return Number(window.getComputedStyle(overlay).opacity);
+  });
+  if (opacity < 0.95) throw new Error(`축하 오버레이가 보이지 않는다 (opacity ${opacity})`);
+}
+
+async function readTickets(page) {
+  const raw = await page.evaluate((key) => window.localStorage.getItem(key), TICKETS_KEY);
+  return raw === null ? [] : JSON.parse(raw);
+}
+
+async function shoot(page, name) {
+  await settle(page, 900);
+  shotIndex += 1;
+  const file = path.join(SHOT_DIR, `${String(shotIndex).padStart(2, '0')}-${name}.png`);
+  await page.screenshot({ path: file });
+  return path.basename(file);
+}
+
+/** 한 시나리오 = 실제 사용 흐름 하나. 확인이 통과해야 캡처한다 */
+async function scenario(browser, name, options, steps) {
+  const started = Date.now();
+  const { context, page } = await openApp(browser, options);
+  const shots = [];
+  try {
+    await steps(page, (label) => shoot(page, label).then((file) => shots.push(file)));
+    results.push({ name, status: 'PASS', shots, ms: Date.now() - started });
+  } catch (error) {
+    const failShot = await shoot(page, `FAIL-${name}`).catch(() => null);
+    results.push({ name, status: 'FAIL', shots, error: error.message, failShot });
+  } finally {
+    await context.close();
+  }
+}
+
+async function main() {
+  if (!fs.existsSync(path.join(DIST_DIR, 'index.html'))) {
+    throw new Error('e2e/dist 가 없다 — 먼저 npm run e2e:build');
+  }
+  fs.rmSync(SHOT_DIR, { recursive: true, force: true });
+  fs.mkdirSync(SHOT_DIR, { recursive: true });
+  const server = await serve();
+  const browser = await chromium.launch({ executablePath: CHROMIUM });
+
+  // 1. 첫 실행 — 온보딩 2장을 거쳐 홈으로
+  await scenario(browser, '첫 실행 온보딩', { onboarded: false }, async (page, capture) => {
+    await expectVisible(page, ['STEP 1 / 2', '한 번 스캔해 두면', '건너뛰기']);
+    await capture('onboarding-1');
+    await tap(page, '다음');
+    await expectVisible(page, ['STEP 2 / 2', '기록은 이 기기에만', '로그인·회원가입 없음']);
+    await capture('onboarding-2');
+    await tap(page, '시작하기');
+    await expectVisible(page, ['등록된 티켓이', '첫 티켓 스캔하기']);
+  });
+
+  // 2. 빈 상태 — 조회를 전부 막아도 내장 회차 데이터로 지난 회차 당첨번호가 나온다
+  await scenario(browser, '홈 빈 상태 (조회 차단)', { offlineRounds: 'all' }, async (page, capture) => {
+    await expectVisible(page, ['지난 회차 결과', '1236회 당첨번호', '등록된 티켓이', '데이터는 이 기기에만 저장됩니다 · 계정 없음', '첫 티켓 스캔하기']);
+    if (!page.url().endsWith('/home')) throw new Error('내장 데이터가 있으면 연결 불가 화면으로 가면 안 된다');
+    await capture('home-empty');
+  });
+
+  await scenario(browser, '홈 빈 상태 (다크)', { dark: true, offlineRounds: 'all' }, async (page, capture) => {
+    await expectVisible(page, ['1236회 당첨번호', '등록된 티켓이']);
+    await capture('home-empty-dark');
+  });
+
+  // 3. QR 스캔 → 저장 확인 시트 → 저장 → 홈
+  await scenario(browser, 'QR 스캔 후 저장·재시작 유지', { offlineRounds: 'all' }, async (page, capture) => {
+    await tap(page, '첫 티켓 스캔하기');
+    await expectVisible(page, ['용지 하단의 QR 코드를 비춰주세요', '번호 직접 입력']);
+    await capture('scan');
+
+    await page.evaluate((raw) => window.__scanQr(raw), QR_TWO_GAMES);
+    await expectVisible(page, ['1237회 티켓을 저장할까요?', '2게임 · 2,000원 · 추첨일 8월 15일 (토)', '다시 스캔', '저장하기']);
+    await capture('scan-confirm');
+
+    await tap(page, '저장하기');
+    await expectVisible(page, ['이번 회차', '추첨 대기', '1237회 추첨까지', '5일 남았어요', '내 번호', 'QR 스캔']);
+    await capture('home-waiting');
+
+    // 내장 DB — 앱을 다시 열어도 남아 있어야 한다
+    const saved = await readTickets(page);
+    if (saved.length !== 1 || saved[0].games.length !== 2) throw new Error('티켓이 기기에 저장되지 않았다');
+    await page.goto(BASE_URL, { waitUntil: 'networkidle' }); // 앱을 껐다 켠 것과 같다
+    await expectVisible(page, ['내 번호', '1237회 추첨까지']);
+    await capture('home-after-restart');
+  });
+
+  // 4. 같은 용지를 다시 스캔하면 중복 안내
+  await scenario(
+    browser,
+    '중복 티켓 안내',
+    { tickets: [ticket(1237, [DRAWS[1237].numbers, [1, 2, 3, 4, 5, 6]])], draws: [1236] },
+    async (page, capture) => {
+      await tap(page, 'QR 스캔');
+      await page.evaluate((raw) => window.__scanQr(raw), QR_TWO_GAMES);
+      await expectVisible(page, ['이미 등록된 티켓이에요', '1237회 · 8월 10일에 등록했습니다', '기존 티켓 보기']);
+      await capture('scan-duplicate');
+    },
+  );
+
+  // 5. 번호 직접 입력 — 게임 추가·선택·저장까지
+  await scenario(browser, '번호 직접 입력', {}, async (page, capture) => {
+    await tap(page, '첫 티켓 스캔하기');
+    await tap(page, '번호 직접 입력');
+    await expectVisible(page, ['1237', '번호를 입력해 주세요', '지우기', '자동', '수동', '반자동']);
+    await capture('manual-empty');
+
+    for (const number of [3, 11, 17]) await tapExact(page, number);
+    await expectVisible(page, ['번호 3개 더 선택해 주세요']);
+    await capture('manual-selecting');
+
+    for (const number of [26, 34, 42]) await tapExact(page, number);
+    await expectVisible(page, ['1게임 저장하기']);
+    await capture('manual-ready');
+
+    await tap(page, '1게임 저장하기');
+    await expectVisible(page, ['이번 회차', '내 번호']);
+    await capture('home-after-manual');
+  });
+
+  // 6. 티켓 상세 — 추첨 전
+  await scenario(
+    browser,
+    '티켓 상세 (추첨 전)',
+    { tickets: [ticket(1237, [DRAWS[1237].numbers, NUMBERS.none])], draws: [1236] },
+    async (page, capture) => {
+      await tap(page, '자동');
+      await expectVisible(page, ['1237회 · 8월 15일 추첨', '추첨을 기다리고 있어요', '내 게임 2개', '이 티켓 삭제']);
+      await capture('detail-waiting');
+
+      await tap(page, '이 티켓 삭제');
+      await expectVisible(page, ['이 티켓을 삭제할까요?', '삭제하면 되돌릴 수 없어요', '취소']);
+      await capture('detail-delete-sheet');
+
+      await tapExact(page, '삭제');
+      await expectVisible(page, ['등록된 티켓이', '첫 티켓 스캔하기']);
+      if ((await readTickets(page)).length !== 0) throw new Error('삭제가 기기에 반영되지 않았다');
+      await capture('home-after-delete');
+    },
+  );
+
+  // 7. 등수별 축하 연출 — 저장해 둔 티켓이 추첨 후 판정된다
+  const celebrations = [
+    { key: 'rank1', label: '1등', numbers: NUMBERS.rank1, expect: ['당첨됐어요', '1등', '당첨금은 판매점·은행에서 확인하세요'] },
+    { key: 'rank2', label: '2등', numbers: NUMBERS.rank2, expect: ['당첨됐어요', '2등', '당첨금은 판매점·은행에서 확인하세요'] },
+    { key: 'rank3', label: '3등', numbers: NUMBERS.rank3, expect: ['당첨됐어요', '3등', '기록에 남겼어요'] },
+    { key: 'rank5', label: '5등', numbers: NUMBERS.rank5, expect: ['5등 당첨', '5,000원', '기록에 남겼어요'] },
+  ];
+
+  for (const item of celebrations) {
+    await scenario(
+      browser,
+      `축하 연출 ${item.label}`,
+      { tickets: [ticket(1237, [item.numbers, NUMBERS.none])], draws: [1236], time: AFTER_DRAW },
+      async (page, capture) => {
+        await expectVisible(page, [...item.expect, '화면을 눌러 닫기']);
+        await capture(`celebration-${item.key}`);
+        const haptics = await page.evaluate(() => window.__hapticCalls || []);
+        if (haptics.length !== 1) throw new Error(`햅틱은 당첨 확인 순간 한 번만 — ${haptics.length}회`);
+        await tap(page, '화면을 눌러 닫기');
+        await expectVisible(page, ['이번 회차', '결과 확인됨', '내 번호']);
+        await capture(`home-judged-${item.key}`);
+      },
+    );
+  }
+
+  // 8. 1등 축하 연출 (다크)
+  await scenario(
+    browser,
+    '축하 연출 1등 (다크)',
+    { tickets: [ticket(1237, [NUMBERS.rank1])], draws: [1236], time: AFTER_DRAW, dark: true },
+    async (page, capture) => {
+      await expectVisible(page, ['당첨됐어요', '1등', '화면을 눌러 닫기']);
+      await assertOverlayVisible(page);
+      await capture('celebration-rank1-dark');
+    },
+  );
+
+  // 9. 낙첨 — 담담하게. 연출도 햅틱도 없다
+  await scenario(
+    browser,
+    '낙첨 처리',
+    { tickets: [ticket(1237, [NUMBERS.none])], draws: [1236], time: AFTER_DRAW },
+    async (page, capture) => {
+      await expectVisible(page, ['1237회 결과가', '확인됐어요', '낙첨']);
+      if (await visible(page, '화면을 눌러 닫기').isVisible().catch(() => false)) {
+        throw new Error('낙첨에는 축하 연출이 뜨면 안 된다');
+      }
+      const haptics = await page.evaluate(() => window.__hapticCalls || []);
+      if (haptics.length !== 0) throw new Error('낙첨에는 햅틱이 없어야 한다');
+      await capture('home-no-match');
+    },
+  );
+
+  // 10. 판정된 티켓 상세 + 이전 회차 목록
+  await scenario(
+    browser,
+    '판정 결과 상세·이전 회차',
+    {
+      tickets: [
+        ticket(1237, [NUMBERS.rank5, NUMBERS.none], 'seed-current'),
+        ticket(1236, [[12, 18, 21, 1, 2, 3]], 'seed-past', '2026-08-05T03:00:00.000Z'),
+      ],
+      draws: [1235, 1236, 1237],
+      time: AFTER_DRAW,
+    },
+    async (page, capture) => {
+      await expectVisible(page, ['이번 회차', '결과 확인됨', '5,000원 당첨됐어요']);
+      await capture('home-judged');
+
+      await tap(page, '자동');
+      await expectVisible(page, ['당첨번호', '내 게임 2개', '5등', '5,000원', '낙첨']);
+      await capture('detail-judged');
+
+      await page.goBack();
+      await tap(page, '이전 회차 보기');
+      await expectVisible(page, ['이전 회차', '2026년 8월', '1236회']);
+      await capture('history');
+    },
+  );
+
+  await scenario(
+    browser,
+    '판정 결과 상세 (다크)',
+    { tickets: [ticket(1237, [NUMBERS.rank5, NUMBERS.none])], draws: [1236, 1237], time: AFTER_DRAW, dark: true },
+    async (page, capture) => {
+      await tap(page, '자동');
+      await expectVisible(page, ['당첨번호', '5등']);
+      await capture('detail-judged-dark');
+    },
+  );
+
+  // 11. 일부 회차만 실패 — 인라인 재시도. 팝업도 화면 전환도 없다
+  await scenario(
+    browser,
+    '조회 실패 (인라인)',
+    {
+      tickets: [
+        ticket(1237, [NUMBERS.rank5], 'seed-current'),
+        ticket(1234, [[1, 2, 3, 4, 5, 6]], 'seed-old', '2026-07-24T03:00:00.000Z'),
+      ],
+      time: BEFORE_DRAW,
+      offlineRounds: 'all',
+    },
+    async (page, capture) => {
+      await expectVisible(page, ['결과를 확인하지 못했어요', '다시 시도', '지난 회차 결과', '내 번호']);
+      if (!page.url().endsWith('/home')) throw new Error('일부 실패는 화면을 바꾸지 않아야 한다');
+      await capture('home-inline-error');
+    },
+  );
+
+  // 12. 전부 실패 + 아는 회차 없음 — 연결 불가 전체 화면
+  await scenario(
+    browser,
+    '연결 불가 화면',
+    { tickets: [ticket(1237, [NUMBERS.rank5])], time: AFTER_DRAW, offlineRounds: 'all' },
+    async (page, capture) => {
+      await expectVisible(page, ['결과를 불러오지 못했어요', '다시 시도', '내 번호만 보기', '등록한 티켓은 기기에 그대로 있습니다']);
+      await capture('unavailable');
+      await tap(page, '내 번호만 보기');
+      await expectVisible(page, ['이번 회차', '내 번호']);
+    },
+  );
+
+  await browser.close();
+  server.close();
+  report();
+}
+
+function report() {
+  const failed = results.filter((item) => item.status === 'FAIL');
+  console.log('\n=== E2E 결과 ===');
+  for (const item of results) {
+    const shots = item.shots.length > 0 ? ` — ${item.shots.join(', ')}` : '';
+    console.log(`${item.status === 'PASS' ? '✓' : '✗'} ${item.name}${shots}`);
+    if (item.error) console.log(`    ${item.error}`);
+  }
+  console.log(`\n${results.length - failed.length}/${results.length} 통과, 캡처 ${shotIndex}장 → e2e/shots/`);
+  process.exit(failed.length === 0 ? 0 : 1);
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

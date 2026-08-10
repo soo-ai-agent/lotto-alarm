@@ -1,5 +1,6 @@
 import { judgeGame, judgeTicket, hasSameGames, toCelebrationLevel } from '../lib/lottoRules';
 import { parseTicketQr } from '../lib/ticketQr';
+import { SEED_DRAWS } from '../lib/seedDraws';
 import {
   currentRound,
   daysUntilDraw,
@@ -111,6 +112,23 @@ describe('formatRegisteredDate', () => {
   it('KST 날짜로 표기한다', () => {
     // UTC 로는 8월 9일이지만 KST 로는 8월 10일이다
     expect(formatRegisteredDate('2026-08-09T20:00:00.000Z')).toBe('8월 10일');
+  });
+});
+
+describe('SEED_DRAWS', () => {
+  it('심어 둔 회차는 규칙에 맞는 값이다', () => {
+    for (const [round, seed] of Object.entries(SEED_DRAWS)) {
+      expect(seed.round).toBe(Number(round));
+      expect(new Set(seed.numbers).size).toBe(6);
+      expect(seed.numbers.every((number) => number >= 1 && number <= 45)).toBe(true);
+      expect(seed.numbers.includes(seed.bonus)).toBe(false);
+      expect(isDrawn(seed.round, new Date('2026-08-10T00:00:00Z'))).toBe(true);
+    }
+  });
+
+  it('조회 없이도 판정할 수 있다', () => {
+    const seed = SEED_DRAWS[1236];
+    expect(judgeGame([12, 18, 21, 1, 2, 4], seed).rank).toBe(Rank.FIFTH);
   });
 });
 

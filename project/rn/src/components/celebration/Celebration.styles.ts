@@ -6,7 +6,8 @@ import { CelebrationLevel } from '../../enums/lotto';
 const CONFETTI_LEFT_STEP = 4.3;
 const CONFETTI_LEFT_SPAN = 92;
 const RING_SIZE = 180;
-const GLOW_SIZE = 300;
+/** 바깥에서 안으로 겹칠수록 진해진다. 겹을 늘려 경계선이 보이지 않게 한다 */
+export const GLOW_SIZES = Array.from({ length: 11 }, (_, index) => 360 - index * 30);
 const FLOATING_BALL_SIZE = 14;
 
 const AMOUNT_SIZE: Record<CelebrationLevel, number> = {
@@ -58,16 +59,13 @@ export const effectStyles = {
     borderRadius: FLOATING_BALL_SIZE / 2,
     backgroundColor: color,
   }),
-  glow: (color: string) => ({
-    position: 'absolute' as const,
-    top: '50%' as const,
-    left: '50%' as const,
-    marginTop: -GLOW_SIZE / 2,
-    marginLeft: -GLOW_SIZE / 2,
-    width: GLOW_SIZE,
-    height: GLOW_SIZE,
-    borderRadius: GLOW_SIZE / 2,
+  glowCircle: (size: number, color: string) => ({
+    width: size,
+    height: size,
+    borderRadius: size / 2,
     backgroundColor: color,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   }),
 };
 

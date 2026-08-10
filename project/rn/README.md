@@ -10,12 +10,14 @@ npx expo prebuild
 npm run ios      # 또는 npm run android
 npm test
 npm run typecheck
+npm run e2e      # 화면 흐름 검증 + 전체 화면 캡처 (e2e/shots/)
 ```
 
 ## 문서
 - `CLAUDE.md` — 코드 규칙 (레이어, 화면 무상태, 결과 enum vs ServiceError, 메시지 enum, notify 단일 창구)
 - `docs/HANDOFF.md` — 화면별 작업 지시와 현재 구현 상태
 - `docs/DESIGN_TO_RN.md` — 디자인 → RN 전환 규칙, 광고 슬롯·API·빌드 체크리스트
+- `e2e/README.md` — E2E 하네스(무엇이 진짜고 무엇이 대역인지, 실행 방법)
 
 디자인 원본은 프로젝트 루트의 `로또 기록 프로토타입.dc.html` 이다.
 
@@ -25,7 +27,7 @@ app/              화면 (expo-router) — 진입·온보딩·홈·스캔·번�
 src/hooks/        화면 상태 (useHome 조립 훅 + 단일책임 훅)
 src/services/     업무 규칙·결과 enum·ServiceError
 src/api/          동행복권 조회, 기기 저장소
-src/lib/          로또 규칙·회차 주기·QR 파싱·HTTP·notify·listState
+src/lib/          로또 규칙·회차 주기·QR 파싱·내장 회차 데이터·HTTP·notify·listState
 src/enums/        enum 선언 (도메인·결과·메시지)
 src/types/        DTO·도메인 타입
 src/components/   Ball, GameResult, 홈 조각, 축하 연출, 스캔 선 (+ *.styles.ts)

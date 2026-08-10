@@ -13,6 +13,7 @@ BFF 도입 시 `src/api/draw.ts` 와 `src/services/drawService.ts` 의 변환부
 |---|---|
 | `src/lib` 도메인 규칙·회차·QR | 완료 + 테스트 |
 | `src/api` 조회·저장소 | 완료 |
+| `src/lib/seedDraws.ts` 내장 회차 데이터 | 완료 — 조회 없이도 지난 회차 표시·판정 |
 | `src/services` 결과 enum·ServiceError | 완료 + drawService 테스트 |
 | `src/hooks` useTicketStore·useDrawCheck·useHome | 완료 |
 | `src/enums` 도메인·결과·메시지 | 완료 |
@@ -47,6 +48,7 @@ BFF 도입 시 `src/api/draw.ts` 와 `src/services/drawService.ts` 의 변환부
 - 판정 직후 당첨이면 `Celebration` 오버레이 (등수별 강도) — 화면을 눌러 닫는다
 - 하단 고정: QR 스캔 CTA + `AdBanner`
 - 티켓이 없어도 최근 추첨 회차는 조회한다 (`latestDrawnRound`) — 빈 상태에도 히어로가 보인다
+- 조회가 안 되는 환경에서도 `SEED_DRAWS` 로 지난 회차 당첨번호와 판정이 동작한다
 
 ### `app/scan.tsx`
 `expo-camera` `CameraView`(QR만) → `inspectQr`(저장하지 않고 읽기만) → 결과 enum 분기.
@@ -66,8 +68,8 @@ BFF 도입 시 `src/api/draw.ts` 와 `src/services/drawService.ts` 의 변환부
 삭제는 하단 시트로 확인(`isDeleteSheetOpen`) → `removeTicket` → 홈으로 replace.
 
 ### `app/unavailable.tsx` — 연결 불가 (`useUnavailable`)
-아는 회차가 하나도 없는 채로 조회가 전부 실패했을 때(`CheckPendingResult.ALL_FAILED`)만
-`useHome` 이 `push` 한다. 일부 회차만 실패하면 홈이 인라인으로 처리하고 여기까지 오지 않는다.
+가장 최근 추첨 회차조차 모르는 채로 조회가 전부 실패했을 때(`CheckPendingResult.ALL_FAILED`)만
+`useHome` 이 `push` 한다 — 내장 데이터로 아는 회차가 있으면 여기까지 오지 않는다. 일부 회차만 실패하면 홈이 인라인으로 처리하고 여기까지 오지 않는다.
 "다시 시도" 는 이 화면에서 직접 재조회하고, 한 회차라도 채워지면 `/home` 으로 `replace` 한다.
 "내 번호만 보기"·뒤로가기는 `back()` — 홈의 인라인 재시도 상태로 돌아간다.
 
@@ -82,6 +84,11 @@ BFF 도입 시 `src/api/draw.ts` 와 `src/services/drawService.ts` 의 변환부
 4. 판정 중에는 해당 회차만 표시. 전체 화면 로딩 금지
 5. 조회 실패는 인라인. 팝업은 삭제 확인만
 6. 번호 색은 `ballColor()` 만 사용
+
+## E2E
+`npm run e2e` — 실제 화면·훅·서비스를 react-native-web 으로 돌려 17개 흐름을 확인하고
+모든 화면을 `e2e/shots/` 에 캡처한다. 카메라·햅틱·광고만 대역이고 저장소는 실제로 쓴다.
+자세한 내용과 주의사항은 `e2e/README.md`.
 
 ## 남은 미검증 항목
 - 용지 QR 실제 포맷 — `src/lib/ticketQr.ts` 를 실기기 스캔으로 검증

@@ -17,22 +17,41 @@
     },
     "android": {
       "package": "com.example.lottolog",
-      "permissions": ["CAMERA"]
+      "permissions": [
+        "CAMERA"
+      ]
     },
     "plugins": [
       "expo-router",
-      ["expo-splash-screen", {
-        "image": "./assets/splash-icon.png",
-        "imageWidth": 160,
-        "resizeMode": "contain",
-        "backgroundColor": "#FFFFFF",
-        "dark": { "backgroundColor": "#17181C" }
-      }],
-      ["expo-camera", { "cameraPermission": "로또 용지의 QR 코드를 스캔해 티켓을 등록합니다." }],
-      ["react-native-google-mobile-ads", {
-        "androidAppId": "ca-app-pub-0000000000000000~0000000000",
-        "iosAppId": "ca-app-pub-0000000000000000~0000000000"
-      }]
-    ]
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFFFFF",
+          "dark": {
+            "backgroundColor": "#17181C"
+          }
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "로또 용지의 QR 코드를 스캔해 티켓을 등록합니다."
+        }
+      ],
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-0000000000000000~0000000000",
+          "iosAppId": "ca-app-pub-0000000000000000~0000000000"
+        }
+      ]
+    ],
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    }
   }
 }

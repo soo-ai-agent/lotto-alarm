@@ -1,6 +1,7 @@
 import { requestLottoNumber } from '../api/draw';
 import { readDraws, writeDraws } from '../api/ticketStorage';
 import { isDrawn } from '../lib/round';
+import { SEED_DRAWS } from '../lib/seedDraws';
 import { CheckRoundResult } from '../enums/results';
 import { DrawResultMessages } from '../enums/messages';
 import { ErrorLevel, ServiceError } from './ServiceError';
@@ -8,8 +9,9 @@ import type { Draw, DrawByRound } from '../types/lotto';
 
 /** 상태코드 분기와 업무 규칙은 이 계층에만 있다 */
 
-export function loadDraws(): Promise<DrawByRound> {
-  return readDraws();
+/** 심어 둔 회차 위에 저장된 조회 결과를 덮는다 — 조회 없이도 아는 회차가 있다 */
+export async function loadDraws(): Promise<DrawByRound> {
+  return { ...SEED_DRAWS, ...(await readDraws()) };
 }
 
 export function saveDraws(draws: DrawByRound): Promise<void> {

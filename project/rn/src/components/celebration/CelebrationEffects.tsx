@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Dimensions, Easing, View } from 'react-native';
 import { celebration, palette } from '../../design/tokens';
-import { effectStyles } from './Celebration.styles';
+import { effectStyles, GLOW_SIZES } from './Celebration.styles';
 
 /**
  * 축하 연출의 움직임만 담당한다. 값 계산은 없고 스타일은 Celebration.styles.ts 에 있다.
@@ -142,17 +142,27 @@ export function FloatingBalls({ count }: { count: number }): React.ReactElement 
   );
 }
 
-/** 1·2등 배경 글로우. RN 에는 blur 필터가 없어 옅은 큰 원으로 대신한다 */
+/** 1·2등 배경 글로우. blur 필터가 없어 옅은 원을 겹쳐 번짐을 흉내낸다 */
 export function GlowPulse({ color }: { color: string }): React.ReactElement {
   const [value] = useLoopedValues(1, () => 2600, () => 0);
+  const stack = GLOW_SIZES.reduceRight<React.ReactNode>(
+    (child, size) => (
+      <View key={size} style={effectStyles.glowCircle(size, color)}>
+        {child}
+      </View>
+    ),
+    null,
+  );
 
   return (
     <Animated.View
       pointerEvents="none"
       style={[
-        effectStyles.glow(color),
-        { opacity: value.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.25, 0.6, 0.25] }) },
+        effectStyles.centerLayer,
+        { opacity: value.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.45, 1, 0.45] }) },
       ]}
-    />
+    >
+      {stack}
+    </Animated.View>
   );
 }
