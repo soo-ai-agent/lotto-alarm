@@ -1,11 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { StorageKey } from '../enums/storage';
 
-const ONBOARDING_KEY = 'lotto-log/onboarding-done/v1';
+/** 온보딩 완료 표시로 저장하는 값 */
+const DONE = 'true';
 
 export async function readOnboardingDone(): Promise<boolean> {
-  return (await AsyncStorage.getItem(ONBOARDING_KEY)) === 'true';
+  return (await AsyncStorage.getItem(StorageKey.ONBOARDING_DONE)) === DONE;
 }
 
 export function writeOnboardingDone(): Promise<void> {
-  return AsyncStorage.setItem(ONBOARDING_KEY, 'true');
+  return AsyncStorage.setItem(StorageKey.ONBOARDING_DONE, DONE);
 }

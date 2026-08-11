@@ -2,6 +2,16 @@
  * 사용자에게 보이는 문장은 전부 여기에 모은다.
  * 낙첨을 실패로 연출하지 않는다 — 경고·위로 문구를 넣지 않는다.
  */
+/** 앱 자체를 가리키는 표기. 스토어 이름(`app.json` 의 name)과 같아야 한다 */
+export enum AppMessages {
+  NAME = '행운의 로또',
+}
+
+/** 어느 화면에서나 같은 뜻으로 쓰는 문구 */
+export enum CommonMessages {
+  CANCEL = '취소',
+}
+
 export enum TicketResultMessages {
   DUPLICATED = '이미 등록된 티켓이에요',
   INVALID_QR = '용지의 QR을 인식하지 못했어요',
@@ -46,6 +56,12 @@ export enum HomeMessages {
   MY_NUMBERS = '내 번호',
   SCAN_CTA = 'QR 스캔',
   FIRST_SCAN_CTA = '첫 티켓 스캔하기',
+}
+
+/** 이전 회차 목록 화면 */
+export enum HistoryMessages {
+  TITLE = '이전 회차',
+  EMPTY = '지난 회차 기록이 없어요',
 }
 
 /** 추첨까지 남은 날. 하루·이틀·사흘은 세는 말을 그대로 쓴다 */

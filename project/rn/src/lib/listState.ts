@@ -1,9 +1,4 @@
-/** 목록 3상태 표현형 */
-export enum ListStatus {
-  OK = 'OK',
-  EMPTY = 'EMPTY',
-  ERROR = 'ERROR',
-}
+import { ListStatus } from '../enums/results';
 
 export type ListState<T> =
   | { status: ListStatus.OK; items: T[] }

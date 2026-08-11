@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { ONBOARDING_STEPS, OnboardingStep } from '../enums/onboarding';
 import { ONBOARDING_BODY, ONBOARDING_TITLE, OnboardingMessages } from '../enums/onboardingMessages';
 import { completeOnboarding } from '../services/onboardingService';
+import { Route } from '../enums/routes';
 
 export interface OnboardingView {
   step: OnboardingStep;
@@ -23,7 +24,7 @@ export function useOnboarding(): OnboardingView {
 
   const finish = useCallback(async (): Promise<void> => {
     await completeOnboarding();
-    router.replace('/home');
+    router.replace(Route.HOME);
   }, [router]);
 
   const step = ONBOARDING_STEPS[index];

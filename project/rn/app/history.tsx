@@ -1,13 +1,12 @@
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ListStatus, useHistory } from '../src/hooks/useHistory';
+import { useHistory } from '../src/hooks/useHistory';
 import { useTheme } from '../src/design/useTheme';
 import { historyStyles } from '../src/components/history/History.styles';
 import { AdBanner } from '../src/ads/AdBanner';
-
-const SCREEN_TITLE = '이전 회차';
-const EMPTY_TEXT = '지난 회차 기록이 없어요';
+import { ListStatus } from '../src/enums/results';
+import { HistoryMessages } from '../src/enums/messages';
 
 export default function HistoryScreen(): React.ReactElement {
   const view = useHistory();
@@ -19,7 +18,7 @@ export default function HistoryScreen(): React.ReactElement {
         <Pressable onPress={view.onBack} style={styles.backButton}>
           <Text style={styles.backLabel}>‹</Text>
         </Pressable>
-        <Text style={styles.navTitle}>{SCREEN_TITLE}</Text>
+        <Text style={styles.navTitle}>{HistoryMessages.TITLE}</Text>
       </View>
 
       {view.state.status === ListStatus.OK ? (
@@ -42,7 +41,7 @@ export default function HistoryScreen(): React.ReactElement {
         </ScrollView>
       ) : (
         <View style={styles.emptyBox}>
-          <Text style={styles.emptyText}>{EMPTY_TEXT}</Text>
+          <Text style={styles.emptyText}>{HistoryMessages.EMPTY}</Text>
         </View>
       )}
 

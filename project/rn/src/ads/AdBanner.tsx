@@ -2,12 +2,13 @@ import React from 'react';
 import { View } from 'react-native';
 import { BannerAd, BannerAdSize } from 'react-native-google-mobile-ads';
 import { adUnits } from './adConfig';
+import { adBannerStyles } from './AdBanner.styles';
 import { useTheme } from '../design/useTheme';
 
 export function AdBanner(): React.ReactElement {
-  const theme = useTheme();
+  const styles = adBannerStyles(useTheme());
   return (
-    <View style={{ backgroundColor: theme.band, alignItems: 'center', justifyContent: 'center', paddingVertical: 8 }}>
+    <View style={styles.slot}>
       <BannerAd
         unitId={adUnits.banner}
         size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}

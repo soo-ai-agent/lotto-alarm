@@ -14,6 +14,7 @@ import { currentRound, formatDrawDate } from '../lib/round';
 import { GameLabel, PickMode } from '../enums/lotto';
 import { RegisterTicketResult } from '../enums/results';
 import { TicketResultMessages } from '../enums/messages';
+import { Route } from '../enums/routes';
 import { notify } from '../lib/notify';
 import type { Game } from '../types/lotto';
 
@@ -74,7 +75,7 @@ export function useManualEntry(): ManualEntryView {
     }
     notify.info(TicketResultMessages.SAVED);
     showInterstitialIfReady();
-    router.replace('/home');
+    router.replace(Route.HOME);
   }, [games, round, router]);
 
   const remaining = NUMBERS_PER_GAME - activeGame.numbers.length;

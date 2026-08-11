@@ -1,4 +1,5 @@
 import { ToastAndroid, Platform, Alert } from 'react-native';
+import { CommonMessages } from '../enums/messages';
 
 /**
  * 알림 단일 창구. 알림 UI 를 교체하면 이 파일만 고친다.
@@ -16,7 +17,7 @@ export const notify = {
   /** 되돌릴 수 없는 동작만 확인을 받는다 (티켓 삭제) */
   confirm(title: string, confirmLabel: string, onConfirm: () => void): void {
     Alert.alert(title, undefined, [
-      { text: '취소', style: 'cancel' },
+      { text: CommonMessages.CANCEL, style: 'cancel' },
       { text: confirmLabel, style: 'destructive', onPress: onConfirm },
     ]);
   },

@@ -13,6 +13,7 @@ import { formatWon, judgeTicket } from '../lib/lottoRules';
 import { Rank, RoundCheckStatus } from '../enums/lotto';
 import { CheckPendingResult } from '../enums/results';
 import { DrawCountdownMessages, DrawResultMessages, EmptyStateMessages, HomeMessages } from '../enums/messages';
+import { Route, ticketRoute } from '../enums/routes';
 import type { Celebration, Draw, Ticket } from '../types/lotto';
 
 export interface HomeView {
@@ -63,7 +64,7 @@ export function useHome(): HomeView {
     // 가장 최근 추첨 회차조차 모르는 채로 전부 실패하면 보여줄 결과가 없다 — 전체 화면으로 알린다.
     // 일부 회차만 실패한 경우는 홈이 인라인으로 처리한다
     if (result === CheckPendingResult.ALL_FAILED && !hasLatestDraw) {
-      router.push('/unavailable');
+      router.push(Route.UNAVAILABLE);
     }
   }, [drawCheck, router, ticketStore]);
 
@@ -104,9 +105,9 @@ export function useHome(): HomeView {
     onRefresh: () => void refresh(),
     onRetry: () => void runCheck(),
     onDismissCelebration: drawCheck.dismissCelebration,
-    onOpenScan: () => router.push('/scan'),
-    onOpenHistory: () => router.push('/history'),
-    onOpenTicket: (id: string) => router.push(`/ticket/${id}`),
+    onOpenScan: () => router.push(Route.SCAN),
+    onOpenHistory: () => router.push(Route.HISTORY),
+    onOpenTicket: (id: string) => router.push(ticketRoute(id)),
   };
 }
 

@@ -1,5 +1,6 @@
 import { notify } from '../lib/notify';
-import { ErrorLevel, ServiceError } from './ServiceError';
+import { ErrorLevel } from '../enums/results';
+import { ServiceError } from './ServiceError';
 
 export interface HandledError {
   message: string;

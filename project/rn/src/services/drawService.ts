@@ -2,9 +2,9 @@ import { requestLottoNumber } from '../api/draw';
 import { readDraws, writeDraws } from '../api/ticketStorage';
 import { isDrawn } from '../lib/round';
 import { SEED_DRAWS } from '../lib/seedDraws';
-import { CheckRoundResult } from '../enums/results';
+import { CheckRoundResult, ErrorLevel } from '../enums/results';
 import { DrawResultMessages } from '../enums/messages';
-import { ErrorLevel, ServiceError } from './ServiceError';
+import { ServiceError } from './ServiceError';
 import type { Draw, DrawByRound } from '../types/lotto';
 
 /** 상태코드 분기와 업무 규칙은 이 계층에만 있다 */

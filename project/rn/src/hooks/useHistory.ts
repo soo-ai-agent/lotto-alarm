@@ -6,7 +6,8 @@ import { currentRound, formatDrawDate, formatMonthKey } from '../lib/round';
 import { formatWon, isHighlightRank, judgeTicket } from '../lib/lottoRules';
 import { Rank } from '../enums/lotto';
 import { DrawResultMessages } from '../enums/messages';
-import { ListStatus, toListState, type ListState } from '../lib/listState';
+import { toListState, type ListState } from '../lib/listState';
+import { ticketRoute } from '../enums/routes';
 import type { Draw, Ticket } from '../types/lotto';
 
 export interface HistoryRow {
@@ -35,7 +36,7 @@ export function useHistory(): HistoryView {
 
   const load = useCallback(async (): Promise<void> => {
     const [tickets, draws] = await Promise.all([loadTickets(), loadDraws()]);
-    setSections(toSections(tickets, draws, currentRound(), (id) => router.push(`/ticket/${id}`)));
+    setSections(toSections(tickets, draws, currentRound(), (id) => router.push(ticketRoute(id))));
   }, [router]);
 
   useEffect(() => {
@@ -97,4 +98,3 @@ function toSummary(
   return { text, isHighlighted: false, hasPrize: true };
 }
 
-export { ListStatus };

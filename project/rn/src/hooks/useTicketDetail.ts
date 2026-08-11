@@ -6,6 +6,7 @@ import { formatDrawDate, formatRegisteredDate } from '../lib/round';
 import { formatWon, judgeGame, judgeTicket } from '../lib/lottoRules';
 import { Rank, RoundCheckStatus } from '../enums/lotto';
 import { TicketDetailMessages, TicketResultMessages, TicketSourceMessages } from '../enums/messages';
+import { Route } from '../enums/routes';
 import { notify } from '../lib/notify';
 import type { Draw, Game, Ticket } from '../types/lotto';
 
@@ -59,7 +60,7 @@ export function useTicketDetail(): TicketDetailView {
     await removeTicket(params.id, tickets);
     setIsDeleteSheetOpen(false);
     notify.info(TicketResultMessages.DELETED);
-    router.replace('/home');
+    router.replace(Route.HOME);
   }, [params.id, router]);
 
   return {

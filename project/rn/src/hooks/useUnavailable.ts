@@ -4,6 +4,7 @@ import { loadTickets } from '../services/ticketService';
 import { loadDraws } from '../services/drawService';
 import { useDrawCheck } from './useDrawCheck';
 import { CheckPendingResult } from '../enums/results';
+import { Route } from '../enums/routes';
 
 export interface UnavailableView {
   isRetrying: boolean;
@@ -24,7 +25,7 @@ export function useUnavailable(): UnavailableView {
     const [tickets, draws] = await Promise.all([loadTickets(), loadDraws()]);
     const result = await drawCheck.checkPending(tickets, draws);
     // 한 회차라도 채워졌으면 결과가 있는 홈으로 새로 들어간다
-    if (result !== CheckPendingResult.ALL_FAILED) router.replace('/home');
+    if (result !== CheckPendingResult.ALL_FAILED) router.replace(Route.HOME);
   }, [drawCheck, router]);
 
   return {

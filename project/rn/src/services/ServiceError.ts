@@ -1,9 +1,4 @@
-export enum ErrorLevel {
-  /** 화면 안에 인라인으로 표시. 팝업 금지 */
-  INLINE = 'INLINE',
-  /** 알림 창구로 표시 */
-  NOTIFY = 'NOTIFY',
-}
+import { ErrorLevel } from '../enums/results';
 
 /** 진짜 실패. 예상된 비정상 분기는 결과 enum 으로 돌려준다 */
 export class ServiceError extends Error {

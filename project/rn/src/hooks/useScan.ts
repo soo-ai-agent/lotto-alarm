@@ -7,14 +7,10 @@ import { formatDrawDate, formatRegisteredDate } from '../lib/round';
 import { RegisterTicketResult } from '../enums/results';
 import { CameraResultMessages, TicketResultMessages } from '../enums/messages';
 import { notify } from '../lib/notify';
+import { ScanSheet } from '../enums/scan';
+import { Route, ticketRoute } from '../enums/routes';
 import type { ParsedTicket } from '../lib/ticketQr';
 import type { Game, Ticket } from '../types/lotto';
-
-export enum ScanSheet {
-  NONE = 'NONE',
-  CONFIRM_SAVE = 'CONFIRM_SAVE',
-  CONFIRM_DUPLICATED = 'CONFIRM_DUPLICATED',
-}
 
 export interface ScanView {
   sheet: ScanSheet;
@@ -79,7 +75,7 @@ export function useScan(): ScanView {
       }
       notify.info(TicketResultMessages.SAVED);
       showInterstitialIfReady();
-      router.replace('/home');
+      router.replace(Route.HOME);
     },
     [router],
   );
@@ -107,14 +103,14 @@ export function useScan(): ScanView {
       isBusy.current = false;
     },
     onOpenDuplicated: () => {
-      if (duplicated !== null) router.replace(`/ticket/${duplicated.id}`);
+      if (duplicated !== null) router.replace(ticketRoute(duplicated.id));
     },
     onCloseSheet: () => {
       setSheet(ScanSheet.NONE);
       setDuplicated(null);
       isBusy.current = false;
     },
-    onOpenManual: () => router.push('/manual'),
+    onOpenManual: () => router.push(Route.MANUAL),
     onClose: () => router.back(),
   };
 }

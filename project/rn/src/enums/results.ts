@@ -19,3 +19,18 @@ export enum CheckPendingResult {
   NOTHING_TO_CHECK = 'NOTHING_TO_CHECK',
   ALL_FAILED = 'ALL_FAILED',
 }
+
+/** 목록 3상태 표현형 (`src/lib/listState.ts` 의 ListState 가 쓴다) */
+export enum ListStatus {
+  OK = 'OK',
+  EMPTY = 'EMPTY',
+  ERROR = 'ERROR',
+}
+
+/** 실패를 사용자에게 보이는 방식. 조회 실패는 INLINE 이다 — 팝업 금지 */
+export enum ErrorLevel {
+  /** 화면 안에 인라인으로 표시 */
+  INLINE = 'INLINE',
+  /** 알림 창구로 표시 */
+  NOTIFY = 'NOTIFY',
+}
