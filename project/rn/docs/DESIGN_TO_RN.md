@@ -57,6 +57,24 @@
   통신 실패는 `ServiceError(ErrorLevel.INLINE)`
 - BFF 도입 시 `src/api/draw.ts` 의 URL 과 `drawService` 변환부만 바꾼다
 
+### 회차 조회 엔드포인트 (2026-08 기준)
+```
+GET https://www.dhlottery.co.kr/lt645/selectPstLt645InfoNew.do?srchDir=center&srchLtEpsd={회차}
+```
+동행복권 사이트 개편으로 예전 `common.do?method=getLottoNumber` 는 폐기됐다 —
+브라우저로 열어도 홈으로 리다이렉트된다. 새 응답은 `data.list` 배열이고,
+**아직 추첨하지 않은 회차는 실패가 아니라 빈 배열**로 온다.
+
+| 도메인 | 서버 필드 |
+|---|---|
+| 회차 | `ltEpsd` |
+| 당첨번호 | `tm1WnNo`~`tm6WnNo` |
+| 보너스 | `bnsWnNo` |
+| 추첨일 | `ltRflYmd` (`20260808` 숫자 — `drawService` 가 `2026-08-08` 로 바꾼다) |
+
+`rnk1WnAmt`~`rnk3WnAmt` 로 1~3등 1게임당 당첨금도 함께 온다. 지금 화면은 쓰지 않는다
+("1~3등은 회차마다 달라 앱이 알 수 없다"는 전제로 등수만 크게 보여준다) — 쓸지 정하면 그때 읽는다.
+
 ## 4. 스토어 빌드 체크리스트
 
 ```bash

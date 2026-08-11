@@ -95,20 +95,28 @@ function seedSql(tickets, drawRounds, onboarded) {
   return lines.join('\n');
 }
 
+/** 동행복권 응답 형식 그대로. 추첨 전 회차는 실패가 아니라 빈 목록이다 */
 function drawBody(round) {
   const draw = DRAWS[round];
-  if (draw === undefined) return { returnValue: 'fail' };
+  if (draw === undefined) return { resultCode: null, resultMessage: null, data: { list: [] } };
   return {
-    returnValue: 'success',
-    drwNo: round,
-    drwNoDate: draw.date,
-    bnusNo: draw.bonus,
-    drwtNo1: draw.numbers[0],
-    drwtNo2: draw.numbers[1],
-    drwtNo3: draw.numbers[2],
-    drwtNo4: draw.numbers[3],
-    drwtNo5: draw.numbers[4],
-    drwtNo6: draw.numbers[5],
+    resultCode: null,
+    resultMessage: null,
+    data: {
+      list: [
+        {
+          ltEpsd: round,
+          ltRflYmd: Number(draw.date.replace(/-/g, '')),
+          tm1WnNo: draw.numbers[0],
+          tm2WnNo: draw.numbers[1],
+          tm3WnNo: draw.numbers[2],
+          tm4WnNo: draw.numbers[3],
+          tm5WnNo: draw.numbers[4],
+          tm6WnNo: draw.numbers[5],
+          bnsWnNo: draw.bonus,
+        },
+      ],
+    },
   };
 }
 
@@ -147,7 +155,7 @@ async function openApp(browser, options) {
   // 시각은 고정하되 흐르게는 해야 한다 — RN Animated 가 Date.now 로 프레임을 계산한다
   await page.clock.install({ time });
   await page.route(/dhlottery\.co\.kr/, (route) => {
-    const round = Number(new URL(route.request().url()).searchParams.get('drwNo'));
+    const round = Number(new URL(route.request().url()).searchParams.get('srchLtEpsd'));
     if (offlineRounds === 'all' || offlineRounds.includes(round)) return route.abort('connectionfailed');
     return route.fulfill({
       status: 200,
