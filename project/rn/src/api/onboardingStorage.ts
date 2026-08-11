@@ -1,13 +1,25 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { StorageKey } from '../enums/storage';
+import { getDatabase } from './database';
+import { SettingKey } from '../enums/storage';
 
 /** 온보딩 완료 표시로 저장하는 값 */
 const DONE = 'true';
 
 export async function readOnboardingDone(): Promise<boolean> {
-  return (await AsyncStorage.getItem(StorageKey.ONBOARDING_DONE)) === DONE;
+  const database = await getDatabase();
+  const row = await database.getFirstAsync<{ value: string }>(
+    'SELECT value FROM settings WHERE key = ?',
+    SettingKey.ONBOARDING_DONE,
+  );
+  // 한 번도 저장한 적이 없으면 행이 없다
+  return row !== null && row.value === DONE;
 }
 
-export function writeOnboardingDone(): Promise<void> {
-  return AsyncStorage.setItem(StorageKey.ONBOARDING_DONE, DONE);
+export async function writeOnboardingDone(): Promise<void> {
+  const database = await getDatabase();
+  await database.runAsync(
+    `INSERT INTO settings (key, value) VALUES (?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+    SettingKey.ONBOARDING_DONE,
+    DONE,
+  );
 }

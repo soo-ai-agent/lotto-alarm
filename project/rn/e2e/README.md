@@ -14,20 +14,28 @@ Chromium 경로는 `E2E_CHROMIUM` 으로 바꿀 수 있다 (기본 `/opt/pw-brow
 ## 무엇이 진짜고 무엇이 대역인가
 
 진짜로 도는 것 — 화면·훅·서비스·도메인 규칙(`judgeGame`·회차 주기·QR 파싱·중복 판정),
-그리고 저장소. 웹에서 AsyncStorage 는 localStorage 를 쓰므로 **저장·삭제·재시작 유지가 실제로 검증된다.**
+그리고 **내장 DB**. `expo-sqlite` 는 apple·android 전용이라 웹에서는 대역을 쓰지만,
+그 대역은 흉내가 아니라 **진짜 SQLite(sql.js)** 다 — 앱의 스키마·SQL·트랜잭션이 그대로 실행된다.
+DB 는 매 쓰기마다 localStorage 에 직렬화되므로 **저장·삭제·재시작 유지가 실제로 검증된다.**
 
-대역으로 바꾼 것은 하드웨어에 묶인 셋뿐이다 (`e2e/stubs/`, `metro.config.js` 가 `EXPO_E2E=1` 일 때만 끼운다).
-AdMob 대역만 `stubs/googleMobileAds.js` 에 있다 — Expo Go 실행(`EXPO_GO=1`)도 같은 파일을 쓴다.
+대역은 `metro.config.js` 가 `EXPO_E2E=1` 일 때만 끼운다.
+`stubs/` 의 둘(AdMob·SQLite)은 다른 실행에서도 함께 쓴다 — AdMob 대역은 Expo Go(`EXPO_GO=1`),
+SQLite 대역은 jest(`moduleNameMapper`).
 
 | 대역 | 이유 | 실제 경로는 어떻게 검증하나 |
 |---|---|---|
 | `expo-camera` | 브라우저에 카메라·용지가 없다 | 두 경로: ① 기본은 `window.__scanQr(문자열)` 주입 ② "카메라로 실제 QR 인식" 시나리오는 **진짜 QR 이미지를 카메라에 물려 광학 인식**한다 (아래) |
 | `expo-haptics` | 웹에 햅틱이 없다 | 호출 시점을 기록해 "당첨 확인 순간 1회" 를 확인 |
 | `react-native-google-mobile-ads` | 웹 미지원 | 지면 자리만 그린다 |
+| `expo-sqlite` | apple·android 전용 | **대역이 진짜 SQLite 다.** 스키마는 앱이 만든 것을 그대로 쓰고, 시나리오는 그 위에 `INSERT` 로 심는다 (`seedSql`) |
 
 회차 조회는 Playwright 가 가로채 동행복권 응답 형식(`drwNo`·`bnusNo`…)으로 돌려준다.
 `offlineRounds: 'all'` 이면 연결 실패를 만들어 인라인 재시도·연결 불가 화면을 검증한다.
 1235·1236 은 실제 추첨 결과, 1237 은 아직 추첨 전이라 테스트용으로 만든 값이다.
+
+앱에는 회차 데이터를 심어 두지 않는다. 그래서 조회를 막는 시나리오는 "전에 조회해 둔 회차가
+기기에 남아 있는 상태"를 `draws: [1236]` 으로 만들어 준다 — 아무것도 없이 전부 실패하면
+연결 불가 화면으로 가는 것이 맞는 동작이다.
 
 ## 실제 QR 광학 인식
 

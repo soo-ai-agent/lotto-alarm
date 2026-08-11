@@ -52,7 +52,9 @@
           "androidAppId": "ca-app-pub-0000000000000000~0000000000",
           "iosAppId": "ca-app-pub-0000000000000000~0000000000"
         }
-      ]
+      ],
+      "expo-sqlite",
+      "./plugins/withFmtConstevalFix"
     ],
     "web": {
       "bundler": "metro",

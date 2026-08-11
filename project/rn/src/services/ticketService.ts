@@ -1,4 +1,4 @@
-import { readTickets, writeTickets } from '../api/ticketStorage';
+import { deleteTicket, insertTicket, readTickets } from '../api/ticketStorage';
 import { MAX_GAMES, hasSameGames, isCompleteGame } from '../lib/lottoRules';
 import { parseTicketQr, type ParsedTicket } from '../lib/ticketQr';
 import { RegisterTicketResult } from '../enums/results';
@@ -75,16 +75,18 @@ async function register(
     };
   }
 
-  const saved: Ticket[] = [
-    ...tickets,
-    { id: `${round}-${Date.now()}`, round, games, source, registeredAt: new Date().toISOString() },
-  ];
-  await writeTickets(saved);
-  return { result: RegisterTicketResult.OK, tickets: saved, duplicatedTicketId: null };
+  const registered: Ticket = {
+    id: `${round}-${Date.now()}`,
+    round,
+    games,
+    source,
+    registeredAt: new Date().toISOString(),
+  };
+  await insertTicket(registered);
+  return { result: RegisterTicketResult.OK, tickets: [...tickets, registered], duplicatedTicketId: null };
 }
 
 export async function removeTicket(id: string, tickets: Ticket[]): Promise<Ticket[]> {
-  const remaining = tickets.filter((ticket) => ticket.id !== id);
-  await writeTickets(remaining);
-  return remaining;
+  await deleteTicket(id);
+  return tickets.filter((ticket) => ticket.id !== id);
 }

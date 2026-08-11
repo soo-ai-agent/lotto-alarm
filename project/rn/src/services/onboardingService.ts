@@ -5,7 +5,7 @@ export async function isOnboardingRequired(): Promise<boolean> {
   try {
     return !(await readOnboardingDone());
   } catch {
-    // AsyncStorage 접근 실패 시 온보딩을 반복 노출하지 않는다
+    // DB 를 열지 못해도 온보딩을 반복 노출하지 않는다
     return false;
   }
 }

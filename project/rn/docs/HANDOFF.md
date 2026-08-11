@@ -13,7 +13,7 @@ BFF 도입 시 `src/api/draw.ts` 와 `src/services/drawService.ts` 의 변환부
 |---|---|
 | `src/lib` 도메인 규칙·회차·QR | 완료 + 테스트 |
 | `src/api` 조회·저장소 | 완료 |
-| `src/lib/seedDraws.ts` 내장 회차 데이터 | 완료 — 조회 없이도 지난 회차 표시·판정 |
+| `src/api/database.ts` 내장 DB(SQLite) | 완료 — 티켓·게임·회차·설정 4개 테이블 |
 | `src/services` 결과 enum·ServiceError | 완료 + drawService 테스트 |
 | `src/hooks` useTicketStore·useDrawCheck·useHome | 완료 |
 | `src/enums` 도메인·결과·메시지 | 완료 |
@@ -48,7 +48,7 @@ BFF 도입 시 `src/api/draw.ts` 와 `src/services/drawService.ts` 의 변환부
 - 판정 직후 당첨이면 `Celebration` 오버레이 (등수별 강도) — 화면을 눌러 닫는다
 - 하단 고정: QR 스캔 CTA + `AdBanner`
 - 티켓이 없어도 최근 추첨 회차는 조회한다 (`latestDrawnRound`) — 빈 상태에도 히어로가 보인다
-- 조회가 안 되는 환경에서도 `SEED_DRAWS` 로 지난 회차 당첨번호와 판정이 동작한다
+- 한 번 조회한 회차는 내장 DB 에 남아 조회가 안 되는 환경에서도 지난 회차 표시·판정이 동작한다
 
 ### `app/scan.tsx`
 `expo-camera` `CameraView`(QR만) → `inspectQr`(저장하지 않고 읽기만) → 결과 enum 분기.

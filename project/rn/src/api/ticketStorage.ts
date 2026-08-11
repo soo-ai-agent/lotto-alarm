@@ -1,27 +1,76 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { StorageKey } from '../enums/storage';
-import type { Draw, DrawByRound, Ticket } from '../types/lotto';
+import { fromNumberColumn, getDatabase, toNumberColumn } from './database';
+import type { GameLabel, PickMode, TicketSource } from '../enums/lotto';
+import type { Game, Ticket } from '../types/lotto';
 
-async function readJson<T>(key: StorageKey, fallback: T): Promise<T> {
-  const raw = await AsyncStorage.getItem(key);
-  if (raw === null) return fallback;
-  return JSON.parse(raw) as T;
+interface TicketRow {
+  id: string;
+  round: number;
+  registered_at: string;
+  source: string;
 }
 
-export function readTickets(): Promise<Ticket[]> {
-  return readJson<Ticket[]>(StorageKey.TICKETS, []);
+interface GameRow {
+  ticket_id: string;
+  position: number;
+  label: string;
+  mode: string;
+  numbers: string;
 }
 
-export function writeTickets(tickets: Ticket[]): Promise<void> {
-  return AsyncStorage.setItem(StorageKey.TICKETS, JSON.stringify(tickets));
+/** 최근 회차·최근 등록 순. 게임은 한 번에 읽어 티켓별로 나눈다 */
+export async function readTickets(): Promise<Ticket[]> {
+  const database = await getDatabase();
+  const ticketRows = await database.getAllAsync<TicketRow>(
+    'SELECT id, round, registered_at, source FROM tickets ORDER BY round DESC, registered_at DESC',
+  );
+  const gameRows = await database.getAllAsync<GameRow>(
+    'SELECT ticket_id, position, label, mode, numbers FROM games ORDER BY position',
+  );
+
+  return ticketRows.map((row) => ({
+    id: row.id,
+    round: row.round,
+    registeredAt: row.registered_at,
+    // 저장할 때 enum 값만 넣으므로 되읽은 문자열도 enum 값이다
+    source: row.source as TicketSource,
+    games: gameRows.filter((game) => game.ticket_id === row.id).map(toGame),
+  }));
 }
 
-export function readDraws(): Promise<DrawByRound> {
-  return readJson<DrawByRound>(StorageKey.DRAWS, {});
+export async function insertTicket(ticket: Ticket): Promise<void> {
+  const database = await getDatabase();
+  await database.withTransactionAsync(async () => {
+    await database.runAsync(
+      'INSERT INTO tickets (id, round, registered_at, source) VALUES (?, ?, ?, ?)',
+      ticket.id,
+      ticket.round,
+      ticket.registeredAt,
+      ticket.source,
+    );
+    for (const [position, game] of ticket.games.entries()) {
+      await database.runAsync(
+        'INSERT INTO games (ticket_id, position, label, mode, numbers) VALUES (?, ?, ?, ?, ?)',
+        ticket.id,
+        position,
+        game.label,
+        game.mode,
+        toNumberColumn(game.numbers),
+      );
+    }
+  });
 }
 
-export function writeDraws(draws: DrawByRound): Promise<void> {
-  return AsyncStorage.setItem(StorageKey.DRAWS, JSON.stringify(draws));
+/** 게임은 외래키 ON DELETE CASCADE 로 함께 지워진다 */
+export async function deleteTicket(id: string): Promise<void> {
+  const database = await getDatabase();
+  await database.runAsync('DELETE FROM tickets WHERE id = ?', id);
 }
 
-export type { Draw };
+function toGame(row: GameRow): Game {
+  return {
+    // 저장할 때 enum 값만 넣으므로 되읽은 문자열도 enum 값이다
+    label: row.label as GameLabel,
+    mode: row.mode as PickMode,
+    numbers: fromNumberColumn(row.numbers),
+  };
+}

@@ -30,10 +30,31 @@ Expo Go 에는 광고 SDK 가 없어서 그대로 두면 앱이 뜨자마자 죽
 ```bash
 npm run prebuild        # expo prebuild --clean — ios/·android/ 생성
 npm run ios:native      # expo run:ios   (Xcode 필요)
-npm run android:native  # expo run:android (Android SDK 필요)
+npm run android:native  # expo run:android (Android SDK + JDK 17↑ 필요)
 npm run start:dev-client  # 이미 설치된 개발 빌드에 붙는 개발 서버
 ```
 이 경로에는 대역이 하나도 끼지 않는다 — AdMob 실물이 들어간다.
+`ios/`·`android/` 는 커밋하지 않는다. `app.json` 이 원본이고 prebuild 가 언제든 다시 만든다.
+
+시뮬레이터가 없다면 한 번만 준비한다:
+```bash
+xcodebuild -downloadPlatform iOS       # iOS 런타임 (기기는 Xcode 가 함께 만든다)
+sdkmanager "system-images;android-35;google_apis;arm64-v8a"
+avdmanager create avd -n lotto-pixel -k "system-images;android-35;google_apis;arm64-v8a" -d pixel_7
+```
+
+### 저장
+서버도 계정도 없다. 기록은 전부 기기 안 **SQLite** (`lotto-log.db`) 에 있다.
+
+| 테이블 | 담는 것 |
+|---|---|
+| `tickets` | 티켓 한 장 (회차·등록 시각·등록 경로) |
+| `games` | 티켓 안의 게임. 티켓을 지우면 `ON DELETE CASCADE` 로 함께 지워진다 |
+| `draws` | 조회해 둔 회차 당첨번호. 한 번 받아 두면 오프라인에서도 판정한다 |
+| `settings` | 온보딩 완료 같은 단일 값 |
+
+스키마는 `src/api/database.ts` 한 곳에만 있다. 회차 데이터를 앱에 심어 두지 않으므로
+설치 직후에는 조회가 되어야 지난 회차를 볼 수 있다.
 
 ## 문서
 - `CLAUDE.md` — 코드 규칙 (레이어, 화면 무상태, 결과 enum vs ServiceError, 메시지 enum, notify 단일 창구)
@@ -49,15 +70,16 @@ npm run start:dev-client  # 이미 설치된 개발 빌드에 붙는 개발 서�
 app/              화면 (expo-router) — 진입·온보딩·홈·스캔·번호입력·상세·이전회차·연결불가
 src/hooks/        화면 상태 (useHome 조립 훅 + 단일책임 훅)
 src/services/     업무 규칙·결과 enum·ServiceError
-src/api/          동행복권 조회, 기기 저장소
-src/lib/          로또 규칙·회차 주기·QR 파싱·내장 회차 데이터·HTTP·notify·listState
+src/api/          동행복권 조회, 내장 DB(SQLite) 읽기·쓰기
+src/lib/          로또 규칙·회차 주기·QR 파싱·HTTP·notify·listState
 src/enums/        enum 선언 (도메인·결과·메시지)
 src/types/        DTO·도메인 타입
 src/components/   Ball, GameResult, 홈 조각, 축하 연출, 스캔 선 (+ *.styles.ts)
 src/design/       토큰·테마 훅
 src/ads/          AdMob 배너·전면광고
 assets/           아이콘·스플래시 마크 (자리표시)
-stubs/            Expo Go·웹에서 못 도는 모듈의 대역 (AdMob)
+stubs/            실행 환경에 없는 모듈의 대역 (AdMob·SQLite)
+plugins/          prebuild 가 네이티브 프로젝트를 만들 때 끼우는 설정 패치
 ```
 
 ## 채워야 할 값

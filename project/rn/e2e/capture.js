@@ -3,7 +3,7 @@
  *
  * 대역으로 바꾼 것은 하드웨어에 묶인 부분뿐이다 — 카메라 미리보기(QR 문자열은 주입),
  * 햅틱, AdMob. 회차 조회는 Playwright 가 가로채 동행복권 응답 형식으로 돌려준다.
- * 저장은 실제 AsyncStorage(웹=localStorage)를 쓴다.
+ * 저장은 진짜 SQLite(sql.js)를 쓴다 — 앱이 만든 스키마에 그대로 SQL 을 건다.
  *
  *   node e2e/capture.js            (사전: e2e/README.md 의 빌드·서빙 절차)
  */
@@ -30,9 +30,6 @@ const DRAWS = {
 const BEFORE_DRAW = new Date('2026-08-10T03:00:00Z'); // 월 12:00 KST — 1237 판매 중
 const AFTER_DRAW = new Date('2026-08-15T12:00:00Z'); // 토 21:00 KST — 1237 추첨 직후
 
-const TICKETS_KEY = 'lotto-log/tickets/v1';
-const DRAWS_KEY = 'lotto-log/draws/v1';
-const ONBOARDING_KEY = 'lotto-log/onboarding-done/v1';
 
 /** 실제 용지 QR 과 같은 형식 (docs/TICKET_QR.md) — 1237회 2게임 */
 const QR_TWO_GAMES = 'http://m.dhlottery.co.kr/qr.do?method=winQr&v=1237q031117263442m010203040506';
@@ -63,13 +60,39 @@ function ticket(round, games, id = 'seed-1', registeredAt = '2026-08-10T03:00:00
   };
 }
 
-function storedDraws(rounds) {
-  return Object.fromEntries(
-    rounds.map((round) => [
-      round,
-      { round, drawDate: DRAWS[round].date, bonus: DRAWS[round].bonus, numbers: DRAWS[round].numbers },
-    ]),
-  );
+function quote(text) {
+  return `'${String(text).replace(/'/g, "''")}'`;
+}
+
+/**
+ * 시나리오를 심는 SQL. 스키마는 앱이 만든 것을 그대로 쓴다 —
+ * 여기서 CREATE TABLE 을 다시 쓰면 실제 스키마와 어긋나도 모르게 된다.
+ */
+function seedSql(tickets, drawRounds, onboarded) {
+  const lines = [];
+  for (const item of tickets) {
+    lines.push(
+      `INSERT INTO tickets (id, round, registered_at, source) VALUES ` +
+        `(${quote(item.id)}, ${item.round}, ${quote(item.registeredAt)}, ${quote(item.source)});`,
+    );
+    item.games.forEach((game, position) => {
+      lines.push(
+        `INSERT INTO games (ticket_id, position, label, mode, numbers) VALUES ` +
+          `(${quote(item.id)}, ${position}, ${quote(game.label)}, ${quote(game.mode)}, ${quote(game.numbers.join(','))});`,
+      );
+    });
+  }
+  for (const round of drawRounds) {
+    const draw = DRAWS[round];
+    lines.push(
+      `INSERT INTO draws (round, draw_date, numbers, bonus) VALUES ` +
+        `(${round}, ${quote(draw.date)}, ${quote(draw.numbers.join(','))}, ${draw.bonus});`,
+    );
+  }
+  if (onboarded) {
+    lines.push(`INSERT INTO settings (key, value) VALUES ('onboarding-done', 'true');`);
+  }
+  return lines.join('\n');
 }
 
 function drawBody(round) {
@@ -141,23 +164,15 @@ async function openApp(browser, options) {
     });
   }
 
-  await context.addInitScript(
-    ([ticketsKey, drawsKey, onboardingKey, ticketsValue, drawsValue, onboardedValue]) => {
-      if (ticketsValue !== null) window.localStorage.setItem(ticketsKey, ticketsValue);
-      if (drawsValue !== null) window.localStorage.setItem(drawsKey, drawsValue);
-      if (onboardedValue) window.localStorage.setItem(onboardingKey, 'true');
-    },
-    [
-      TICKETS_KEY,
-      DRAWS_KEY,
-      ONBOARDING_KEY,
-      tickets.length > 0 ? JSON.stringify(tickets) : null,
-      draws.length > 0 ? JSON.stringify(storedDraws(draws)) : null,
-      onboarded,
-    ],
-  );
-
+  // 첫 방문에서 앱이 DB 와 스키마를 만든다. 그 위에 시나리오를 심고 다시 연다
   await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+  const sql = seedSql(tickets, draws, onboarded);
+  if (sql !== '') {
+    await page.waitForFunction(() => typeof window.__seedDatabase === 'function', null, { timeout: 8000 });
+    await page.evaluate((statements) => window.__seedDatabase(statements), sql);
+    // reload 는 지금 URL(/onboarding 등)을 다시 열 뿐이라 진입 판정이 돌지 않는다
+    await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+  }
   return { context, page };
 }
 
@@ -199,9 +214,14 @@ async function assertOverlayVisible(page) {
   if (opacity < 0.95) throw new Error(`축하 오버레이가 보이지 않는다 (opacity ${opacity})`);
 }
 
+/** 저장 결과는 화면이 아니라 DB 에서 확인한다 */
 async function readTickets(page) {
-  const raw = await page.evaluate((key) => window.localStorage.getItem(key), TICKETS_KEY);
-  return raw === null ? [] : JSON.parse(raw);
+  return page.evaluate(() =>
+    window.__queryDatabase(
+      'SELECT t.id, t.round, count(g.position) AS gameCount FROM tickets t' +
+        ' LEFT JOIN games g ON g.ticket_id = t.id GROUP BY t.id ORDER BY t.round DESC',
+    ),
+  );
 }
 
 async function shoot(page, name) {
@@ -248,20 +268,20 @@ async function main() {
     await expectVisible(page, ['등록된 티켓이', '첫 티켓 스캔하기']);
   });
 
-  // 2. 빈 상태 — 조회를 전부 막아도 내장 회차 데이터로 지난 회차 당첨번호가 나온다
-  await scenario(browser, '홈 빈 상태 (조회 차단)', { offlineRounds: 'all' }, async (page, capture) => {
+  // 2. 빈 상태 — 조회를 전부 막아도 전에 저장해 둔 회차로 지난 회차 당첨번호가 나온다
+  await scenario(browser, '홈 빈 상태 (조회 차단)', { draws: [1236], offlineRounds: 'all' }, async (page, capture) => {
     await expectVisible(page, ['지난 회차 결과', '1236회 당첨번호', '등록된 티켓이', '데이터는 이 기기에만 저장됩니다 · 계정 없음', '첫 티켓 스캔하기']);
-    if (!page.url().endsWith('/home')) throw new Error('내장 데이터가 있으면 연결 불가 화면으로 가면 안 된다');
+    if (!page.url().endsWith('/home')) throw new Error('저장된 회차가 있으면 연결 불가 화면으로 가면 안 된다');
     await capture('home-empty');
   });
 
-  await scenario(browser, '홈 빈 상태 (다크)', { dark: true, offlineRounds: 'all' }, async (page, capture) => {
+  await scenario(browser, '홈 빈 상태 (다크)', { dark: true, draws: [1236], offlineRounds: 'all' }, async (page, capture) => {
     await expectVisible(page, ['1236회 당첨번호', '등록된 티켓이']);
     await capture('home-empty-dark');
   });
 
   // 3. QR 스캔 → 저장 확인 시트 → 저장 → 홈
-  await scenario(browser, 'QR 스캔 후 저장·재시작 유지', { offlineRounds: 'all' }, async (page, capture) => {
+  await scenario(browser, 'QR 스캔 후 저장·재시작 유지', { draws: [1236], offlineRounds: 'all' }, async (page, capture) => {
     await tap(page, '첫 티켓 스캔하기');
     await expectVisible(page, ['용지 하단의 QR 코드를 비춰주세요', '번호 직접 입력']);
     await capture('scan');
@@ -276,7 +296,7 @@ async function main() {
 
     // 내장 DB — 앱을 다시 열어도 남아 있어야 한다
     const saved = await readTickets(page);
-    if (saved.length !== 1 || saved[0].games.length !== 2) throw new Error('티켓이 기기에 저장되지 않았다');
+    if (saved.length !== 1 || saved[0].gameCount !== 2) throw new Error('티켓이 기기에 저장되지 않았다');
     await page.goto(BASE_URL, { waitUntil: 'networkidle' }); // 앱을 껐다 켠 것과 같다
     await expectVisible(page, ['내 번호', '1237회 추첨까지']);
     await capture('home-after-restart');
@@ -436,6 +456,7 @@ async function main() {
         ticket(1237, [NUMBERS.rank5], 'seed-current'),
         ticket(1234, [[1, 2, 3, 4, 5, 6]], 'seed-old', '2026-07-24T03:00:00.000Z'),
       ],
+      draws: [1236],
       time: BEFORE_DRAW,
       offlineRounds: 'all',
     },
@@ -475,7 +496,7 @@ async function main() {
   await scenario(
     cameraBrowser,
     '카메라로 실제 QR 인식',
-    { offlineRounds: 'all', realCamera: true },
+    { draws: [1236], offlineRounds: 'all', realCamera: true },
     async (page, capture) => {
       await tap(page, '첫 티켓 스캔하기');
       // 주입 없이, 카메라에 비친 QR 만으로 확인 시트가 떠야 한다
