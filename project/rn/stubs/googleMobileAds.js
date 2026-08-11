@@ -1,6 +1,7 @@
 /**
- * AdMob 은 웹에서 동작하지 않는다. E2E 캡처에서는 지면 자리만 그린다.
- * 이 파일은 EXPO_E2E=1 일 때만 metro.config.js 가 끼워 넣는다.
+ * AdMob 은 네이티브 모듈이라 Expo Go 와 웹에서 동작하지 않는다. 지면 자리만 그린다.
+ * 이 파일은 EXPO_GO=1 (Expo Go 실행) 또는 EXPO_E2E=1 (웹 캡처) 일 때만
+ * metro.config.js 가 끼워 넣는다. 실제 빌드에는 진짜 SDK 가 들어간다.
  */
 const React = require('react');
 const { Text, View } = require('react-native');

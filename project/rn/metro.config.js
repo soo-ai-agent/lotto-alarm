@@ -3,17 +3,24 @@ const { getDefaultConfig } = require('expo/metro-config');
 
 const config = getDefaultConfig(__dirname);
 
-/**
- * E2E(웹 렌더링) 실행에서만 하드웨어에 묶인 모듈을 대역으로 바꾼다.
- * 실제 빌드(EXPO_E2E 없음)에는 아무 영향이 없다.
- */
-if (process.env.EXPO_E2E === '1') {
-  const stubs = {
-    'react-native-google-mobile-ads': path.resolve(__dirname, 'e2e/stubs/googleMobileAds.js'),
-    'expo-haptics': path.resolve(__dirname, 'e2e/stubs/haptics.js'),
-    'expo-camera': path.resolve(__dirname, 'e2e/stubs/camera.js'),
-  };
+const ADS_STUB = path.resolve(__dirname, 'stubs/googleMobileAds.js');
 
+/**
+ * 실행 환경에 없는 모듈을 대역으로 바꾼다. 실제 빌드(둘 다 없음)에는 아무 영향이 없다.
+ * - EXPO_E2E=1 : 웹 렌더링 E2E — 하드웨어에 묶인 셋 전부
+ * - EXPO_GO=1  : Expo Go 실행 — Expo Go 에 없는 광고 SDK 만 (카메라·햅틱은 진짜로 돈다)
+ */
+const stubs = process.env.EXPO_E2E === '1'
+  ? {
+      'react-native-google-mobile-ads': ADS_STUB,
+      'expo-haptics': path.resolve(__dirname, 'e2e/stubs/haptics.js'),
+      'expo-camera': path.resolve(__dirname, 'e2e/stubs/camera.js'),
+    }
+  : process.env.EXPO_GO === '1'
+    ? { 'react-native-google-mobile-ads': ADS_STUB }
+    : null;
+
+if (stubs !== null) {
   config.resolver.resolveRequest = (context, moduleName, platform) => {
     const stub = stubs[moduleName];
     if (stub !== undefined) return { type: 'sourceFile', filePath: stub };

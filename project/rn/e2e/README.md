@@ -17,6 +17,7 @@ Chromium 경로는 `E2E_CHROMIUM` 으로 바꿀 수 있다 (기본 `/opt/pw-brow
 그리고 저장소. 웹에서 AsyncStorage 는 localStorage 를 쓰므로 **저장·삭제·재시작 유지가 실제로 검증된다.**
 
 대역으로 바꾼 것은 하드웨어에 묶인 셋뿐이다 (`e2e/stubs/`, `metro.config.js` 가 `EXPO_E2E=1` 일 때만 끼운다).
+AdMob 대역만 `stubs/googleMobileAds.js` 에 있다 — Expo Go 실행(`EXPO_GO=1`)도 같은 파일을 쓴다.
 
 | 대역 | 이유 | 실제 경로는 어떻게 검증하나 |
 |---|---|---|
@@ -57,9 +58,8 @@ Chromium 을 `--use-file-for-fake-video-capture` 로 띄우면 그 영상이 카
 ## 설치 메모
 
 `npm install` 은 `expo-constants` peer 충돌로 실패한다 — `npm install --legacy-peer-deps` 로 설치한다.
-그 경우 `ajv` 가 6.x 로 hoisting 되어 `expo export` 가 `ajv/dist/compile/codegen` 을 못 찾는다.
-빌드 전에 한 번만:
+그 경우 `ajv` 가 6.x 로 hoisting 되어 `expo export` 가 `ajv/dist/compile/codegen` 을 못 찾는데,
+`package.json` 의 `overrides.ajv` 가 8.x 로 고정해 막아 둔다 — 따로 할 일은 없다.
 
-```bash
-npm install --no-save --legacy-peer-deps ajv@8.17.1
-```
+Chromium 은 Playwright 가 받아 둔 것을 쓴다. 없으면 `npx playwright install chromium` 을 한 번 돌리거나
+`E2E_CHROMIUM` 으로 실행 파일 경로를 직접 준다.
