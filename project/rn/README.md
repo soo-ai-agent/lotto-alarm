@@ -61,6 +61,7 @@ avdmanager create avd -n lotto-pixel -k "system-images;android-35;google_apis;ar
 - `docs/HANDOFF.md` — 화면별 작업 지시와 현재 구현 상태
 - `docs/DESIGN_TO_RN.md` — 디자인 → RN 전환 규칙, 광고 슬롯·API·빌드 체크리스트
 - `docs/TICKET_QR.md` — 용지 QR 에 실제로 담긴 정보와 파싱 규칙
+- `docs/QA_CHECKLIST.md` — 시뮬레이터에서 손으로 확인하는 목록과 마지막 실행 결과
 - `e2e/README.md` — E2E 하네스(무엇이 진짜고 무엇이 대역인지, 실행 방법)
 
 디자인 원본은 프로젝트 루트의 `로또 기록 프로토타입.dc.html` 이다.
