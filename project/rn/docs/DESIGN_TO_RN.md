@@ -17,7 +17,7 @@
 | `{{isDetail}}` | `app/ticket/[id].tsx` |
 | `{{isHistory}}` | `app/history.tsx` |
 | `{{isUnavailable}}` | `app/unavailable.tsx` |
-| `{{hasCelebration}}` | `src/components/celebration/Celebration.tsx` (홈 위에 겹침) |
+| `{{hasCelebration}}` | `src/draw/components/Celebration.tsx` (홈 위에 겹침) |
 | 바텀시트 (`sheet*`) | 같은 파일 안 `<Modal>` 또는 조건부 `<View>` |
 
 요소 매핑:
@@ -34,11 +34,11 @@
 | 데모 칩 (`빈 상태`·`추첨 시뮬레이션`) | **전환하지 않는다.** 프로토타입 전용 |
 
 변환 시 지킬 것:
-- 색·간격 리터럴을 그대로 옮기지 않는다. `src/design/tokens.ts` 이름으로 치환
+- 색·간격 리터럴을 그대로 옮기지 않는다. `src/common/design/tokens.ts` 이름으로 치환
   (`#3182F6` → `palette.brand`, `#E8590C` → `palette.highlight`, `#8B95A1` → `theme.sub`)
-- 프로토타입의 화면 문구는 `src/enums/messages.ts` 로 옮긴다. JSX 인라인 문자열 금지
+- 프로토타입의 화면 문구는 각 도메인의 `enums/messages.ts` 로 옮긴다. JSX 인라인 문자열 금지
 - 프로토타입 로직 클래스의 계산(`judge`·`summary`·`rankText`)은 다시 쓰지 않는다.
-  이미 `src/lib/lottoRules.ts` 와 `src/hooks/useHome.ts` 에 있다
+  이미 `src/common/lib/lottoRules.ts` 와 `src/home/hooks/useHome.ts` 에 있다
 - 화면에는 상태를 두지 않는다. 필요한 값은 훅이 계산해 내려준다
 
 ## 2. 광고 슬롯 삽입
@@ -51,11 +51,11 @@
 
 ## 3. API 연결
 
-- 외부 호출은 `src/api/` 요청 함수로만. 화면·훅에서 `fetch` 금지
-- 응답 타입은 `src/types/` 에 서버 필드 이름 그대로 둔다
-- 상태코드 분기·도메인 변환은 `src/services/` 에서. 추첨 전 같은 예상 분기는 결과 enum,
+- 외부 호출은 각 도메인 `api/` 요청 함수로만. 화면·훅에서 `fetch` 금지
+- 응답 타입은 각 도메인 `types/` 에 서버 필드 이름 그대로 둔다
+- 상태코드 분기·도메인 변환은 각 도메인 `services/` 에서. 추첨 전 같은 예상 분기는 결과 enum,
   통신 실패는 `ServiceError(ErrorLevel.INLINE)`
-- BFF 도입 시 `src/api/draw.ts` 의 URL 과 `drawService` 변환부만 바꾼다
+- BFF 도입 시 `src/draw/api/draw.ts` 의 URL 과 `drawService` 변환부만 바꾼다
 
 ### 회차 조회 엔드포인트 (2026-08 기준)
 ```

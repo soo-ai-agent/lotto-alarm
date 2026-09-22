@@ -6,19 +6,21 @@
 ## 확정된 스택
 React Native CLI (bare) + Expo modules, `expo-router`, TypeScript strict.
 광고는 `react-native-google-mobile-ads`(배너 + 전면). 회차 조회는 동행복권 공개 엔드포인트 직접 호출 —
-BFF 도입 시 `src/api/draw.ts` 와 `src/services/drawService.ts` 의 변환부만 교체한다.
+BFF 도입 시 `src/draw/api/draw.ts` 와 `src/draw/services/drawService.ts` 의 변환부만 교체한다.
 
 ## 현재 상태
+
+구조는 도메인 최상위(`src/ticket`·`src/draw`·`src/home`·`src/onboarding`·`src/common`)이며, 아래는 완료 시점의 기록이다.
 | 영역 | 상태 |
 |---|---|
-| `src/lib` 도메인 규칙·회차·QR | 완료 + 테스트 |
-| `src/api` 조회·저장소 | 완료 |
-| `src/api/database.ts` 내장 DB(SQLite) | 완료 — 티켓·게임·회차·설정 4개 테이블 |
-| `src/services` 결과 enum·ServiceError | 완료 + drawService 테스트 |
-| `src/hooks` useTicketStore·useDrawCheck·useHome | 완료 |
-| `src/enums` 도메인·결과·메시지 | 완료 |
-| `src/components` Ball·GameResult·홈 조각·축하 연출 | 완료 |
-| `src/design` 토큰·테마 | 완료 |
+| 도메인 규칙·회차·QR (`src/common/lib`·`src/ticket/lib`) | 완료 + 테스트 |
+| 조회·저장소 (각 도메인 `api/`) | 완료 |
+| `src/common/api/database.ts` 내장 DB(SQLite) | 완료 — 티켓·게임·회차·설정 4개 테이블 |
+| 결과 enum·ServiceError (각 도메인 `services/`) | 완료 + drawService 테스트 |
+| 훅 useTicketStore·useDrawCheck·useHome (각 도메인 `hooks/`) | 완료 |
+| enum 도메인·결과·메시지 (각 도메인 `enums/`) | 완료 |
+| 컴포넌트 Ball·GameResult·홈 조각·축하 연출 (각 도메인 `components/`) | 완료 |
+| `src/common/design` 토큰·테마 | 완료 |
 | `src/ads` 배너·전면 | 완료 (실 광고 단위 ID만 채우면 됨) |
 | `app/_layout.tsx`·`app/index.tsx`·`app/onboarding.tsx` | 완료 (스플래시 유지 → 첫 실행 판정 → 온보딩) |
 | `app/home.tsx` 홈 | 구현됨 (`useHome`) — 지난 회차 히어로·이번 회차·빈 상태·인라인 재시도·축하 연출·배너 |

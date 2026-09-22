@@ -53,7 +53,7 @@ avdmanager create avd -n lotto-pixel -k "system-images;android-35;google_apis;ar
 | `draws` | 조회해 둔 회차 당첨번호. 한 번 받아 두면 오프라인에서도 판정한다 |
 | `settings` | 온보딩 완료 같은 단일 값 |
 
-스키마는 `src/api/database.ts` 한 곳에만 있다. 회차 데이터를 앱에 심어 두지 않으므로
+스키마는 `src/common/api/database.ts` 한 곳에만 있다. 회차 데이터를 앱에 심어 두지 않으므로
 설치 직후에는 조회가 되어야 지난 회차를 볼 수 있다.
 
 ## 문서
@@ -67,17 +67,17 @@ avdmanager create avd -n lotto-pixel -k "system-images;android-35;google_apis;ar
 디자인 원본은 프로젝트 루트의 `로또 기록 프로토타입.dc.html` 이다.
 
 ## 구조
+
+도메인이 최상위, 계층(screens·components·hooks·services·api·lib·enums·types)은 그 아래다.
 ```
-app/              화면 (expo-router) — 진입·온보딩·홈·스캔·번호입력·상세·이전회차·연결불가
-src/hooks/        화면 상태 (useHome 조립 훅 + 단일책임 훅)
-src/services/     업무 규칙·결과 enum·ServiceError
-src/api/          동행복권 조회, 내장 DB(SQLite) 읽기·쓰기
-src/lib/          로또 규칙·회차 주기·QR 파싱·HTTP·notify·listState
-src/enums/        enum 선언 (도메인·결과·메시지)
-src/types/        DTO·도메인 타입
-src/components/   Ball, GameResult, 홈 조각, 축하 연출, 스캔 선 (+ *.styles.ts)
-src/design/       토큰·테마 훅
-src/ads/          AdMob 배너·전면광고
+app/              라우팅 전용 (expo-router) — 각 파일은 도메인 screens 를 re-export 하는 한 줄
+src/ticket/       티켓 등록·보관 — 스캔·번호입력·상세·이전회차 화면, ticketService, QR 파싱
+src/draw/         회차 조회·당첨 판정 — 연결불가 화면, drawService, 동행복권 조회, 축하 연출
+src/home/         홈 화면 조립 — useHome, 홈 조각 컴포넌트 (ticket·draw 를 소비)
+src/onboarding/   진입 판정·온보딩 — Bootstrap·Onboarding 화면
+src/common/       여러 도메인이 쓰는 것 — 로또 규칙·회차 주기·HTTP·notify·listState·
+                  ServiceError·Ball·디자인 토큰·내장 DB(SQLite)
+src/ads/          AdMob 배너·전면광고 (자기완결 선택 모듈)
 assets/           아이콘·스플래시 마크 (자리표시)
 stubs/            실행 환경에 없는 모듈의 대역 (AdMob·SQLite)
 plugins/          prebuild 가 네이티브 프로젝트를 만들 때 끼우는 설정 패치

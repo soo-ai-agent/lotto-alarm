@@ -1,0 +1,54 @@
+export enum TicketResultMessages {
+  DUPLICATED = '이미 등록된 티켓이에요',
+  INVALID_QR = '용지의 QR을 인식하지 못했어요',
+  INCOMPLETE_GAME = '번호 6개를 모두 선택해 주세요',
+  TOO_MANY_GAMES = '한 티켓에 최대 5게임까지예요',
+  SAVED = '티켓을 저장했어요',
+  DELETED = '티켓을 삭제했어요',
+}
+
+export enum CameraResultMessages {
+  PERMISSION_REQUIRED = '카메라 권한이 필요해요',
+  GUIDE = '용지 하단의 QR 코드를 비춰주세요',
+  GUIDE_SUB = '인식되면 자동으로 등록됩니다',
+  MANUAL_ENTRY = '번호 직접 입력',
+  ALLOW = '허용하기',
+  NOT_A_TICKET = '로또 용지의 QR이 아니에요',
+}
+
+/** 이전 회차 목록 화면 */
+export enum HistoryMessages {
+  TITLE = '이전 회차',
+  EMPTY = '지난 회차 기록이 없어요',
+}
+
+/** 스캔 확인·중복 시트 */
+export enum ScanSheetMessages {
+  RESCAN = '다시 스캔',
+  SAVE = '저장하기',
+  OPEN_EXISTING = '기존 티켓 보기',
+  CLOSE = '닫기',
+}
+
+export enum ManualEntryMessages {
+  TITLE = '번호 직접 입력',
+  HEADLINE_SUFFIX = '회\n번호를 입력해 주세요',
+  CLEAR = '지우기',
+}
+
+/** 티켓을 등록한 경로. TicketSource 값으로 찾는다 */
+export enum TicketSourceMessages {
+  QR = '용지 QR 스캔',
+  MANUAL = '번호 직접 입력',
+}
+
+export enum TicketDetailMessages {
+  DRAW_NUMBERS = '당첨번호',
+  DELETE = '이 티켓 삭제',
+  DELETE_TITLE = '이 티켓을 삭제할까요?',
+  DELETE_BODY = '삭제하면 되돌릴 수 없어요',
+  DELETE_CONFIRM = '삭제',
+  DELETE_CANCEL = '취소',
+  NO_MATCH_HEADLINE = '이번엔 스치지 않았어요',
+  WAITING_HEADLINE = '추첨을 기다리고 있어요',
+}

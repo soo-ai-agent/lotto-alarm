@@ -1,5 +1,5 @@
-import { space } from '../design/tokens';
-import type { Theme } from '../design/tokens';
+import { space } from '../common/design/tokens';
+import type { Theme } from '../common/design/tokens';
 
 export const adBannerStyles = (theme: Theme) => ({
   slot: {

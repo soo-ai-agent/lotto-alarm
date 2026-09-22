@@ -3,20 +3,27 @@
 프론트엔드 스킬(React + TypeScript) 기준을 이 저장소에 적용한 것이다. 예측 가능성이 목적이다.
 
 ## 레이어 (고정)
+
+도메인이 최상위, 계층은 그 아래다. 한 도메인의 코드는 한 폴더 안에서 끝난다.
 ```
-app/                 화면 (expo-router). 훅 1개 호출 + JSX 만. default export
-src/hooks/           화면 상태 전부. 단일책임 훅 + 조립 훅
-src/services/        업무 규칙·상태코드 분기·결과 enum 번역. React 를 모른다
-src/api/             서버 통신·기기 저장소 요청 함수
-src/lib/             도메인 규칙(로또 판정·회차·QR), HTTP 클라이언트, notify, listState
-src/enums/           enum 선언은 전부 여기
-src/types/           DTO·도메인 타입
-src/components/      props 만 그리는 컴포넌트 + 짝이 되는 *.styles.ts
-src/design/          토큰·테마 훅
-src/ads/             광고 설정·컴포넌트
+app/                 라우팅 전용 (expo-router). 도메인 screens 를 re-export 하는 한 줄
+src/<도메인>/        ticket · draw · home · onboarding — 도메인 이름이 곧 폴더 이름
+│   screens/         화면 조립만. 훅 1개 호출 + JSX (상태 0). default export + *.styles.ts
+│   components/      이 도메인만 쓰는 표현 컴포넌트 + *.styles.ts
+│   hooks/           화면 상태 전부. 단일책임 훅 + 조립 훅
+│   services/        업무 규칙·상태코드 분기·결과 enum 번역. React 를 모른다
+│   api/             서버 통신·기기 저장소 요청 함수
+│   lib/             이 도메인의 순수 로직 (예: ticket/lib/ticketQr)
+│   enums/           이 도메인의 enum·메시지
+│   types/           이 도메인의 DTO·타입
+src/common/          여러 도메인이 쓰는 것만. 같은 계층 구조
+│   lib/             로또 판정·회차(도메인 단어 예외 허용), apiClient, notify, listState
+│   design/          토큰·테마 훅
+src/ads/             광고 설정·컴포넌트 (자기완결 선택 모듈)
 ```
-참조는 `app → hooks → services → api → lib` 한 방향. 역방향·건너뛰기 금지.
-새 폴더를 만들지 않는다. 들어갈 곳이 없으면 설계가 틀린 것이다.
+참조는 `screens → hooks → services → api → lib` 한 방향. 역방향·건너뛰기 금지.
+도메인끼리는 같은 계층만 가로지른다 (예: home 훅이 ticket 훅을 조합).
+새 최상위 폴더를 만들지 않는다. 들어갈 곳이 없으면 설계가 틀린 것이다.
 
 ## 화면·훅
 - 화면·컴포넌트에 `useState`/`useEffect` 를 두지 않는다. 화면 상태는 전부 훅에 있다
@@ -27,15 +34,15 @@ src/ads/             광고 설정·컴포넌트
 - `key={index}` 금지
 
 ## 통신·에러
-- 서버 통신은 `src/api/` 의 요청 함수로만. 컴포넌트·훅·화면에서 `fetch` 직접 호출 금지
-- HTTP 상태코드 분기와 업무 규칙은 `src/services/` 에 둔다. 훅은 상태코드를 모른다
+- 서버 통신은 각 도메인 `api/` 의 요청 함수로만. 컴포넌트·훅·화면에서 `fetch` 직접 호출 금지
+- HTTP 상태코드 분기와 업무 규칙은 각 도메인 `services/` 에 둔다. 훅은 상태코드를 모른다
 - 예상된 비정상 분기는 결과 enum 반환(`RegisterTicketResult`·`CheckRoundResult`), 진짜 실패는 `ServiceError` throw. 불리언 반환 금지
 - 조회 실패는 `ErrorLevel.INLINE` — 화면이 인라인으로 그린다. 팝업 금지
 - 알림은 `notify.*` 한 창구로만. `Alert`·토스트 직접 호출 금지
 
 ## 문장·enum
-- 사용자에게 보이는 문장은 전부 `src/enums/messages.ts` 의 `*Messages` enum 에 모은다. 인라인 문자열 금지
-- enum 선언은 `src/enums/` 에만 둔다. 멤버는 `UPPER_SNAKE_CASE`
+- 사용자에게 보이는 문장은 전부 각 도메인 `enums/messages.ts` 의 `*Messages` enum 에 모은다. 인라인 문자열 금지
+- enum 선언은 각 도메인 `enums/` 에만 둔다. 멤버는 `UPPER_SNAKE_CASE`
 - 닫힌 값 집합은 문자열 리터럴 union 대신 enum
 
 ## 타입
@@ -50,14 +57,14 @@ src/ads/             광고 설정·컴포넌트
 - 축약 금지 (`btn`·`res`·`tk` 대신 `button`·`result`·`ticket`). `data`·`info`·`temp` 류 금지
 - 불리언은 `is`/`has`/`can` 접두어. 핸들러는 `handleX`, props 콜백은 `onX`
 - 스타일 정의는 컴포넌트에 두지 않고 `Foo.styles.ts` 로 뺀다
-- 색·간격·반경·글자 크기는 `src/design/tokens.ts` 에서 가져온다. 하드코딩 금지
+- 색·간격·반경·글자 크기는 `src/common/design/tokens.ts` 에서 가져온다. 하드코딩 금지
 
 ## 상한
 함수 50줄, 파일 250줄, 중첩 3단계, 인자 4개. 넘으면 쪼갠다.
 
 ## 테스트 필수 영역
-- `src/lib/` 도메인 규칙(로또 판정·회차·QR) — 전부
-- `src/services/drawService.ts` — 성공 / 추첨 전 / 실패 3케이스
+- 도메인 규칙(로또 판정·회차 `src/common/lib/`, QR `src/ticket/lib/`) — 전부
+- `src/draw/services/drawService.ts` — 성공 / 추첨 전 / 실패 3케이스
 - UI 스냅샷 테스트는 만들지 않는다
 
 ## 최소 구현 원칙 (ponytail)
