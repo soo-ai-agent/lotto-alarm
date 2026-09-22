@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useNavigation } from '@react-navigation/native';
 import { useTicketStore } from '../../ticket/hooks/useTicketStore';
 import { useDrawCheck } from '../../draw/hooks/useDrawCheck';
 import {
@@ -14,7 +14,8 @@ import { Rank, RoundCheckStatus } from '../../common/enums/lotto';
 import { CheckPendingResult } from '../../common/enums/results';
 import { DrawCountdownMessages, DrawResultMessages } from '../../draw/enums/messages';
 import { EmptyStateMessages, HomeMessages } from '../enums/messages';
-import { Route, ticketRoute } from '../../common/enums/routes';
+import { Route } from '../../common/enums/routes';
+import type { StackNavigation } from '../../common/types/navigation';
 import type { Celebration, Draw, Ticket } from '../../common/types/lotto';
 
 export interface HomeView {
@@ -50,7 +51,7 @@ export interface HomeView {
 
 /** 데이터 로딩 effect 는 조립 훅에만 둔다 */
 export function useHome(): HomeView {
-  const router = useRouter();
+  const navigation = useNavigation<StackNavigation>();
   const ticketStore = useTicketStore();
   const drawCheck = useDrawCheck();
   const [isReady, setIsReady] = useState(false);
@@ -65,9 +66,9 @@ export function useHome(): HomeView {
     // 가장 최근 추첨 회차조차 모르는 채로 전부 실패하면 보여줄 결과가 없다 — 전체 화면으로 알린다.
     // 일부 회차만 실패한 경우는 홈이 인라인으로 처리한다
     if (result === CheckPendingResult.ALL_FAILED && !hasLatestDraw) {
-      router.push(Route.UNAVAILABLE);
+      navigation.navigate(Route.UNAVAILABLE);
     }
-  }, [drawCheck, router, ticketStore]);
+  }, [drawCheck, navigation, ticketStore]);
 
   useEffect(() => {
     void runCheck().finally(() => setIsReady(true));
@@ -106,9 +107,9 @@ export function useHome(): HomeView {
     onRefresh: () => void refresh(),
     onRetry: () => void runCheck(),
     onDismissCelebration: drawCheck.dismissCelebration,
-    onOpenScan: () => router.push(Route.SCAN),
-    onOpenHistory: () => router.push(Route.HISTORY),
-    onOpenTicket: (id: string) => router.push(ticketRoute(id)),
+    onOpenScan: () => navigation.navigate(Route.SCAN),
+    onOpenHistory: () => navigation.navigate(Route.HISTORY),
+    onOpenTicket: (id: string) => navigation.navigate(Route.TICKET, { id: id }),
   };
 }
 

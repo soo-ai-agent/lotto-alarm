@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useNavigation } from '@react-navigation/native';
 import { loadTickets } from '../services/ticketService';
 import { loadDraws } from '../../draw/services/drawService';
 import { currentRound, formatDrawDate, formatMonthKey } from '../../common/lib/round';
@@ -7,7 +7,8 @@ import { formatWon, isHighlightRank, judgeTicket } from '../../common/lib/lottoR
 import { Rank } from '../../common/enums/lotto';
 import { DrawResultMessages } from '../../draw/enums/messages';
 import { toListState, type ListState } from '../../common/lib/listState';
-import { ticketRoute } from '../../common/enums/routes';
+import { Route } from '../../common/enums/routes';
+import type { StackNavigation } from '../../common/types/navigation';
 import type { Draw, Ticket } from '../../common/types/lotto';
 
 export interface HistoryRow {
@@ -31,19 +32,19 @@ export interface HistoryView {
 }
 
 export function useHistory(): HistoryView {
-  const router = useRouter();
+  const navigation = useNavigation<StackNavigation>();
   const [sections, setSections] = useState<HistorySection[]>([]);
 
   const load = useCallback(async (): Promise<void> => {
     const [tickets, draws] = await Promise.all([loadTickets(), loadDraws()]);
-    setSections(toSections(tickets, draws, currentRound(), (id) => router.push(ticketRoute(id))));
-  }, [router]);
+    setSections(toSections(tickets, draws, currentRound(), (id) => navigation.navigate(Route.TICKET, { id: id })));
+  }, [navigation]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  return { state: toListState(sections), onBack: () => router.back() };
+  return { state: toListState(sections), onBack: () => navigation.goBack() };
 }
 
 function toSections(

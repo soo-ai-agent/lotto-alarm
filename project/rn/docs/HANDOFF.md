@@ -4,7 +4,7 @@
 `../CLAUDE.md`(코드 규칙)와 `DESIGN_TO_RN.md`(전환 규칙)를 먼저 읽는다.
 
 ## 확정된 스택
-React Native CLI (bare) + Expo modules, `expo-router`, TypeScript strict.
+React Native CLI (bare) + Expo modules, React Navigation(native-stack), TypeScript strict.
 광고는 `react-native-google-mobile-ads`(배너 + 전면). 회차 조회는 동행복권 공개 엔드포인트 직접 호출 —
 BFF 도입 시 `src/draw/api/draw.ts` 와 `src/draw/services/drawService.ts` 의 변환부만 교체한다.
 
@@ -22,24 +22,24 @@ BFF 도입 시 `src/draw/api/draw.ts` 와 `src/draw/services/drawService.ts` 의
 | 컴포넌트 Ball·GameResult·홈 조각·축하 연출 (각 도메인 `components/`) | 완료 |
 | `src/common/design` 토큰·테마 | 완료 |
 | `src/ads` 배너·전면 | 완료 (실 광고 단위 ID만 채우면 됨) |
-| `app/_layout.tsx`·`app/index.tsx`·`app/onboarding.tsx` | 완료 (스플래시 유지 → 첫 실행 판정 → 온보딩) |
-| `app/home.tsx` 홈 | 구현됨 (`useHome`) — 지난 회차 히어로·이번 회차·빈 상태·인라인 재시도·축하 연출·배너 |
-| `app/scan.tsx`·`app/manual.tsx`·`app/ticket/[id].tsx`·`app/history.tsx` | 구현됨 (`useScan`·`useManualEntry`·`useTicketDetail`·`useHistory`) |
-| `app/unavailable.tsx` 연결 불가 | 구현됨 (`useUnavailable`) |
+| `app/App.tsx`·Bootstrap·Onboarding 화면 | 완료 (스플래시 유지 → 첫 실행 판정 → 온보딩) |
+| `src/home/screens/Home.tsx` 홈 | 구현됨 (`useHome`) — 지난 회차 히어로·이번 회차·빈 상태·인라인 재시도·축하 연출·배너 |
+| `src/ticket/screens/` Scan·Manual·TicketDetail·History | 구현됨 (`useScan`·`useManualEntry`·`useTicketDetail`·`useHistory`) |
+| `src/draw/screens/Unavailable.tsx` 연결 불가 | 구현됨 (`useUnavailable`) |
 
 ## 화면 작업 방식
 화면은 훅 1개 호출 + JSX 만. `useState`/`useEffect` 를 화면에 두지 않는다.
-`app/index.tsx` 는 이미 있는 `useHome()` 을 쓰고, 나머지 화면은 같은 방식으로
+홈 화면은 이미 있는 `useHome()` 을 쓰고, 나머지 화면은 같은 방식으로
 `useScan`·`useManualEntry`·`useTicketDetail`·`useHistory` 를 먼저 만든 뒤 JSX 를 붙인다.
 서비스 함수는 이미 있다 — `registerFromQr`·`registerManual`·`removeTicket`·`fetchDraw`.
 
 ### 진입 흐름 (구현됨)
-`app/index.tsx` 가 `useBootstrap()` 으로 첫 실행을 판정한다. 스플래시는 `expo-splash-screen`
+`src/onboarding/screens/Bootstrap.tsx` 가 `useBootstrap()` 으로 첫 실행을 판정한다. 스플래시는 `expo-splash-screen`
 네이티브 이미지(`assets/splash-icon.png` 필요)가 담당하고, 판정이 끝나면 숨긴 뒤
 `/onboarding` 또는 `/home` 으로 `replace` 한다. 온보딩 완료 여부는
 `src/api/onboardingStorage.ts` 에 저장된다.
 
-### `app/home.tsx` — 홈 (`useHome`)
+### `src/home/screens/Home.tsx` — 홈 (`useHome`)
 - 상단: "지난 회차 결과" 라벨 + `{round}회 당첨번호` + 추첨일 + 번호 6개 + 보너스
 - 밴드(`theme.band`, 높이 10)로 구분
 - 하단: "이번 회차"(브랜드색) + 상태 칩(`statusLabel`) + 우측 "이전 회차 보기 ›"
@@ -52,7 +52,7 @@ BFF 도입 시 `src/draw/api/draw.ts` 와 `src/draw/services/drawService.ts` 의
 - 티켓이 없어도 최근 추첨 회차는 조회한다 (`latestDrawnRound`) — 빈 상태에도 히어로가 보인다
 - 한 번 조회한 회차는 내장 DB 에 남아 조회가 안 되는 환경에서도 지난 회차 표시·판정이 동작한다
 
-### `app/scan.tsx`
+### `src/ticket/screens/Scan.tsx`
 `expo-camera` `CameraView`(QR만) → `inspectQr`(저장하지 않고 읽기만) → 결과 enum 분기.
 `OK` 면 저장 확인 시트(회차·게임 수·금액·게임별 번호)를 띄우고, "저장하기" 를 눌렀을 때만
 `registerScanned` 로 기기에 쓴다 → 홈 복귀 + `showInterstitialIfReady()`.
@@ -60,22 +60,22 @@ BFF 도입 시 `src/draw/api/draw.ts` 와 `src/draw/services/drawService.ts` 의
 조준 영역의 `ScanLine` 이 유일한 애니메이션이다. 하단 "번호 직접 입력" → `/manual`.
 이 화면에는 배너를 두지 않는다.
 
-### `app/manual.tsx`
+### `src/ticket/screens/Manual.tsx`
 게임 탭 A~E(최대 5), 슬롯 6칸, 선택방식 3개, 1~45 그리드.
 6개 채우면 나머지 흐림, 재탭 해제. 모든 게임이 완성일 때만 저장 활성화 → `registerManual`.
 
-### `app/ticket/[id].tsx`
+### `src/ticket/screens/TicketDetail.tsx`
 헤드라인은 결과에 따라 (낙첨 "이번엔 스치지 않았어요" / 당첨 "{금액} 당첨됐어요").
 당첨번호 카드 + 게임별 맞은 번호(원색)/틀린 번호(외곽선, `BallRow` 의 `matched`).
 삭제는 하단 시트로 확인(`isDeleteSheetOpen`) → `removeTicket` → 홈으로 replace.
 
-### `app/unavailable.tsx` — 연결 불가 (`useUnavailable`)
+### `src/draw/screens/Unavailable.tsx` — 연결 불가 (`useUnavailable`)
 가장 최근 추첨 회차조차 모르는 채로 조회가 전부 실패했을 때(`CheckPendingResult.ALL_FAILED`)만
 `useHome` 이 `push` 한다 — 내장 데이터로 아는 회차가 있으면 여기까지 오지 않는다. 일부 회차만 실패하면 홈이 인라인으로 처리하고 여기까지 오지 않는다.
 "다시 시도" 는 이 화면에서 직접 재조회하고, 한 회차라도 채워지면 `/home` 으로 `replace` 한다.
 "내 번호만 보기"·뒤로가기는 `back()` — 홈의 인라인 재시도 상태로 돌아간다.
 
-### `app/history.tsx`
+### `src/ticket/screens/History.tsx`
 `formatMonthKey` 로 월별 섹션. 이번 회차는 제외. 행: 회차 / 추첨일·게임 수 / 결과 요약 / ›
 
 ## 반드시 지킬 제약

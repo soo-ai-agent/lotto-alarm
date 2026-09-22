@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useNavigation } from '@react-navigation/native';
 import { loadTickets, registerManual } from '../services/ticketService';
 import { showInterstitialIfReady } from '../../ads/interstitial';
 import {
@@ -15,6 +15,7 @@ import { GameLabel, PickMode } from '../../common/enums/lotto';
 import { RegisterTicketResult } from '../../common/enums/results';
 import { TicketResultMessages } from '../enums/messages';
 import { Route } from '../../common/enums/routes';
+import type { StackNavigation } from '../../common/types/navigation';
 import { notify } from '../../common/lib/notify';
 import type { Game } from '../../common/types/lotto';
 
@@ -47,7 +48,7 @@ const ALL_NUMBERS: readonly number[] = Array.from(
 );
 
 export function useManualEntry(): ManualEntryView {
-  const router = useRouter();
+  const navigation = useNavigation<StackNavigation>();
   const round = currentRound();
   const [games, setGames] = useState<Game[]>([{ label: GameLabel.A, mode: PickMode.AUTO, numbers: [] }]);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -75,8 +76,8 @@ export function useManualEntry(): ManualEntryView {
     }
     notify.info(TicketResultMessages.SAVED);
     showInterstitialIfReady();
-    router.replace(Route.HOME);
-  }, [games, round, router]);
+    navigation.replace(Route.HOME);
+  }, [games, round, navigation]);
 
   const remaining = NUMBERS_PER_GAME - activeGame.numbers.length;
 
@@ -124,6 +125,6 @@ export function useManualEntry(): ManualEntryView {
     onSave: () => {
       if (isSavable) void save();
     },
-    onBack: () => router.back(),
+    onBack: () => navigation.goBack(),
   };
 }

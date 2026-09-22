@@ -70,7 +70,7 @@ avdmanager create avd -n lotto-pixel -k "system-images;android-35;google_apis;ar
 
 도메인이 최상위, 계층(screens·components·hooks·services·api·lib·enums·types)은 그 아래다.
 ```
-app/              라우팅 전용 (expo-router) — 각 파일은 도메인 screens 를 re-export 하는 한 줄
+app/              라우팅 전용 — App.tsx 하나. React Navigation Stack 선언 + 딥링크 매핑
 src/ticket/       티켓 등록·보관 — 스캔·번호입력·상세·이전회차 화면, ticketService, QR 파싱
 src/draw/         회차 조회·당첨 판정 — 연결불가 화면, drawService, 동행복권 조회, 축하 연출
 src/home/         홈 화면 조립 — useHome, 홈 조각 컴포넌트 (ticket·draw 를 소비)

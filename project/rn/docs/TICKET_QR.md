@@ -59,7 +59,7 @@ QR 스캔으로 나오는 것은 당첨 결과뿐이고 판매점·구매내역�
 
 ## 앱이 QR 을 다루는 방식
 
-1. `expo-camera` 가 QR 문자열을 올린다 (`app/scan.tsx`). 카메라는 같은 코드를 초당 여러 번
+1. `expo-camera` 가 QR 문자열을 올린다 (`src/ticket/screens/Scan.tsx`). 카메라는 같은 코드를 초당 여러 번
    올리므로 `useScan` 이 ref 로 즉시 잠근다.
 2. `parseTicketQr` 가 회차·게임을 뽑는다. 로또 용지가 아니면 `null` →
    팝업 대신 안내 문구만 "로또 용지의 QR이 아니에요" 로 바뀐다.

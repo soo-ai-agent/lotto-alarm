@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useNavigation } from '@react-navigation/native';
 import { inspectQr, loadTickets, registerScanned } from '../services/ticketService';
 import { showInterstitialIfReady } from '../../ads/interstitial';
 import { formatWon, PRICE_PER_GAME } from '../../common/lib/lottoRules';
@@ -8,7 +8,8 @@ import { RegisterTicketResult } from '../../common/enums/results';
 import { CameraResultMessages, TicketResultMessages } from '../enums/messages';
 import { notify } from '../../common/lib/notify';
 import { ScanSheet } from '../enums/scan';
-import { Route, ticketRoute } from '../../common/enums/routes';
+import { Route } from '../../common/enums/routes';
+import type { StackNavigation } from '../../common/types/navigation';
 import type { ParsedTicket } from '../lib/ticketQr';
 import type { Game, Ticket } from '../../common/types/lotto';
 
@@ -34,7 +35,7 @@ export interface ScanView {
 }
 
 export function useScan(): ScanView {
-  const router = useRouter();
+  const navigation = useNavigation<StackNavigation>();
   const [sheet, setSheet] = useState<ScanSheet>(ScanSheet.NONE);
   /** 확인 시트에 띄운 인식 결과. 저장 전까지는 기기에 쓰지 않는다 */
   const [scanned, setScanned] = useState<ParsedTicket | null>(null);
@@ -75,9 +76,9 @@ export function useScan(): ScanView {
       }
       notify.info(TicketResultMessages.SAVED);
       showInterstitialIfReady();
-      router.replace(Route.HOME);
+      navigation.replace(Route.HOME);
     },
-    [router],
+    [navigation],
   );
 
   return {
@@ -103,15 +104,15 @@ export function useScan(): ScanView {
       isBusy.current = false;
     },
     onOpenDuplicated: () => {
-      if (duplicated !== null) router.replace(ticketRoute(duplicated.id));
+      if (duplicated !== null) navigation.replace(Route.TICKET, { id: duplicated.id });
     },
     onCloseSheet: () => {
       setSheet(ScanSheet.NONE);
       setDuplicated(null);
       isBusy.current = false;
     },
-    onOpenManual: () => router.push(Route.MANUAL),
-    onClose: () => router.back(),
+    onOpenManual: () => navigation.navigate(Route.MANUAL),
+    onClose: () => navigation.goBack(),
   };
 }
 

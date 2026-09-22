@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { loadTickets, removeTicket } from '../services/ticketService';
 import { loadDraws } from '../../draw/services/drawService';
 import { formatDrawDate, formatRegisteredDate } from '../../common/lib/round';
@@ -7,6 +7,7 @@ import { formatWon, judgeGame, judgeTicket } from '../../common/lib/lottoRules';
 import { Rank, RoundCheckStatus } from '../../common/enums/lotto';
 import { TicketDetailMessages, TicketResultMessages, TicketSourceMessages } from '../enums/messages';
 import { Route } from '../../common/enums/routes';
+import type { RootStackParamList, StackNavigation } from '../../common/types/navigation';
 import { notify } from '../../common/lib/notify';
 import type { Draw, Game, Ticket } from '../../common/types/lotto';
 
@@ -36,8 +37,8 @@ export interface TicketDetailView {
 }
 
 export function useTicketDetail(): TicketDetailView {
-  const router = useRouter();
-  const params = useLocalSearchParams<{ id: string }>();
+  const navigation = useNavigation<StackNavigation>();
+  const params = useRoute<RouteProp<RootStackParamList, typeof Route.TICKET>>().params;
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [draw, setDraw] = useState<Draw | null>(null);
   const [isReady, setIsReady] = useState(false);
@@ -60,8 +61,8 @@ export function useTicketDetail(): TicketDetailView {
     await removeTicket(params.id, tickets);
     setIsDeleteSheetOpen(false);
     notify.info(TicketResultMessages.DELETED);
-    router.replace(Route.HOME);
-  }, [params.id, router]);
+    navigation.replace(Route.HOME);
+  }, [params.id, navigation]);
 
   return {
     isReady,
@@ -75,7 +76,7 @@ export function useTicketDetail(): TicketDetailView {
     onAskDelete: () => setIsDeleteSheetOpen(true),
     onCancelDelete: () => setIsDeleteSheetOpen(false),
     onConfirmDelete: () => void remove(),
-    onBack: () => router.back(),
+    onBack: () => navigation.goBack(),
   };
 }
 

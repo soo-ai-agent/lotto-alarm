@@ -9,14 +9,14 @@
 
 | 프로토타입 | RN |
 |---|---|
-| `{{isSplash}}` | `app/index.tsx` (진입 판정 중 화면) |
-| `{{isOnboarding}}` | `app/onboarding.tsx` |
-| `{{isHomeFull}}` / `{{isHomeEmpty}}` | `app/home.tsx` (같은 화면의 두 상태 — `isEmpty`) |
-| `{{isScan}}` | `app/scan.tsx` |
-| `{{isManual}}` | `app/manual.tsx` |
-| `{{isDetail}}` | `app/ticket/[id].tsx` |
-| `{{isHistory}}` | `app/history.tsx` |
-| `{{isUnavailable}}` | `app/unavailable.tsx` |
+| `{{isSplash}}` | `src/onboarding/screens/Bootstrap.tsx` (진입 판정 중 화면) |
+| `{{isOnboarding}}` | `src/onboarding/screens/Onboarding.tsx` |
+| `{{isHomeFull}}` / `{{isHomeEmpty}}` | `src/home/screens/Home.tsx` (같은 화면의 두 상태 — `isEmpty`) |
+| `{{isScan}}` | `src/ticket/screens/Scan.tsx` |
+| `{{isManual}}` | `src/ticket/screens/Manual.tsx` |
+| `{{isDetail}}` | `src/ticket/screens/TicketDetail.tsx` |
+| `{{isHistory}}` | `src/ticket/screens/History.tsx` |
+| `{{isUnavailable}}` | `src/draw/screens/Unavailable.tsx` |
 | `{{hasCelebration}}` | `src/draw/components/Celebration.tsx` (홈 위에 겹침) |
 | 바텀시트 (`sheet*`) | 같은 파일 안 `<Modal>` 또는 조건부 `<View>` |
 
