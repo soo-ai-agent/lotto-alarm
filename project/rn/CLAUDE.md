@@ -6,7 +6,7 @@
 
 도메인이 최상위, 계층은 그 아래다. 한 도메인의 코드는 한 폴더 안에서 끝난다.
 ```
-app/                 라우팅 전용 — App.tsx 하나. React Navigation Stack 선언 + 딥링크 매핑
+src/app/             라우팅 전용 — App.tsx 하나. React Navigation Stack 선언 + 딥링크 매핑
 src/<도메인>/        ticket · draw · home · onboarding — 도메인 이름이 곧 폴더 이름
 │   screens/         화면 조립만. 훅 1개 호출 + JSX (상태 0). default export + *.styles.ts
 │   components/      이 도메인만 쓰는 표현 컴포넌트 + *.styles.ts

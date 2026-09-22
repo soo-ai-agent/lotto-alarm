@@ -4,17 +4,17 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import * as SplashScreen from 'expo-splash-screen';
 import * as Linking from 'expo-linking';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { preloadInterstitial } from '../src/ads/interstitial';
-import { Route } from '../src/common/enums/routes';
-import type { RootStackParamList } from '../src/common/types/navigation';
-import Bootstrap from '../src/onboarding/screens/Bootstrap';
-import Onboarding from '../src/onboarding/screens/Onboarding';
-import Home from '../src/home/screens/Home';
-import Scan from '../src/ticket/screens/Scan';
-import Manual from '../src/ticket/screens/Manual';
-import History from '../src/ticket/screens/History';
-import TicketDetail from '../src/ticket/screens/TicketDetail';
-import Unavailable from '../src/draw/screens/Unavailable';
+import { preloadInterstitial } from '../ads/interstitial';
+import { Route } from '../common/enums/routes';
+import type { RootStackParamList } from '../common/types/navigation';
+import Bootstrap from '../onboarding/screens/Bootstrap';
+import Onboarding from '../onboarding/screens/Onboarding';
+import Home from '../home/screens/Home';
+import Scan from '../ticket/screens/Scan';
+import Manual from '../ticket/screens/Manual';
+import History from '../ticket/screens/History';
+import TicketDetail from '../ticket/screens/TicketDetail';
+import Unavailable from '../draw/screens/Unavailable';
 
 // 진입 판정이 끝날 때까지 스플래시를 유지한다 (useBootstrap 에서 숨긴다)
 void SplashScreen.preventAutoHideAsync();

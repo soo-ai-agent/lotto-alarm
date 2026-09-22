@@ -22,7 +22,7 @@ BFF 도입 시 `src/draw/api/draw.ts` 와 `src/draw/services/drawService.ts` 의
 | 컴포넌트 Ball·GameResult·홈 조각·축하 연출 (각 도메인 `components/`) | 완료 |
 | `src/common/design` 토큰·테마 | 완료 |
 | `src/ads` 배너·전면 | 완료 (실 광고 단위 ID만 채우면 됨) |
-| `app/App.tsx`·Bootstrap·Onboarding 화면 | 완료 (스플래시 유지 → 첫 실행 판정 → 온보딩) |
+| `src/app/App.tsx`·Bootstrap·Onboarding 화면 | 완료 (스플래시 유지 → 첫 실행 판정 → 온보딩) |
 | `src/home/screens/Home.tsx` 홈 | 구현됨 (`useHome`) — 지난 회차 히어로·이번 회차·빈 상태·인라인 재시도·축하 연출·배너 |
 | `src/ticket/screens/` Scan·Manual·TicketDetail·History | 구현됨 (`useScan`·`useManualEntry`·`useTicketDetail`·`useHistory`) |
 | `src/draw/screens/Unavailable.tsx` 연결 불가 | 구현됨 (`useUnavailable`) |
