@@ -14,6 +14,7 @@ import Scan from '../ticket/screens/Scan';
 import Manual from '../ticket/screens/Manual';
 import History from '../ticket/screens/History';
 import RoundLookup from '../draw/screens/RoundLookup';
+import CurrentTickets from '../ticket/screens/CurrentTickets';
 import TicketDetail from '../ticket/screens/TicketDetail';
 import Unavailable from '../draw/screens/Unavailable';
 
@@ -34,6 +35,7 @@ const linking = {
       [Route.MANUAL]: 'manual',
       [Route.HISTORY]: 'history',
       [Route.ROUND_LOOKUP]: 'rounds',
+      [Route.CURRENT_TICKETS]: 'my-numbers',
       [Route.UNAVAILABLE]: 'unavailable',
       [Route.TICKET]: 'ticket/:id',
     },
@@ -52,6 +54,7 @@ export default function App(): React.ReactElement {
           <Stack.Screen name={Route.MANUAL} component={Manual} />
           <Stack.Screen name={Route.HISTORY} component={History} />
           <Stack.Screen name={Route.ROUND_LOOKUP} component={RoundLookup} />
+          <Stack.Screen name={Route.CURRENT_TICKETS} component={CurrentTickets} />
           <Stack.Screen name={Route.TICKET} component={TicketDetail} />
           <Stack.Screen name={Route.UNAVAILABLE} component={Unavailable} />
         </Stack.Navigator>

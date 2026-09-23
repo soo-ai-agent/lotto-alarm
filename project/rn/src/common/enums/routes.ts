@@ -6,6 +6,7 @@ export enum Route {
   MANUAL = 'manual',
   HISTORY = 'history',
   ROUND_LOOKUP = 'roundLookup',
+  CURRENT_TICKETS = 'currentTickets',
   UNAVAILABLE = 'unavailable',
   TICKET = 'ticket',
 }

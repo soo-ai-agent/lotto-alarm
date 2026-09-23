@@ -10,10 +10,12 @@ import {
   timeUntilDraw,
 } from '../../common/lib/round';
 import { formatWon, judgeTicket } from '../../common/lib/lottoRules';
+import { countGames, HOME_GAME_LIMIT, toHomeTickets } from '../lib/homeTickets';
 import { Rank, RoundCheckStatus } from '../../common/enums/lotto';
 import { CheckPendingResult } from '../../common/enums/results';
 import { DrawResultMessages } from '../../draw/enums/messages';
 import { EmptyStateMessages, HomeMessages } from '../enums/messages';
+import { CurrentTicketsMessages } from '../../ticket/enums/messages';
 import { Route } from '../../common/enums/routes';
 import type { StackNavigation } from '../../common/types/navigation';
 import type { Celebration, Draw, Ticket } from '../../common/types/lotto';
@@ -32,6 +34,9 @@ export interface HomeView {
   currentTickets: Ticket[];
   /** 티켓이 2장 이상일 때만 장수를 보여준다 */
   currentTicketCountLabel: string | null;
+  /** 홈에 다 담기지 않아 접은 게임이 있을 때만 있다 */
+  moreGamesLabel: string | null;
+  onOpenCurrentTickets: () => void;
   currentDraw: Draw | null;
   previousTicketCount: number;
   inlineErrorMessage: string | null;
@@ -100,8 +105,10 @@ export function useHome(): HomeView {
     statusLabel: toStatusLabel(status, currentTickets.length),
     headline: toHeadline({ round, tickets: currentTickets, draw: currentDraw, status, isEmpty }),
     scanCtaLabel: isEmpty ? HomeMessages.FIRST_SCAN_CTA : HomeMessages.SCAN_CTA,
-    currentTickets,
+    currentTickets: toHomeTickets(currentTickets),
     currentTicketCountLabel: currentTickets.length > 1 ? `${currentTickets.length}장` : null,
+    moreGamesLabel: toMoreGamesLabel(currentTickets),
+    onOpenCurrentTickets: () => navigation.navigate(Route.CURRENT_TICKETS),
     currentDraw,
     previousTicketCount: ticketStore.tickets.filter((ticket) => ticket.round !== round).length,
     inlineErrorMessage: drawCheck.failedRounds.length > 0 ? DrawResultMessages.FETCH_FAILED : null,
@@ -193,6 +200,14 @@ function toCountdownHeadline(round: number): string {
     return `${round}회 추첨까지\n${hours}시간 ${minutes}분 ${seconds}초 남았어요`;
   }
   return `${round}회 추첨까지\n${days}일 ${hours}시간 ${minutes}분 ${seconds}초 남았어요`;
+}
+
+function toMoreGamesLabel(tickets: Ticket[]): string | null {
+  const total = countGames(tickets);
+  if (total <= HOME_GAME_LIMIT) {
+    return null;
+  }
+  return `${CurrentTicketsMessages.OPEN} (${total}게임)`;
 }
 
 function toPreviousDraw(draws: Record<number, Draw>, round: number) {

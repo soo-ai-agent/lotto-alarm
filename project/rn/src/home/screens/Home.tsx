@@ -77,6 +77,12 @@ export default function HomeScreen(): React.ReactElement {
                 status={view.currentStatus}
                 onOpenTicket={view.onOpenTicket}
               />
+              {view.moreGamesLabel !== null && (
+                <Pressable onPress={view.onOpenCurrentTickets} style={styles.moreGamesButton}>
+                  <Text style={styles.moreGamesLabel}>{view.moreGamesLabel}</Text>
+                  <Text style={styles.moreGamesChevron}>›</Text>
+                </Pressable>
+              )}
             </>
           )}
         </ScrollView>

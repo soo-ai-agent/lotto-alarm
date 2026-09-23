@@ -18,6 +18,12 @@ export enum CameraResultMessages {
   RAW_CODE_TITLE = '읽은 값',
 }
 
+export enum CurrentTicketsMessages {
+  TITLE = '이번 회차 내 번호',
+  /** 홈에서 접힌 게임을 펼치는 버튼. 뒤에 게임 수가 붙는다 */
+  OPEN = '내 번호 전체 보기',
+}
+
 export enum HistoryMessages {
   TITLE = '이전 회차',
   EMPTY = '지난 회차 기록이 없어요',
