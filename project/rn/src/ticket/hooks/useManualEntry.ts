@@ -115,7 +115,9 @@ export function useManualEntry(): ManualEntryView {
     },
     onToggleNumber: (value: number) => {
       const isSelected = activeGame.numbers.includes(value);
-      if (!isSelected && remaining === 0) return;
+      if (!isSelected && remaining === 0) {
+        return;
+      }
       const numbers = isSelected
         ? activeGame.numbers.filter((number) => number !== value)
         : [...activeGame.numbers, value].sort((left, right) => left - right);

@@ -81,10 +81,16 @@ export function useTicketDetail(): TicketDetailView {
 }
 
 function toHeadline(ticket: Ticket | null, draw: Draw | null): string {
-  if (ticket === null || draw === null) return TicketDetailMessages.WAITING_HEADLINE;
+  if (ticket === null || draw === null) {
+    return TicketDetailMessages.WAITING_HEADLINE;
+  }
   const verdict = judgeTicket(ticket, draw);
-  if (verdict.bestRank === Rank.NONE) return TicketDetailMessages.NO_MATCH_HEADLINE;
-  if (verdict.fixedTotal > 0) return `${formatWon(verdict.fixedTotal)} 당첨됐어요`;
+  if (verdict.bestRank === Rank.NONE) {
+    return TicketDetailMessages.NO_MATCH_HEADLINE;
+  }
+  if (verdict.fixedTotal > 0) {
+    return `${formatWon(verdict.fixedTotal)} 당첨됐어요`;
+  }
   return `${verdict.bestRank}등 당첨됐어요`;
 }
 
@@ -93,9 +99,13 @@ function toRegisteredLine(ticket: Ticket): string {
 }
 
 function toRows(ticket: Ticket | null, draw: Draw | null): DetailGameRow[] {
-  if (ticket === null) return [];
+  if (ticket === null) {
+    return [];
+  }
   return ticket.games.map((game) => {
-    if (draw === null) return { game, status: RoundCheckStatus.WAITING_DRAW };
+    if (draw === null) {
+      return { game, status: RoundCheckStatus.WAITING_DRAW };
+    }
     const verdict = judgeGame(game.numbers, draw);
     return {
       game,

@@ -25,8 +25,9 @@ export interface ParsedTicket {
 /** 형식이 다르면 null — 호출부(services)가 결과 enum 으로 번역한다 */
 export function parseTicketQr(raw: string): ParsedTicket | null {
   const ticketMatch = raw.match(TICKET_PATTERN);
-  if (ticketMatch === null) return null;
-
+  if (ticketMatch === null) {
+    return null;
+  }
   const games: Game[] = [];
   const pattern = new RegExp(GAME_PATTERN);
   let gameMatch: RegExpExecArray | null = pattern.exec(ticketMatch[2]);
@@ -37,11 +38,17 @@ export function parseTicketQr(raw: string): ParsedTicket | null {
       mode: toPickMode(gameMatch[1].toLowerCase()),
       numbers,
     };
-    if (!isCompleteGame(game)) return null;
+    if (!isCompleteGame(game)) {
+      return null;
+    }
     games.push(game);
     gameMatch = pattern.exec(ticketMatch[2]);
   }
 
-  if (games.length === 0) return null;
+  if (games.length === 0) {
+
+    return null;
+
+  }
   return { round: Number(ticketMatch[1]), games };
 }

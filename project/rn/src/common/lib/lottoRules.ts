@@ -37,11 +37,21 @@ export function judgeGame(numbers: number[], draw: Draw): GameVerdict {
 }
 
 function toRank(matchedCount: number, hasBonus: boolean): Rank {
-  if (matchedCount === 6) return Rank.FIRST;
-  if (matchedCount === 5 && hasBonus) return Rank.SECOND;
-  if (matchedCount === 5) return Rank.THIRD;
-  if (matchedCount === 4) return Rank.FOURTH;
-  if (matchedCount === 3) return Rank.FIFTH;
+  if (matchedCount === 6) {
+    return Rank.FIRST;
+  }
+  if (matchedCount === 5 && hasBonus) {
+    return Rank.SECOND;
+  }
+  if (matchedCount === 5) {
+    return Rank.THIRD;
+  }
+  if (matchedCount === 4) {
+    return Rank.FOURTH;
+  }
+  if (matchedCount === 3) {
+    return Rank.FIFTH;
+  }
   return Rank.NONE;
 }
 
@@ -65,9 +75,15 @@ export function isHighlightRank(rank: Rank): boolean {
 
 /** 등수별 축하 연출 강도. 3등은 은은하게, 4·5등은 금액만 담담하게 알린다 */
 export function toCelebrationLevel(rank: Rank): CelebrationLevel {
-  if (rank === Rank.FIRST) return CelebrationLevel.GRAND;
-  if (rank === Rank.SECOND) return CelebrationLevel.BIG;
-  if (rank === Rank.THIRD) return CelebrationLevel.QUIET;
+  if (rank === Rank.FIRST) {
+    return CelebrationLevel.GRAND;
+  }
+  if (rank === Rank.SECOND) {
+    return CelebrationLevel.BIG;
+  }
+  if (rank === Rank.THIRD) {
+    return CelebrationLevel.QUIET;
+  }
   return CelebrationLevel.PLAIN;
 }
 
@@ -77,14 +93,18 @@ export function formatWon(amount: number): string {
 
 export function isCompleteGame(game: Game): boolean {
   const unique = new Set(game.numbers);
-  if (unique.size !== NUMBERS_PER_GAME) return false;
+  if (unique.size !== NUMBERS_PER_GAME) {
+    return false;
+  }
   return game.numbers.every(
     (number) => Number.isInteger(number) && number >= MIN_NUMBER && number <= MAX_NUMBER,
   );
 }
 
 export function hasSameGames(left: Game[], right: Game[]): boolean {
-  if (left.length !== right.length) return false;
+  if (left.length !== right.length) {
+    return false;
+  }
   return toGameKey(left) === toGameKey(right);
 }
 
@@ -94,7 +114,11 @@ function toGameKey(games: Game[]): string {
 
 /** 용지 QR 의 게임 구분문자. 모르는 문자는 자동으로 본다 (docs/TICKET_QR.md) */
 export function toPickMode(code: string): PickMode {
-  if (code === 'm') return PickMode.MANUAL;
-  if (code === 's') return PickMode.SEMI_AUTO;
+  if (code === 'm') {
+    return PickMode.MANUAL;
+  }
+  if (code === 's') {
+    return PickMode.SEMI_AUTO;
+  }
   return PickMode.AUTO;
 }

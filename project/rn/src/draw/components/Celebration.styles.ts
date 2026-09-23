@@ -18,7 +18,9 @@ const AMOUNT_SIZE: Record<CelebrationLevel, number> = {
 };
 
 function toConfettiSize(index: number): number {
-  if (index % 3 === 0) return 14;
+  if (index % 3 === 0) {
+    return 14;
+  }
   return index % 3 === 1 ? 10 : 8;
 }
 
@@ -110,12 +112,18 @@ export const celebrationStyles = (theme: Theme, level: CelebrationLevel) => {
 };
 
 function toScrim(theme: Theme, level: CelebrationLevel): string {
-  if (level === CelebrationLevel.GRAND) return celebration.grandScrim;
-  if (level === CelebrationLevel.BIG) return celebration.bigScrim;
+  if (level === CelebrationLevel.GRAND) {
+    return celebration.grandScrim;
+  }
+  if (level === CelebrationLevel.BIG) {
+    return celebration.bigScrim;
+  }
   return level === CelebrationLevel.QUIET ? theme.quietScrim : theme.plainScrim;
 }
 
 function toRankColor(theme: Theme, level: CelebrationLevel): string {
-  if (level === CelebrationLevel.GRAND) return celebration.gold;
+  if (level === CelebrationLevel.GRAND) {
+    return celebration.gold;
+  }
   return level === CelebrationLevel.BIG ? palette.highlight : theme.sub;
 }

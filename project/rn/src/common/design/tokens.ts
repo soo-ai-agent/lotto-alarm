@@ -82,9 +82,17 @@ const BALL_RANGE_SIZE = 10;
 export function ballColor(value: number): string {
   const { first, second, third, fourth, fifth } = palette.ball;
   const bucket = Math.ceil(value / BALL_RANGE_SIZE);
-  if (bucket <= 1) return first;
-  if (bucket === 2) return second;
-  if (bucket === 3) return third;
-  if (bucket === 4) return fourth;
+  if (bucket <= 1) {
+    return first;
+  }
+  if (bucket === 2) {
+    return second;
+  }
+  if (bucket === 3) {
+    return third;
+  }
+  if (bucket === 4) {
+    return fourth;
+  }
   return fifth;
 }

@@ -91,7 +91,9 @@ export function useScan(): ScanView {
     duplicatedMeta: duplicated === null ? '' : toDuplicatedMeta(duplicated),
     guideMessage: isUnknownCode ? CameraResultMessages.NOT_A_TICKET : CameraResultMessages.GUIDE_SUB,
     onScanned: (raw: string) => {
-      if (isBusy.current) return;
+      if (isBusy.current) {
+        return;
+      }
       isBusy.current = true;
       void inspect(raw);
     },

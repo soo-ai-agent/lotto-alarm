@@ -114,15 +114,25 @@ export function useHome(): HomeView {
 }
 
 function toStatus(draw: Draw | null, isChecking: boolean, isFailed: boolean): RoundCheckStatus {
-  if (isChecking) return RoundCheckStatus.CHECKING;
-  if (isFailed) return RoundCheckStatus.FAILED;
+  if (isChecking) {
+    return RoundCheckStatus.CHECKING;
+  }
+  if (isFailed) {
+    return RoundCheckStatus.FAILED;
+  }
   return draw === null ? RoundCheckStatus.WAITING_DRAW : RoundCheckStatus.DONE;
 }
 
 function toStatusLabel(status: RoundCheckStatus, ticketCount: number): string {
-  if (ticketCount === 0) return DrawResultMessages.NOT_REGISTERED;
-  if (status === RoundCheckStatus.CHECKING) return DrawResultMessages.CHECKING;
-  if (status === RoundCheckStatus.DONE) return DrawResultMessages.DONE;
+  if (ticketCount === 0) {
+    return DrawResultMessages.NOT_REGISTERED;
+  }
+  if (status === RoundCheckStatus.CHECKING) {
+    return DrawResultMessages.CHECKING;
+  }
+  if (status === RoundCheckStatus.DONE) {
+    return DrawResultMessages.DONE;
+  }
   return DrawResultMessages.WAITING_DRAW;
 }
 
@@ -136,14 +146,25 @@ interface HeadlineInput {
 
 /** 여러 장이면 회차 전체를 합산해 한 문장으로 말한다 */
 function toHeadline({ round, tickets, draw, status, isEmpty }: HeadlineInput): string {
-  if (isEmpty) return EmptyStateMessages.NO_TICKET_TITLE;
-  if (tickets.length === 0) return `${round}회 티켓이\n아직 없어요`;
-  if (status === RoundCheckStatus.CHECKING) return `${round}회 결과를\n확인하고 있어요`;
-  if (draw === null) return toCountdownHeadline(round);
-
+  if (isEmpty) {
+    return EmptyStateMessages.NO_TICKET_TITLE;
+  }
+  if (tickets.length === 0) {
+    return `${round}회 티켓이\n아직 없어요`;
+  }
+  if (status === RoundCheckStatus.CHECKING) {
+    return `${round}회 결과를\n확인하고 있어요`;
+  }
+  if (draw === null) {
+    return toCountdownHeadline(round);
+  }
   const verdict = toRoundVerdict(tickets, draw);
-  if (verdict.bestRank === Rank.NONE) return `${round}회 결과가\n확인됐어요`;
-  if (verdict.fixedTotal > 0) return `${round}회,\n${formatWon(verdict.fixedTotal)} 당첨됐어요`;
+  if (verdict.bestRank === Rank.NONE) {
+    return `${round}회 결과가\n확인됐어요`;
+  }
+  if (verdict.fixedTotal > 0) {
+    return `${round}회,\n${formatWon(verdict.fixedTotal)} 당첨됐어요`;
+  }
   return `${round}회,\n${verdict.bestRank}등 당첨됐어요`;
 }
 
@@ -162,14 +183,22 @@ function toRoundVerdict(tickets: Ticket[], draw: Draw): { bestRank: Rank; fixedT
 
 function toCountdownHeadline(round: number): string {
   const days = daysUntilDraw(round);
-  if (days === 0) return `${round}회 추첨은\n오늘 밤이에요`;
+  if (days === 0) {
+    return `${round}회 추첨은\n오늘 밤이에요`;
+  }
   return `${round}회 추첨까지\n${toCountdown(days)}`;
 }
 
 function toCountdown(days: number): string {
-  if (days === 1) return DrawCountdownMessages.ONE_DAY;
-  if (days === 2) return DrawCountdownMessages.TWO_DAYS;
-  if (days === 3) return DrawCountdownMessages.THREE_DAYS;
+  if (days === 1) {
+    return DrawCountdownMessages.ONE_DAY;
+  }
+  if (days === 2) {
+    return DrawCountdownMessages.TWO_DAYS;
+  }
+  if (days === 3) {
+    return DrawCountdownMessages.THREE_DAYS;
+  }
   return `${days}일 남았어요`;
 }
 
@@ -179,8 +208,12 @@ function toCountdown(days: number): string {
  */
 function toPreviousDraw(draws: Record<number, Draw>, round: number) {
   const previousRound = latestDrawnRound();
-  if (previousRound === round) return null;
+  if (previousRound === round) {
+    return null;
+  }
   const draw = draws[previousRound];
-  if (draw === undefined) return null;
+  if (draw === undefined) {
+    return null;
+  }
   return { round: previousRound, drawDate: formatDrawDate(previousRound), draw };
 }

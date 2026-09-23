@@ -29,8 +29,9 @@ export function useDrawCheck() {
       // 티켓이 없어도 지난 회차 결과 히어로를 채우려고 최근 추첨 회차를 함께 조회한다
       const wanted = new Set([...tickets.map((ticket) => ticket.round), latestDrawnRound()]);
       const pending = [...wanted].filter((round) => known[round] === undefined);
-      if (pending.length === 0) return CheckPendingResult.NOTHING_TO_CHECK;
-
+      if (pending.length === 0) {
+        return CheckPendingResult.NOTHING_TO_CHECK;
+      }
       setCheckingRounds(pending);
       setFailedRounds([]);
 
@@ -40,7 +41,9 @@ export function useDrawCheck() {
       for (const round of pending) {
         try {
           const outcome = await fetchDraw(round);
-          if (outcome.result !== CheckRoundResult.OK || outcome.draw === null) continue;
+          if (outcome.result !== CheckRoundResult.OK || outcome.draw === null) {
+            continue;
+          }
           collected[round] = outcome.draw;
         } catch (error) {
           toHandledError(error, DrawResultMessages.FETCH_FAILED);
@@ -84,8 +87,9 @@ function toCelebration(
   let best: Celebration | null = null;
   for (const round of [...checkedRounds].sort((left, right) => right - left)) {
     const draw = draws[round];
-    if (draw === undefined) continue;
-
+    if (draw === undefined) {
+      continue;
+    }
     let bestRank = Rank.NONE;
     let fixedTotal = 0;
     for (const ticket of tickets.filter((candidate) => candidate.round === round)) {
@@ -96,7 +100,11 @@ function toCelebration(
       fixedTotal += verdict.fixedTotal;
     }
 
-    if (bestRank === Rank.NONE) continue;
+    if (bestRank === Rank.NONE) {
+
+      continue;
+
+    }
     if (best === null || bestRank < best.rank) best = { round, rank: bestRank, fixedTotal };
   }
   return best;

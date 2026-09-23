@@ -17,7 +17,9 @@ export function drawAt(round: number): Date {
 export function currentRound(now: Date = new Date()): number {
   const elapsed = now.getTime() - FIRST_ROUND_DRAW_UTC;
   const drawnRound = Math.floor(elapsed / WEEK_MS) + 1;
-  if (drawnRound < 1) return 1;
+  if (drawnRound < 1) {
+    return 1;
+  }
   const sinceDraw = elapsed - (drawnRound - 1) * WEEK_MS;
   return sinceDraw < SALES_OPEN_OFFSET_MS ? drawnRound : drawnRound + 1;
 }
