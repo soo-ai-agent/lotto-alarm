@@ -1,4 +1,4 @@
-import { fromNumberColumn, getDatabase, toNumberColumn } from '../../common/api/database';
+import { fromNumberColumn, getDatabase, runInTransaction, toNumberColumn } from '../../common/api/database';
 import type { Draw, DrawByRound } from '../../common/types/lotto';
 
 interface DrawRow {
@@ -26,9 +26,8 @@ export async function readDraws(): Promise<DrawByRound> {
   return byRound;
 }
 
-export async function upsertDraws(draws: Draw[]): Promise<void> {
-  const database = await getDatabase();
-  await database.withTransactionAsync(async () => {
+export function upsertDraws(draws: Draw[]): Promise<void> {
+  return runInTransaction(async (database) => {
     for (const draw of draws) {
       await database.runAsync(
         `INSERT INTO draws (round, draw_date, numbers, bonus) VALUES (?, ?, ?, ?)

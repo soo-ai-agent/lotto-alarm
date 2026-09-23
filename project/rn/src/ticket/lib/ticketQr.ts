@@ -33,6 +33,10 @@ export function parseTicketQr(raw: string): ParsedTicket | null {
   let gameMatch: RegExpExecArray | null = pattern.exec(ticketMatch[2]);
   while (gameMatch !== null && games.length < MAX_GAMES) {
     const numbers = (gameMatch[2].match(NUMBER_PATTERN) ?? []).map(Number);
+    if (isEmptySlot(numbers)) {
+      gameMatch = pattern.exec(ticketMatch[2]);
+      continue;
+    }
     const game: Game = {
       label: GAME_LABELS[games.length],
       mode: toPickMode(gameMatch[1].toLowerCase()),
@@ -49,4 +53,12 @@ export function parseTicketQr(raw: string): ParsedTicket | null {
     return null;
   }
   return { round: Number(ticketMatch[1]), games };
+}
+
+/**
+ * 사지 않은 게임 슬롯. 1게임만 사도 QR 에는 5슬롯이 다 들어오고,
+ * 빈 자리는 번호가 전부 `00` 으로 채워진다 (실물 용지로 확인).
+ */
+function isEmptySlot(numbers: number[]): boolean {
+  return numbers.every((number) => number === 0);
 }

@@ -60,3 +60,19 @@ export function toNumberColumn(numbers: number[]): string {
 export function fromNumberColumn(column: string): number[] {
   return column.split(',').map(Number);
 }
+
+/**
+ * 쓰기를 한 줄로 세운다. 홈 판정과 회차 조회가 동시에 저장하면
+ * SQLite 가 "cannot start a transaction within a transaction" 으로 거부한다 (실기기에서 확인).
+ */
+let pendingWrite: Promise<unknown> = Promise.resolve();
+
+export function runInTransaction(work: (database: SQLite.SQLiteDatabase) => Promise<void>): Promise<void> {
+  const next = pendingWrite.then(async () => {
+    const database = await getDatabase();
+    await database.withTransactionAsync(() => work(database));
+  });
+  // 앞선 쓰기가 실패해도 다음 쓰기는 계속 진행해야 한다
+  pendingWrite = next.catch(() => undefined);
+  return next;
+}

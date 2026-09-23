@@ -7,6 +7,7 @@ import {
   formatRegisteredDate,
   isDrawn,
   latestDrawnRound,
+  timeUntilDraw,
 } from '../lib/round';
 import { CelebrationLevel, GameLabel, PickMode, Rank, TicketSource } from '../enums/lotto';
 import type { Draw, Ticket } from '../types/lotto';
@@ -71,6 +72,22 @@ describe('parseTicketQr', () => {
     expect(parsed?.games).toHaveLength(1);
   });
 
+  // 실기기로 확인한 실물 용지 (2026-09, 1243회 1게임 구매)
+  // 도메인이 qr.dhlottery.co.kr 이고, 사지 않은 슬롯이 n000000000000 으로 채워져 온다
+  const REAL_ONE_GAME =
+    'http://qr.dhlottery.co.kr/?v=1243q080912162345n000000000000n000000000000n000000000000n0000000000001216357458145401';
+
+  it('사지 않은 슬롯(번호가 전부 0)은 건너뛴다', () => {
+    const parsed = parseTicketQr(REAL_ONE_GAME);
+    expect(parsed?.round).toBe(1243);
+    expect(parsed?.games).toHaveLength(1);
+    expect(parsed?.games[0].numbers).toEqual([8, 9, 12, 16, 23, 45]);
+  });
+
+  it('빈 슬롯만 있고 산 게임이 없으면 읽지 않는다', () => {
+    expect(parseTicketQr('http://qr.dhlottery.co.kr/?v=1243n000000000000n000000000000')).toBeNull();
+  });
+
   it('네 자리로 0 을 채운 회차를 읽는다', () => {
     const parsed = parseTicketQr('http://m.dhlottery.co.kr/qr.do?method=winQr&v=0843m192130333442');
     expect(parsed?.round).toBe(843);
@@ -120,6 +137,29 @@ describe('latestDrawnRound', () => {
   it('추첨 직후에는 방금 추첨한 회차', () => {
     const now = new Date('2026-08-08T12:00:00Z');
     expect(latestDrawnRound(now)).toBe(currentRound(now));
+  });
+});
+
+describe('timeUntilDraw', () => {
+  it('추첨까지 남은 일·시·분·초를 쪼개 준다', () => {
+    const round = 1237;
+    const target = drawAt(round).getTime();
+    const now = new Date(
+      target - (3 * 24 * 60 * 60 * 1000 + 5 * 60 * 60 * 1000 + 20 * 60 * 1000 + 9 * 1000),
+    );
+    expect(timeUntilDraw(round, now)).toEqual({ days: 3, hours: 5, minutes: 20, seconds: 9 });
+  });
+
+  it('추첨 시각이 지났으면 전부 0', () => {
+    const round = 1237;
+    const afterDraw = new Date(drawAt(round).getTime() + 60 * 1000);
+    expect(timeUntilDraw(round, afterDraw)).toEqual({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  });
+
+  it('한 시간 미만이면 분·초만 남는다', () => {
+    const round = 1237;
+    const soon = new Date(drawAt(round).getTime() - (25 * 60 * 1000 + 30 * 1000));
+    expect(timeUntilDraw(round, soon)).toEqual({ days: 0, hours: 0, minutes: 25, seconds: 30 });
   });
 });
 

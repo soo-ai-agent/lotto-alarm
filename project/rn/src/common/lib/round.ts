@@ -32,6 +32,24 @@ export function daysUntilDraw(round: number, now: Date = new Date()): number {
   return Math.max(0, toKstDayIndex(drawAt(round)) - toKstDayIndex(now));
 }
 
+/** 추첨 시각까지 남은 시간. 지났으면 전부 0 */
+export function timeUntilDraw(
+  round: number,
+  now: Date = new Date(),
+): { days: number; hours: number; minutes: number; seconds: number } {
+  const remaining = drawAt(round).getTime() - now.getTime();
+  if (remaining <= 0) {
+    return { days: 0, hours: 0, minutes: 0, seconds: 0 };
+  }
+  const totalSeconds = Math.floor(remaining / 1000);
+  return {
+    days: Math.floor(totalSeconds / (24 * 60 * 60)),
+    hours: Math.floor(totalSeconds / (60 * 60)) % 24,
+    minutes: Math.floor(totalSeconds / 60) % 60,
+    seconds: totalSeconds % 60,
+  };
+}
+
 function toKstDayIndex(date: Date): number {
   return Math.floor((date.getTime() + KST_OFFSET_MS) / DAY_MS);
 }

@@ -1,4 +1,4 @@
-import { fromNumberColumn, getDatabase, toNumberColumn } from '../../common/api/database';
+import { fromNumberColumn, getDatabase, runInTransaction, toNumberColumn } from '../../common/api/database';
 import type { GameLabel, PickMode, TicketSource } from '../../common/enums/lotto';
 import type { Game, Ticket } from '../../common/types/lotto';
 
@@ -36,9 +36,8 @@ export async function readTickets(): Promise<Ticket[]> {
   }));
 }
 
-export async function insertTicket(ticket: Ticket): Promise<void> {
-  const database = await getDatabase();
-  await database.withTransactionAsync(async () => {
+export function insertTicket(ticket: Ticket): Promise<void> {
+  return runInTransaction(async (database) => {
     await database.runAsync(
       'INSERT INTO tickets (id, round, registered_at, source) VALUES (?, ?, ?, ?)',
       ticket.id,

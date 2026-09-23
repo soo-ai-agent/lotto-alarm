@@ -299,7 +299,7 @@ async function main() {
     await capture('scan-confirm');
 
     await tap(page, '저장하기');
-    await expectVisible(page, ['이번 회차', '추첨 대기', '1237회 추첨까지', '5일 남았어요', '내 번호', 'QR 스캔']);
+    await expectVisible(page, ['이번 회차', '추첨 대기', '1237회 추첨까지', '남았어요', '내 번호', 'QR 스캔']);
     await capture('home-waiting');
 
     // 내장 DB — 앱을 다시 열어도 남아 있어야 한다

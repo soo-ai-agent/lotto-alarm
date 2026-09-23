@@ -14,12 +14,6 @@ export enum RoundLookupMessages {
   GUIDE = '보고 싶은 회차를 누르세요',
 }
 
-export enum DrawCountdownMessages {
-  ONE_DAY = '하루 남았어요',
-  TWO_DAYS = '이틀 남았어요',
-  THREE_DAYS = '사흘 남았어요',
-}
-
 export enum ConnectionMessages {
   TITLE = '결과를 불러오지 못했어요',
   BODY = '추첨 결과 서버에 연결하지 못했습니다.\n네트워크를 확인한 뒤 다시 시도해 주세요.',

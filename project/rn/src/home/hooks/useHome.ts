@@ -4,15 +4,15 @@ import { useTicketStore } from '../../ticket/hooks/useTicketStore';
 import { useDrawCheck } from '../../draw/hooks/useDrawCheck';
 import {
   currentRound,
-  daysUntilDraw,
   formatDrawDateTime,
   formatDrawDateWithYear,
   latestDrawnRound,
+  timeUntilDraw,
 } from '../../common/lib/round';
 import { formatWon, judgeTicket } from '../../common/lib/lottoRules';
 import { Rank, RoundCheckStatus } from '../../common/enums/lotto';
 import { CheckPendingResult } from '../../common/enums/results';
-import { DrawCountdownMessages, DrawResultMessages } from '../../draw/enums/messages';
+import { DrawResultMessages } from '../../draw/enums/messages';
 import { EmptyStateMessages, HomeMessages } from '../enums/messages';
 import { Route } from '../../common/enums/routes';
 import type { StackNavigation } from '../../common/types/navigation';
@@ -53,6 +53,8 @@ export function useHome(): HomeView {
   const drawCheck = useDrawCheck();
   const [isReady, setIsReady] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  /** 값 자체는 쓰지 않는다 — 초가 바뀔 때 카운트다운을 다시 그리려고 둔다 */
+  const [, setSecondTick] = useState(0);
 
   const round = currentRound();
 
@@ -69,6 +71,12 @@ export function useHome(): HomeView {
     void runCheck().finally(() => setIsReady(true));
     // 최초 1회만 로드한다
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // 추첨까지 남은 시간을 초 단위로 다시 그린다
+  useEffect(() => {
+    const timer = setInterval(() => setSecondTick((previous) => previous + 1), 1000);
+    return () => clearInterval(timer);
   }, []);
 
   const refresh = useCallback(async (): Promise<void> => {
@@ -177,24 +185,14 @@ function toRoundVerdict(tickets: Ticket[], draw: Draw): { bestRank: Rank; fixedT
 }
 
 function toCountdownHeadline(round: number): string {
-  const days = daysUntilDraw(round);
+  const { days, hours, minutes, seconds } = timeUntilDraw(round);
+  if (days === 0 && hours === 0) {
+    return `${round}회 추첨까지\n${minutes}분 ${seconds}초 남았어요`;
+  }
   if (days === 0) {
-    return `${round}회 추첨은\n오늘 밤이에요`;
+    return `${round}회 추첨까지\n${hours}시간 ${minutes}분 ${seconds}초 남았어요`;
   }
-  return `${round}회 추첨까지\n${toCountdown(days)}`;
-}
-
-function toCountdown(days: number): string {
-  if (days === 1) {
-    return DrawCountdownMessages.ONE_DAY;
-  }
-  if (days === 2) {
-    return DrawCountdownMessages.TWO_DAYS;
-  }
-  if (days === 3) {
-    return DrawCountdownMessages.THREE_DAYS;
-  }
-  return `${days}일 남았어요`;
+  return `${round}회 추첨까지\n${days}일 ${hours}시간 ${minutes}분 ${seconds}초 남았어요`;
 }
 
 function toPreviousDraw(draws: Record<number, Draw>, round: number) {
