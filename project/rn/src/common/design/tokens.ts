@@ -61,13 +61,13 @@ export const ballSize = { row: 33, detail: 37, hero: 37, sheet: 31, key: 40 } as
 export const fontFamily = { display: 'DoHyeon-Regular' } as const;
 
 export const type = {
-  display: { fontFamily: fontFamily.display, fontSize: 26, letterSpacing: 0.3 },
-  headline: { fontSize: 24, fontWeight: '700', lineHeight: 33, letterSpacing: -0.4 },
-  section: { fontSize: 15, fontWeight: '700' },
-  body: { fontSize: 14, fontWeight: '400' },
-  caption: { fontSize: 12, fontWeight: '400' },
-  label: { fontSize: 12, fontWeight: '700', letterSpacing: 0.5 },
-  micro: { fontSize: 11.5, fontWeight: '400' },
+  display: { fontFamily: fontFamily.display, fontSize: 28, letterSpacing: 0.3 },
+  headline: { fontSize: 26, fontWeight: '700', lineHeight: 35.5, letterSpacing: -0.4 },
+  section: { fontSize: 16, fontWeight: '700' },
+  body: { fontSize: 15, fontWeight: '400' },
+  caption: { fontSize: 13, fontWeight: '400' },
+  label: { fontSize: 13, fontWeight: '700', letterSpacing: 0.5 },
+  micro: { fontSize: 12.5, fontWeight: '400' },
 } as const;
 
 const BALL_RANGE_SIZE = 10;

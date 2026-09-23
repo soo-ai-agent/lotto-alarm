@@ -9,7 +9,7 @@ export const homeStyles = (theme: Theme) => ({
   sectionLabel: { ...typeScale.label, color: theme.sub, marginBottom: space.sm },
   currentLabel: { ...typeScale.label, color: palette.brand },
   headline: { ...typeScale.headline, color: theme.ink },
-  subline: { fontSize: 14, color: theme.sub, marginTop: space.sm },
+  subline: { fontSize: 15, color: theme.sub, marginTop: space.sm },
   heroBallRow: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
@@ -17,7 +17,7 @@ export const homeStyles = (theme: Theme) => ({
     marginTop: space.lg,
     paddingBottom: space.xl,
   },
-  bonusMark: { color: theme.chevron, fontSize: 14 },
+  bonusMark: { color: theme.chevron, fontSize: 15 },
   band: { height: 10, backgroundColor: theme.band },
   currentHeader: {
     flexDirection: 'row' as const,
@@ -27,7 +27,7 @@ export const homeStyles = (theme: Theme) => ({
   },
   currentHeaderLeft: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space.sm },
   statusChip: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600' as const,
     color: theme.sub,
     backgroundColor: theme.band,
@@ -45,8 +45,8 @@ export const homeStyles = (theme: Theme) => ({
     paddingVertical: 6,
     borderRadius: radius.pill,
   },
-  historyChipLabel: { fontSize: 12.5, fontWeight: '600' as const, color: theme.sub },
-  chevron: { color: theme.chevron, fontSize: 14 },
+  historyChipLabel: { fontSize: 13.5, fontWeight: '600' as const, color: theme.sub },
+  chevron: { color: theme.chevron, fontSize: 15 },
   inlineError: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
@@ -59,7 +59,7 @@ export const homeStyles = (theme: Theme) => ({
     borderRadius: radius.sm - 2,
   },
   inlineErrorText: { ...typeScale.caption, color: theme.sub },
-  inlineErrorAction: { fontSize: 12, fontWeight: '700' as const, color: palette.highlight },
+  inlineErrorAction: { fontSize: 13, fontWeight: '700' as const, color: palette.highlight },
   myNumbersLabel: { ...typeScale.section, color: theme.ink },
   myNumbersHeader: {
     flexDirection: 'row' as const,
@@ -74,8 +74,8 @@ export const homeStyles = (theme: Theme) => ({
   gameList: { paddingHorizontal: space.xl },
   gameRow: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space.sm + 2, paddingVertical: space.md + 2 },
   gameLabelBox: { width: 34 },
-  gameLabel: { fontSize: 15, fontWeight: '700' as const, color: theme.ink },
-  gameMode: { fontSize: 11, color: theme.sub },
+  gameLabel: { fontSize: 16, fontWeight: '700' as const, color: theme.ink },
+  gameMode: { fontSize: 12, color: theme.sub },
   gameResultBox: { flex: 1, minWidth: 0, alignItems: 'flex-end' as const },
   localOnly: { ...typeScale.caption, color: theme.faint, textAlign: 'center' as const },
   sublineRow: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space.sm },
@@ -118,7 +118,7 @@ export const homeStyles = (theme: Theme) => ({
     paddingVertical: space.lg,
     borderRadius: radius.lg,
   },
-  ctaLabel: { fontSize: 16, fontWeight: '700' as const, color: palette.onBrand },
+  ctaLabel: { fontSize: 17.5, fontWeight: '700' as const, color: palette.onBrand },
   adSlot: { position: 'absolute' as const, left: 0, right: 0, bottom: 0 },
   heroBallSize: ballSize.hero,
 });

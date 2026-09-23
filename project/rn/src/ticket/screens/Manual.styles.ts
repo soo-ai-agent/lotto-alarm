@@ -15,12 +15,12 @@ export const manualStyles = (theme: Theme) => ({
   screen: { flex: 1, backgroundColor: theme.bg },
   navBar: { height: 48, flexDirection: 'row' as const, alignItems: 'center' as const, paddingHorizontal: space.md },
   backButton: { width: 32, height: 32, alignItems: 'center' as const, justifyContent: 'center' as const },
-  backLabel: { fontSize: 22, color: theme.ink },
-  navTitle: { flex: 1, textAlign: 'center' as const, fontSize: 16, fontWeight: '700' as const, color: theme.ink, marginRight: 32 },
+  backLabel: { fontSize: 24, color: theme.ink },
+  navTitle: { flex: 1, textAlign: 'center' as const, fontSize: 17.5, fontWeight: '700' as const, color: theme.ink, marginRight: 32 },
   scroll: { paddingBottom: 100 },
   header: { paddingHorizontal: space.xl, paddingTop: space.sm },
   headline: { ...typeScale.headline, color: theme.ink },
-  subline: { fontSize: 14, color: theme.sub, marginTop: space.sm },
+  subline: { fontSize: 15, color: theme.sub, marginTop: space.sm },
   tabRow: { flexDirection: 'row' as const, gap: space.sm, paddingHorizontal: space.xl, paddingTop: space.xl - 4 },
   tab: (isActive: boolean) => ({
     width: TAB_SIZE,
@@ -32,7 +32,7 @@ export const manualStyles = (theme: Theme) => ({
     borderColor: isActive ? theme.ink : theme.chevron,
     backgroundColor: isActive ? theme.ink : 'transparent',
   }),
-  tabLabel: (isActive: boolean) => ({ fontSize: 14, fontWeight: '700' as const, color: isActive ? theme.bg : theme.sub }),
+  tabLabel: (isActive: boolean) => ({ fontSize: 15, fontWeight: '700' as const, color: isActive ? theme.bg : theme.sub }),
   addTab: {
     width: TAB_SIZE,
     height: TAB_SIZE,
@@ -43,7 +43,7 @@ export const manualStyles = (theme: Theme) => ({
     borderStyle: 'dashed' as const,
     borderColor: theme.chevron,
   },
-  addTabLabel: { fontSize: 18, fontWeight: '600' as const, color: theme.sub },
+  addTabLabel: { fontSize: 19.5, fontWeight: '600' as const, color: theme.sub },
   slotRow: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 7, paddingHorizontal: space.xl, paddingTop: 22 },
   emptySlot: {
     width: SLOT_SIZE,
@@ -53,7 +53,7 @@ export const manualStyles = (theme: Theme) => ({
     borderStyle: 'dashed' as const,
     borderColor: theme.chevron,
   },
-  clearLabel: { marginLeft: 'auto' as const, fontSize: 12.5, fontWeight: '600' as const, color: theme.sub },
+  clearLabel: { marginLeft: 'auto' as const, fontSize: 13.5, fontWeight: '600' as const, color: theme.sub },
   modeRow: { flexDirection: 'row' as const, gap: space.sm, paddingHorizontal: space.xl, paddingTop: space.lg },
   modeChip: (isActive: boolean) => ({
     paddingHorizontal: space.md + 2,
@@ -61,7 +61,7 @@ export const manualStyles = (theme: Theme) => ({
     borderRadius: radius.pill,
     backgroundColor: isActive ? theme.ink : theme.band,
   }),
-  modeLabel: (isActive: boolean) => ({ fontSize: 12.5, fontWeight: '600' as const, color: isActive ? theme.bg : theme.sub }),
+  modeLabel: (isActive: boolean) => ({ fontSize: 13.5, fontWeight: '600' as const, color: isActive ? theme.bg : theme.sub }),
   band: { height: 10, backgroundColor: theme.band, marginTop: 22 },
   keyGrid: {
     flexDirection: 'row' as const,
@@ -81,7 +81,7 @@ export const manualStyles = (theme: Theme) => ({
     backgroundColor: isEnabled ? palette.brand : theme.band,
   }),
   ctaLabel: (isEnabled: boolean) => ({
-    fontSize: 16,
+    fontSize: 17.5,
     fontWeight: '700' as const,
     color: isEnabled ? palette.onBrand : theme.faint,
   }),

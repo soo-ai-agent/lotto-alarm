@@ -7,7 +7,7 @@ export const unavailableStyles = (theme: Theme) => ({
   screen: { flex: 1, backgroundColor: theme.bg },
   navBar: { height: 48, flexDirection: 'row' as const, alignItems: 'center' as const, paddingHorizontal: space.md },
   backButton: { width: 32, height: 32, alignItems: 'center' as const, justifyContent: 'center' as const },
-  backLabel: { fontSize: 22, color: theme.ink },
+  backLabel: { fontSize: 24, color: theme.ink },
   content: {
     flex: 1,
     alignItems: 'center' as const,
@@ -26,7 +26,7 @@ export const unavailableStyles = (theme: Theme) => ({
   },
   iconBar: { width: 22, height: 2, borderRadius: 1, backgroundColor: theme.chevron },
   title: {
-    fontSize: 19,
+    fontSize: 20.5,
     fontWeight: '700' as const,
     letterSpacing: -0.2,
     color: theme.ink,
@@ -34,8 +34,8 @@ export const unavailableStyles = (theme: Theme) => ({
     textAlign: 'center' as const,
   },
   description: {
-    fontSize: 13.5,
-    lineHeight: 22,
+    fontSize: 14.5,
+    lineHeight: 24,
     color: theme.sub,
     marginBottom: 26,
     textAlign: 'center' as const,
@@ -47,8 +47,8 @@ export const unavailableStyles = (theme: Theme) => ({
     paddingVertical: space.lg - 1,
     borderRadius: radius.md,
   },
-  retryLabel: { fontSize: 15, fontWeight: '700' as const, color: palette.onBrand },
+  retryLabel: { fontSize: 16, fontWeight: '700' as const, color: palette.onBrand },
   secondaryButton: { alignItems: 'center' as const, paddingVertical: space.sm + 2 },
-  secondaryLabel: { fontSize: 13.5, fontWeight: '600' as const, color: theme.sub },
+  secondaryLabel: { fontSize: 14.5, fontWeight: '600' as const, color: theme.sub },
   caption: { ...typeScale.caption, color: theme.faint, marginTop: 22, textAlign: 'center' as const },
 });
