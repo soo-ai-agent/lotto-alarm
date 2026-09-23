@@ -52,7 +52,7 @@ export const darkTheme: Theme = {
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 export const radius = { sm: 12, md: 14, lg: 16, pill: 999 } as const;
-export const ballSize = { row: 30, detail: 34, hero: 34, sheet: 25, key: 40 } as const;
+export const ballSize = { row: 33, detail: 37, hero: 37, sheet: 31, key: 40 } as const;
 
 /**
  * 앱 이름 표기에만 쓰는 서체. 아직 번들에 넣지 않아 시스템 서체로 대체된다.

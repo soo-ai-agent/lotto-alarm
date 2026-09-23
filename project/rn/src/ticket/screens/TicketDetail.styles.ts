@@ -20,7 +20,7 @@ export const ticketDetailStyles = (theme: Theme) => ({
     borderRadius: radius.lg,
   },
   drawCardLabel: { fontSize: 12, fontWeight: '600' as const, color: theme.sub, marginBottom: space.md },
-  drawBallRow: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 6 },
+  drawBallRow: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 3 },
   bonusMark: { color: theme.chevron, fontSize: 14 },
   sectionLabel: { ...typeScale.section, color: theme.ink, paddingHorizontal: space.xl, paddingTop: space.sm },
   gameList: { paddingHorizontal: space.xl },
