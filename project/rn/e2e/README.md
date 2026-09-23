@@ -45,11 +45,12 @@ Chromium 을 `--use-file-for-fake-video-capture` 로 띄우면 그 영상이 카
 카메라 대역은 `getUserMedia` 스트림을 캔버스에 그려 `jsQR` 로 디코딩해 화면에 올린다.
 즉 **문자열 주입 없이 화면에 비친 QR 을 읽는 경로**가 실제로 돈다.
 
-## 시나리오 (18)
+## 시나리오 (19)
 
 첫 실행 온보딩 · 홈 빈 상태(조회 차단/다크) · QR 스캔→확인 시트→저장→재시작 유지 · 카메라로 실제 QR 인식 ·
 중복 티켓 · 번호 직접 입력 · 티켓 상세와 삭제 · 등수별 축하 연출(1·2·3·5등, 1등 다크) ·
-낙첨(연출·햅틱 없음 확인) · 판정 결과 상세·이전 회차(다크 포함) · 조회 실패(인라인) · 연결 불가 화면.
+낙첨(연출·햅틱 없음 확인) · 판정 결과 상세·이전 회차(다크 포함) · 조회 실패(인라인) · 연결 불가 화면 ·
+회차별 당첨번호 조회(목록 → 미저장 회차 조회 → 전환 시 이전 회차 접힘).
 
 각 시나리오는 화면 문구를 확인한 뒤에만 캡처한다. 확인이 실패하면 `FAIL-*.png` 를 남기고 종료 코드 1.
 
@@ -64,10 +65,6 @@ Chromium 을 `--use-file-for-fake-video-capture` 로 띄우면 그 영상이 카
   실기기(`npx expo prebuild` 후 빌드)에서 확인해야 한다.
 
 ## 설치 메모
-
-`npm install` 은 `expo-constants` peer 충돌로 실패한다 — `npm install --legacy-peer-deps` 로 설치한다.
-그 경우 `ajv` 가 6.x 로 hoisting 되어 `expo export` 가 `ajv/dist/compile/codegen` 을 못 찾는데,
-`package.json` 의 `overrides.ajv` 가 8.x 로 고정해 막아 둔다 — 따로 할 일은 없다.
 
 Chromium 은 Playwright 가 받아 둔 것을 쓴다. 없으면 `npx playwright install chromium` 을 한 번 돌리거나
 `E2E_CHROMIUM` 으로 실행 파일 경로를 직접 준다.
