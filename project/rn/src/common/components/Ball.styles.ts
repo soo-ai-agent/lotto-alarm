@@ -16,6 +16,6 @@ export const ballStyles = (theme: Theme) => ({
     fontWeight: '700' as const,
     color: isMuted ? theme.ballMissInk : palette.onBrand,
   }),
-  row: { flexDirection: 'row' as const, gap: 3 },
+  row: { flexDirection: 'row' as const, gap: 6 },
   defaultSize: ballSize.row,
 });

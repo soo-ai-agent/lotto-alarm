@@ -77,7 +77,7 @@ export default function ScanScreen(): React.ReactElement {
                     {game.label}
                     <Text style={styles.sheetGameMode}> {game.mode}</Text>
                   </Text>
-                  <BallRow numbers={game.numbers} size={styles.sheetBallSize} />
+                  <BallRow numbers={game.numbers} size={styles.sheetBallSize} gap={4} />
                 </View>
               ))}
             </View>

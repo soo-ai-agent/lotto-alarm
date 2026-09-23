@@ -21,9 +21,9 @@ export const lightTheme = {
   band: '#F2F4F6',
   fill: '#F9FAFB',
   ink: '#191F28',
-  sub: '#8B95A1',
-  faint: '#B0B8C1',
-  chevron: '#D1D6DB',
+  sub: '#5F6B7A',
+  faint: '#6B7684',
+  chevron: '#9AA3AD',
   secondaryBg: '#F2F4F6',
   secondaryInk: '#4E5968',
   ballMissBorder: '#DCDFE4',
@@ -39,9 +39,9 @@ export const darkTheme: Theme = {
   band: '#101114',
   fill: '#212328',
   ink: '#ECEDEF',
-  sub: '#8E939C',
-  faint: '#6B7078',
-  chevron: '#4A4E56',
+  sub: '#A8AEB7',
+  faint: '#949AA3',
+  chevron: '#6B7078',
   secondaryBg: '#2A2D33',
   secondaryInk: '#C4C9D0',
   ballMissBorder: '#383C44',
@@ -52,7 +52,7 @@ export const darkTheme: Theme = {
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 export const radius = { sm: 12, md: 14, lg: 16, pill: 999 } as const;
-export const ballSize = { row: 33, detail: 37, hero: 37, sheet: 31, key: 40 } as const;
+export const ballSize = { row: 44, detail: 40, hero: 42, sheet: 38, key: 40 } as const;
 
 /**
  * 앱 이름 표기에만 쓰는 서체. 아직 번들에 넣지 않아 시스템 서체로 대체된다.
@@ -61,13 +61,13 @@ export const ballSize = { row: 33, detail: 37, hero: 37, sheet: 31, key: 40 } as
 export const fontFamily = { display: 'DoHyeon-Regular' } as const;
 
 export const type = {
-  display: { fontFamily: fontFamily.display, fontSize: 28, letterSpacing: 0.3 },
-  headline: { fontSize: 26, fontWeight: '700', lineHeight: 35.5, letterSpacing: -0.4 },
-  section: { fontSize: 16, fontWeight: '700' },
-  body: { fontSize: 15, fontWeight: '400' },
-  caption: { fontSize: 13, fontWeight: '400' },
-  label: { fontSize: 13, fontWeight: '700', letterSpacing: 0.5 },
-  micro: { fontSize: 12.5, fontWeight: '400' },
+  display: { fontFamily: fontFamily.display, fontSize: 31.5, letterSpacing: 0.3 },
+  headline: { fontSize: 29, fontWeight: '700', lineHeight: 40, letterSpacing: -0.4 },
+  section: { fontSize: 18, fontWeight: '700' },
+  body: { fontSize: 17, fontWeight: '400' },
+  caption: { fontSize: 14.5, fontWeight: '400' },
+  label: { fontSize: 17, fontWeight: '700', letterSpacing: 0.5 },
+  micro: { fontSize: 14, fontWeight: '400' },
 } as const;
 
 const BALL_RANGE_SIZE = 10;

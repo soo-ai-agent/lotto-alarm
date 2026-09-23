@@ -18,11 +18,13 @@ export function PreviousDrawHero({ round, drawDate, draw }: PreviousDrawHeroProp
   return (
     <>
       <View style={styles.hero}>
-        <Text style={styles.sectionLabel}>{HomeMessages.PREVIOUS_RESULT}</Text>
+        <View style={styles.sectionLabelRow}>
+          <Text style={styles.sectionLabel}>{HomeMessages.PREVIOUS_RESULT}</Text>
+          <Text style={styles.sectionLabelDate}>{`${drawDate} ${HomeMessages.DRAW_DAY_SUFFIX}`}</Text>
+        </View>
         <Text style={styles.headline}>{`${round}회 당첨번호`}</Text>
-        <Text style={styles.subline}>{`${drawDate} 토요일 추첨`}</Text>
         <View style={styles.heroBallRow}>
-          <BallRow numbers={draw.numbers} size={styles.heroBallSize} />
+          <BallRow numbers={draw.numbers} size={styles.heroBallSize} gap={4} />
           <Text style={styles.bonusMark}>+</Text>
           <Ball value={draw.bonus} size={styles.heroBallSize} />
         </View>

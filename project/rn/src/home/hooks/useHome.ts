@@ -5,8 +5,8 @@ import { useDrawCheck } from '../../draw/hooks/useDrawCheck';
 import {
   currentRound,
   daysUntilDraw,
-  formatDrawDate,
   formatDrawDateTime,
+  formatDrawDateWithYear,
   latestDrawnRound,
 } from '../../common/lib/round';
 import { formatWon, judgeTicket } from '../../common/lib/lottoRules';
@@ -204,5 +204,5 @@ function toPreviousDraw(draws: Record<number, Draw>, round: number) {
   if (draw === undefined) {
     return null;
   }
-  return { round: previousRound, drawDate: formatDrawDate(previousRound), draw };
+  return { round: previousRound, drawDate: formatDrawDateWithYear(previousRound), draw };
 }

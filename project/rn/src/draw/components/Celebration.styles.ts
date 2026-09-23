@@ -6,8 +6,8 @@ import { CelebrationLevel } from '../../common/enums/lotto';
 const CONFETTI_LEFT_STEP = 4.3;
 const CONFETTI_LEFT_SPAN = 92;
 const RING_SIZE = 180;
-export const GLOW_SIZES = Array.from({ length: 11 }, (_, index) => 360 - index * 30);
 const FLOATING_BALL_SIZE = 14;
+export const GLOW_SIZES = Array.from({ length: 11 }, (_, index) => 360 - index * 30);
 
 const AMOUNT_SIZE: Record<CelebrationLevel, number> = {
   [CelebrationLevel.GRAND]: 34,
@@ -90,7 +90,7 @@ export const celebrationStyles = (theme: Theme, level: CelebrationLevel) => {
     },
     content: { alignItems: 'center' as const, gap: 10 },
     rankLabel: {
-      fontSize: 14,
+      fontSize: 15.5,
       fontWeight: '700' as const,
       letterSpacing: 1,
       color: toRankColor(theme, level),
@@ -101,8 +101,8 @@ export const celebrationStyles = (theme: Theme, level: CelebrationLevel) => {
       letterSpacing: -0.5,
       color: isOnDark ? celebration.onScrim : theme.ink,
     },
-    sub: { fontSize: 14, color: subColor, marginTop: 2 },
-    dismiss: { position: 'absolute' as const, bottom: 64, fontSize: 13, color: subColor },
+    sub: { fontSize: 15.5, color: subColor, marginTop: 2 },
+    dismiss: { position: 'absolute' as const, bottom: 64, fontSize: 14.5, color: subColor },
     glowColor: level === CelebrationLevel.GRAND ? celebration.grandGlow : celebration.bigGlow,
     confettiCount: level === CelebrationLevel.GRAND ? 22 : 12,
     floatingBallCount: 6,

@@ -6,10 +6,10 @@ export const gameResultStyles = (theme: Theme) => ({
     isSingleLine
       ? { flexDirection: 'row' as const, gap: 4 }
       : { alignItems: 'flex-start' as const },
-  neutral: { fontSize: 15, fontWeight: '400' as const, color: theme.sub },
-  pending: { fontSize: 15, fontWeight: '400' as const, color: theme.faint },
+  neutral: { fontSize: 17, fontWeight: '400' as const, color: theme.sub },
+  pending: { fontSize: 17, fontWeight: '400' as const, color: theme.faint },
   rank: (isHighlight: boolean) => ({
-    fontSize: 15,
+    fontSize: 17,
     fontWeight: '700' as const,
     color: isHighlight ? palette.highlight : theme.ink,
   }),

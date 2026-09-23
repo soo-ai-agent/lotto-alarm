@@ -34,14 +34,14 @@ export function TicketGameList({
               const verdict = draw === null ? null : judgeGame(game.numbers, draw);
               return (
                 <View key={game.label} style={styles.gameRow}>
-                  <View style={styles.gameLabelBox}>
-                    <Text style={styles.gameLabel}>{game.label}</Text>
-                    <Text style={styles.gameMode}>{game.mode}</Text>
+                  <View style={styles.gameHeader}>
+                    <View style={styles.gameLabelBox}>
+                      <Text style={styles.gameLabel}>{game.label}</Text>
+                      <Text style={styles.gameMode}>{game.mode}</Text>
+                    </View>
+                    <GameResult status={status} rank={verdict?.rank} prize={verdict?.fixedPrize} isSingleLine />
                   </View>
                   <BallRow numbers={game.numbers} />
-                  <View style={styles.gameResultBox}>
-                    <GameResult status={status} rank={verdict?.rank} prize={verdict?.fixedPrize} />
-                  </View>
                 </View>
               );
             })}

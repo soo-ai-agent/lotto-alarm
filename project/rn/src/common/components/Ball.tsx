@@ -26,12 +26,14 @@ interface BallRowProps {
   /** 결과 확정 화면에서만 넘긴다 */
   matched?: number[];
   size?: number;
+  /** 볼이 큰 화면에서 줄이 넘치지 않게 좁힌다 */
+  gap?: number;
 }
 
-export function BallRow({ numbers, matched, size }: BallRowProps): React.ReactElement {
+export function BallRow({ numbers, matched, size, gap }: BallRowProps): React.ReactElement {
   const styles = ballStyles(useTheme());
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, gap === undefined ? null : { gap }]}>
       {numbers.map((number) => (
         <Ball key={number} value={number} size={size} isMuted={matched ? !matched.includes(number) : false} />
       ))}

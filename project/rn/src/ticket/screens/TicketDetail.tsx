@@ -32,7 +32,7 @@ export default function TicketDetailScreen(): React.ReactElement {
             <View style={styles.drawCard}>
               <Text style={styles.drawCardLabel}>{TicketDetailMessages.DRAW_NUMBERS}</Text>
               <View style={styles.drawBallRow}>
-                <BallRow numbers={view.draw.numbers} size={styles.heroBallSize} />
+                <BallRow numbers={view.draw.numbers} size={styles.heroBallSize} gap={3} />
                 <Text style={styles.bonusMark}>+</Text>
                 <Ball value={view.draw.bonus} size={styles.heroBallSize} />
               </View>
@@ -50,7 +50,7 @@ export default function TicketDetailScreen(): React.ReactElement {
                   </Text>
                   <GameResult status={row.status} rank={row.rank} prize={row.prize} isSingleLine />
                 </View>
-                <BallRow numbers={row.game.numbers} matched={row.matched} size={styles.detailBallSize} />
+                <BallRow numbers={row.game.numbers} matched={row.matched} size={styles.detailBallSize} gap={5} />
               </View>
             ))}
           </View>

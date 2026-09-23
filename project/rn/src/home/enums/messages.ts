@@ -7,6 +7,8 @@ export enum EmptyStateMessages {
 
 export enum HomeMessages {
   PREVIOUS_RESULT = '지난 회차 결과',
+  /** 추첨일 뒤에 붙는다 — `8월 8일 토요일 추첨` */
+  DRAW_DAY_SUFFIX = '토요일 추첨',
   CURRENT_ROUND = '이번 회차',
   OPEN_HISTORY = '이전 회차 보기',
   MY_NUMBERS = '내 번호',
