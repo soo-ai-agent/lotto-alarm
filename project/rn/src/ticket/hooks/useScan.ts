@@ -23,6 +23,8 @@ export interface ScanView {
   duplicatedTicketId: string | null;
   duplicatedTitle: string;
   duplicatedMeta: string;
+  /** 파싱에 실패한 QR 원문. 개발 빌드에서만 채운다 — 실물 용지 형식을 확인하는 용도 */
+  unparsedCode: string;
   onScanned: (raw: string) => void;
   onSave: () => void;
   onRescan: () => void;
@@ -39,6 +41,7 @@ export function useScan(): ScanView {
   const [scanned, setScanned] = useState<ParsedTicket | null>(null);
   const [duplicated, setDuplicated] = useState<Ticket | null>(null);
   const [isUnknownCode, setIsUnknownCode] = useState(false);
+  const [unparsedCode, setUnparsedCode] = useState('');
   const isBusy = useRef(false);
 
   const inspect = useCallback(async (raw: string): Promise<void> => {
@@ -51,11 +54,13 @@ export function useScan(): ScanView {
     }
     if (outcome.result !== RegisterTicketResult.OK || outcome.parsed === null) {
       setIsUnknownCode(true);
+      setUnparsedCode(__DEV__ ? raw : '');
       isBusy.current = false;
       return;
     }
 
     setIsUnknownCode(false);
+    setUnparsedCode('');
     setScanned(outcome.parsed);
     setSheet(ScanSheet.CONFIRM_SAVE);
   }, []);
@@ -83,6 +88,7 @@ export function useScan(): ScanView {
     duplicatedTitle: TicketResultMessages.DUPLICATED,
     duplicatedMeta: duplicated === null ? '' : toDuplicatedMeta(duplicated),
     guideMessage: isUnknownCode ? CameraResultMessages.NOT_A_TICKET : CameraResultMessages.GUIDE_SUB,
+    unparsedCode,
     onScanned: (raw: string) => {
       if (isBusy.current) {
         return;

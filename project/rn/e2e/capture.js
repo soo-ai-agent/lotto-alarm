@@ -516,9 +516,19 @@ async function main() {
     await capture('round-lookup-switched');
   });
 
+  // 14. 로또 용지가 아닌 QR — 팝업 없이 안내 문구만 바뀐다
+  //     (읽은 값 원문 표시는 __DEV__ 전용이라 프로덕션 번들인 이 하네스에서는 검증하지 않는다)
+  await scenario(browser, '로또 QR 아님', {}, async (page, capture) => {
+    await tap(page, '첫 티켓 스캔하기');
+    await page.evaluate(() => window.__scanQr('https://example.com/not-a-lotto'));
+    await settle(page, 600);
+    await expectVisible(page, ['로또 용지의 QR이 아니에요']);
+    await capture('scan-not-a-ticket');
+  });
+
   await browser.close();
 
-  // 14. 실제 광학 인식 — 가짜 카메라에 QR 영상을 물려 화면이 스스로 인식하게 한다
+  // 15. 실제 광학 인식 — 가짜 카메라에 QR 영상을 물려 화면이 스스로 인식하게 한다
   const { y4mPath } = await makeQrVideo(QR_TWO_GAMES, path.resolve(__dirname, 'fixtures'));
   const cameraBrowser = await chromium.launch({
     executablePath: CHROMIUM,

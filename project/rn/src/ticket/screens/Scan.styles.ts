@@ -48,6 +48,15 @@ export const scanStyles = (theme: Theme) => ({
   },
   guide: { color: ON_CAMERA, fontSize: 18, fontWeight: '600' as const, marginTop: space.xxl - 4 },
   guideSub: { color: 'rgba(255,255,255,.55)', fontSize: 14.5, marginTop: 6 },
+  rawCodeBox: {
+    marginTop: space.lg,
+    marginHorizontal: space.lg,
+    padding: space.md,
+    borderRadius: radius.sm,
+    backgroundColor: 'rgba(0,0,0,.72)',
+  },
+  rawCodeTitle: { color: 'rgba(255,255,255,.55)', fontSize: 12, marginBottom: 4 },
+  rawCode: { color: '#FFFFFF', fontSize: 13 },
   manualWrap: { paddingBottom: 52, alignItems: 'center' as const },
   manualLabel: {
     fontSize: 16,

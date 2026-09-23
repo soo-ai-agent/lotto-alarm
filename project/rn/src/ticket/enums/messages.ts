@@ -14,6 +14,8 @@ export enum CameraResultMessages {
   MANUAL_ENTRY = '번호 직접 입력',
   ALLOW = '허용하기',
   NOT_A_TICKET = '로또 용지의 QR이 아니에요',
+  /** 인식은 됐지만 파싱에 실패한 문자열을 그대로 보여준다 (개발 빌드 전용) */
+  RAW_CODE_TITLE = '읽은 값',
 }
 
 export enum HistoryMessages {

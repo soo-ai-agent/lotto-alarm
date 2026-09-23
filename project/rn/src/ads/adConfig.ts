@@ -19,8 +19,7 @@ export const adUnits = {
   interstitial: __DEV__ ? TestIds.INTERSTITIAL : PRODUCTION_UNITS.interstitial,
 } as const;
 
+/** 전면광고 최소 간격. 티켓 저장 직후에만 띄우고, 결과 공개 화면에서는 띄우지 않는다 */
 export const AD_POLICY = {
-  bannerScreens: ['home', 'history', 'ticket'] as const,
-  interstitialTrigger: 'ticket-saved' as const,
   minInterstitialIntervalMs: 6 * 60 * 60 * 1000,
 };

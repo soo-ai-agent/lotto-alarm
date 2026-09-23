@@ -55,6 +55,14 @@ export default function ScanScreen(): React.ReactElement {
           </View>
           <Text style={styles.guide}>{CameraResultMessages.GUIDE}</Text>
           <Text style={styles.guideSub}>{view.guideMessage}</Text>
+          {view.unparsedCode !== '' && (
+            <View style={styles.rawCodeBox}>
+              <Text style={styles.rawCodeTitle}>{CameraResultMessages.RAW_CODE_TITLE}</Text>
+              <Text style={styles.rawCode} selectable>
+                {view.unparsedCode}
+              </Text>
+            </View>
+          )}
         </View>
 
         <View style={styles.manualWrap}>
