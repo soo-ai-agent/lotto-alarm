@@ -30,6 +30,7 @@ export default function HomeScreen(): React.ReactElement {
               round={view.previousDraw.round}
               drawDate={view.previousDraw.drawDate}
               draw={view.previousDraw.draw}
+              onOpenRoundLookup={view.onOpenRoundLookup}
             />
           )}
 

@@ -9,6 +9,11 @@ export enum DrawResultMessages {
   NO_MATCH = '낙첨',
 }
 
+export enum RoundLookupMessages {
+  TITLE = '회차별 당첨번호',
+  GUIDE = '보고 싶은 회차를 누르세요',
+}
+
 export enum DrawCountdownMessages {
   ONE_DAY = '하루 남았어요',
   TWO_DAYS = '이틀 남았어요',

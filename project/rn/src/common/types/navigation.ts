@@ -8,6 +8,7 @@ export type RootStackParamList = {
   [Route.SCAN]: undefined;
   [Route.MANUAL]: undefined;
   [Route.HISTORY]: undefined;
+  [Route.ROUND_LOOKUP]: undefined;
   [Route.UNAVAILABLE]: undefined;
   [Route.TICKET]: { id: string };
 };

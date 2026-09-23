@@ -43,6 +43,7 @@ export interface HomeView {
   onDismissCelebration: () => void;
   onOpenScan: () => void;
   onOpenHistory: () => void;
+  onOpenRoundLookup: () => void;
   onOpenTicket: (id: string) => void;
 }
 
@@ -103,6 +104,7 @@ export function useHome(): HomeView {
     onDismissCelebration: drawCheck.dismissCelebration,
     onOpenScan: () => navigation.navigate(Route.SCAN),
     onOpenHistory: () => navigation.navigate(Route.HISTORY),
+    onOpenRoundLookup: () => navigation.navigate(Route.ROUND_LOOKUP),
     onOpenTicket: (id: string) => navigation.navigate(Route.TICKET, { id: id }),
   };
 }

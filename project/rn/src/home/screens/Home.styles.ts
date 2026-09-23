@@ -26,6 +26,18 @@ export const homeStyles = (theme: Theme) => ({
     marginHorizontal: -space.sm,
   },
   bonusMark: { color: theme.chevron, fontSize: 17 },
+  roundLookupButton: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    gap: space.xs,
+    paddingVertical: space.md + 2,
+    marginBottom: space.lg,
+    borderRadius: radius.md,
+    backgroundColor: theme.band,
+  },
+  roundLookupLabel: { ...typeScale.body, fontWeight: '700' as const, color: theme.secondaryInk },
+  roundLookupChevron: { fontSize: 18, color: theme.sub },
   band: { height: 10, backgroundColor: theme.band },
   currentHeader: {
     flexDirection: 'row' as const,

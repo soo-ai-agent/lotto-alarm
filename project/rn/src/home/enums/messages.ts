@@ -11,6 +11,7 @@ export enum HomeMessages {
   DRAW_DAY_SUFFIX = '토요일 추첨',
   CURRENT_ROUND = '이번 회차',
   OPEN_HISTORY = '이전 회차 보기',
+  OPEN_ROUND_LOOKUP = '다른 회차 당첨번호 보기',
   MY_NUMBERS = '내 번호',
   SCAN_CTA = 'QR 스캔',
   FIRST_SCAN_CTA = '첫 티켓 스캔하기',
