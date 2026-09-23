@@ -488,9 +488,37 @@ async function main() {
     },
   );
 
+  // 13. 회차별 당첨번호 — 목록은 통신 없이 뜨고, 누른 회차만 조회한다
+  await scenario(browser, '회차별 당첨번호 조회', { draws: [1236] }, async (page, capture) => {
+    await expectVisible(page, ['지난 회차 결과', '다른 회차 당첨번호 보기']);
+    await tap(page, '다른 회차 당첨번호 보기');
+
+    // 목록은 회차와 날짜만으로 뜬다 — 아직 아무 회차의 번호도 그리지 않는다
+    await expectVisible(page, ['회차별 당첨번호', '보고 싶은 회차를 누르세요', '1236회', '2026년 8월 8일', '1235회']);
+    if (await page.getByText('39', { exact: true }).locator('visible=true').count() > 0) {
+      throw new Error('목록만 띄운 상태에서 당첨번호가 보이면 안 된다');
+    }
+    await capture('round-lookup-list');
+
+    // 저장돼 있지 않은 1235 를 눌러 실제 조회가 도는지 본다
+    await tapExact(page, '1235회');
+    await settle(page, 1200);
+    await expectVisible(page, ['6', '7', '11', '15', '39', '43']);
+    await capture('round-lookup-opened');
+
+    // 다른 회차를 누르면 이전 회차는 접힌다 — 한 번에 하나만 펼친다
+    await tapExact(page, '1236회');
+    await settle(page, 1200);
+    await expectVisible(page, ['12', '18', '21', '29', '34', '38']);
+    if (await page.getByText('39', { exact: true }).locator('visible=true').count() > 0) {
+      throw new Error('다른 회차를 열면 이전 회차는 접혀야 한다');
+    }
+    await capture('round-lookup-switched');
+  });
+
   await browser.close();
 
-  // 13. 실제 광학 인식 — 가짜 카메라에 QR 영상을 물려 화면이 스스로 인식하게 한다
+  // 14. 실제 광학 인식 — 가짜 카메라에 QR 영상을 물려 화면이 스스로 인식하게 한다
   const { y4mPath } = await makeQrVideo(QR_TWO_GAMES, path.resolve(__dirname, 'fixtures'));
   const cameraBrowser = await chromium.launch({
     executablePath: CHROMIUM,
