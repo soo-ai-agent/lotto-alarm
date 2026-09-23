@@ -8,10 +8,6 @@ export interface HandledError {
   inlineMessage: string | null;
 }
 
-/**
- * 에러 판정 전부. React 를 모른다.
- * INLINE 은 화면이 직접 그리도록 문장만 돌려주고, NOTIFY 는 여기서 알린다.
- */
 export function handleServiceError(error: unknown, fallbackMessage: string): HandledError {
   if (error instanceof ServiceError) {
     if (error.level === ErrorLevel.NOTIFY) {

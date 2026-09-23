@@ -18,7 +18,6 @@ export function preloadInterstitial(): void {
   interstitial.load();
 }
 
-/** 티켓 저장 직후에만 호출한다. 결과 공개 화면에서는 호출 금지. */
 export function showInterstitialIfReady(): void {
   const now = Date.now();
   if (!loaded || now - lastShownAt < AD_POLICY.minInterstitialIntervalMs) {

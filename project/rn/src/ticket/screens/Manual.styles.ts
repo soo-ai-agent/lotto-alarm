@@ -7,7 +7,6 @@ const TAB_SIZE = 40;
 const GRID_COLUMNS = 7;
 const GRID_GAP = space.sm;
 
-/** 1~45 를 한 줄에 7칸씩. 세로 고정이라 진입 시 폭 한 번만 읽는다 */
 const KEY_SIZE = Math.floor(
   (Dimensions.get('window').width - space.xl * 2 - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS,
 );

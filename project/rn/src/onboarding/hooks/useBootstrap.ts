@@ -5,7 +5,6 @@ import { isOnboardingRequired } from '../services/onboardingService';
 import { Route } from '../../common/enums/routes';
 import type { StackNavigation } from '../../common/types/navigation';
 
-/** 스플래시 유지 → 첫 실행 판정 → 온보딩 또는 홈으로 보낸다 */
 export function useBootstrap(): { isChecking: boolean } {
   const navigation = useNavigation<StackNavigation>();
   const [isChecking, setIsChecking] = useState(true);

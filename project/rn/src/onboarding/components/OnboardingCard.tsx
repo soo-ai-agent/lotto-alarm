@@ -6,10 +6,8 @@ import { LOCAL_ONLY_POINTS, OnboardingMessages } from '../enums/onboardingMessag
 import { OnboardingStep } from '../enums/onboarding';
 import { onboardingStyles } from '../screens/Onboarding.styles';
 
-/** 온보딩 설명용 예시. 실제 티켓이 아니라 화면을 보여주기 위한 고정 값이다 */
 const SAMPLE_NUMBERS = [12, 18, 21, 40, 42, 44];
 
-/** 온보딩 카드. 단계에 따라 티켓 예시 또는 저장 정책을 보여준다 */
 export function OnboardingCard({ step }: { step: OnboardingStep }): React.ReactElement {
   const styles = onboardingStyles(useTheme());
 

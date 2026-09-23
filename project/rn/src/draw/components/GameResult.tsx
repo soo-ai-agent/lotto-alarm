@@ -16,7 +16,6 @@ interface GameResultProps {
   isSingleLine?: boolean;
 }
 
-/** 낙첨은 회색 한 단어. 경고색·아이콘·위로 문구를 쓰지 않는다 */
 export function GameResult({ status, rank, prize, isSingleLine = false }: GameResultProps): React.ReactElement {
   const styles = gameResultStyles(useTheme());
 

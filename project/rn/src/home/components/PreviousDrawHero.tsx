@@ -12,7 +12,6 @@ interface PreviousDrawHeroProps {
   draw: Draw;
 }
 
-/** 홈 상단 "지난 회차 결과" 히어로. 빈 상태와 티켓이 있는 상태가 같은 골격을 쓴다 */
 export function PreviousDrawHero({ round, drawDate, draw }: PreviousDrawHeroProps): React.ReactElement {
   const styles = homeStyles(useTheme());
 

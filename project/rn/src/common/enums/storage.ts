@@ -3,7 +3,6 @@ export enum DatabaseName {
   MAIN = 'lotto-log.db',
 }
 
-/** settings 테이블의 키 */
 export enum SettingKey {
   ONBOARDING_DONE = 'onboarding-done',
 }

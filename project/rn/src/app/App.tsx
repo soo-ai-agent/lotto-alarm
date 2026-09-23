@@ -22,7 +22,6 @@ preloadInterstitial();
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-// 웹 주소·딥링크(lottolog://)를 화면에 잇는다. 경로는 expo-router 시절과 같다
 const linking = {
   prefixes: [Linking.createURL('/')],
   config: {

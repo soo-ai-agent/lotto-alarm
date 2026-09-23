@@ -4,7 +4,6 @@ import type { Theme } from '../../common/design/tokens';
 export const homeStyles = (theme: Theme) => ({
   screen: { flex: 1, backgroundColor: theme.bg },
   scroll: { paddingBottom: 170 },
-  /** 빈 상태는 안내가 남은 높이를 채우도록 늘린다 */
   scrollEmpty: { flexGrow: 1, paddingBottom: 170 },
   hero: { paddingHorizontal: space.xl, paddingTop: space.xl + 4 },
   sectionLabel: { ...typeScale.label, color: theme.sub, marginBottom: space.sm },

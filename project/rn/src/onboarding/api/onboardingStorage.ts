@@ -1,7 +1,6 @@
 import { getDatabase } from '../../common/api/database';
 import { SettingKey } from '../../common/enums/storage';
 
-/** 온보딩 완료 표시로 저장하는 값 */
 const DONE = 'true';
 
 export async function readOnboardingDone(): Promise<boolean> {
@@ -10,7 +9,6 @@ export async function readOnboardingDone(): Promise<boolean> {
     'SELECT value FROM settings WHERE key = ?',
     SettingKey.ONBOARDING_DONE,
   );
-  // 한 번도 저장한 적이 없으면 행이 없다
   return row !== null && row.value === DONE;
 }
 

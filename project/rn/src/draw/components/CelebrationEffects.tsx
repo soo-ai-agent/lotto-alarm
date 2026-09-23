@@ -3,11 +3,6 @@ import { Animated, Dimensions, Easing, View } from 'react-native';
 import { celebration, palette } from '../../common/design/tokens';
 import { effectStyles, GLOW_SIZES } from './Celebration.styles';
 
-/**
- * 축하 연출의 움직임만 담당한다. 값 계산은 없고 스타일은 Celebration.styles.ts 에 있다.
- * 애니메이션 구동용 ref/effect 는 JumpingBalls 와 같은 이유로 컴포넌트에 둔다.
- */
-
 const BALL_COLORS = [
   palette.ball.first,
   palette.ball.second,
@@ -23,7 +18,6 @@ const RING_DURATION_MS = 1800;
 const FLOAT_DURATION_MS = 2400;
 const FLOAT_RISE = 190;
 
-/** 처음 한 번만 지연한 뒤 무한 반복한다 (CSS animation-delay 와 같은 동작) */
 function loopAfterDelay(value: Animated.Value, duration: number, delay: number) {
   return Animated.sequence([
     Animated.delay(delay),
@@ -49,7 +43,6 @@ function useLoopedValues(count: number, toDuration: (index: number) => number, t
   return values;
 }
 
-/** 1·2등: 번호 볼이 화면 위에서 쏟아진다 */
 export function ConfettiRain({ count }: { count: number }): React.ReactElement {
   const values = useLoopedValues(
     count,
@@ -88,7 +81,6 @@ export function ConfettiRain({ count }: { count: number }): React.ReactElement {
   );
 }
 
-/** 1등: 링이 가운데에서 퍼진다 */
 export function ExpandingRings(): React.ReactElement {
   const values = useLoopedValues(
     celebration.ringColors.length,
@@ -114,7 +106,6 @@ export function ExpandingRings(): React.ReactElement {
   );
 }
 
-/** 3등: 볼 몇 개가 조용히 떠오른다 */
 export function FloatingBalls({ count }: { count: number }): React.ReactElement {
   const values = useLoopedValues(
     count,
@@ -142,7 +133,6 @@ export function FloatingBalls({ count }: { count: number }): React.ReactElement 
   );
 }
 
-/** 1·2등 배경 글로우. blur 필터가 없어 옅은 원을 겹쳐 번짐을 흉내낸다 */
 export function GlowPulse({ color }: { color: string }): React.ReactElement {
   const [value] = useLoopedValues(1, () => 2600, () => 0);
   const stack = GLOW_SIZES.reduceRight<React.ReactNode>(

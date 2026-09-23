@@ -6,7 +6,6 @@ import { CelebrationLevel } from '../../common/enums/lotto';
 const CONFETTI_LEFT_STEP = 4.3;
 const CONFETTI_LEFT_SPAN = 92;
 const RING_SIZE = 180;
-/** 바깥에서 안으로 겹칠수록 진해진다. 겹을 늘려 경계선이 보이지 않게 한다 */
 export const GLOW_SIZES = Array.from({ length: 11 }, (_, index) => 360 - index * 30);
 const FLOATING_BALL_SIZE = 14;
 

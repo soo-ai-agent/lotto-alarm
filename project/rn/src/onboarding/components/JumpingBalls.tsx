@@ -15,7 +15,6 @@ const JUMP_HEIGHT = 18;
 const CYCLE_MS = 1100;
 const STAGGER_MS = 90;
 
-/** 스플래시 유지 중 보여주는 번호 볼 점프. 순차 지연으로 물결처럼 튄다 */
 export function JumpingBalls(): React.ReactElement {
   const progress = useRef(BALL_COLORS.map(() => new Animated.Value(0))).current;
 

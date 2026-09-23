@@ -7,7 +7,6 @@ import { bootstrapStyles } from './Bootstrap.styles';
 import { AppMessages } from '../../common/enums/messages';
 import { EmptyStateMessages } from '../../home/enums/messages';
 
-/** 네이티브 스플래시가 걷힌 뒤 진입 판정이 끝날 때까지 보이는 화면 */
 export default function BootstrapScreen(): React.ReactElement {
   useBootstrap();
   const styles = bootstrapStyles(useTheme());

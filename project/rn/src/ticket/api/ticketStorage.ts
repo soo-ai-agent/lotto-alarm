@@ -17,7 +17,6 @@ interface GameRow {
   numbers: string;
 }
 
-/** 최근 회차·최근 등록 순. 게임은 한 번에 읽어 티켓별로 나눈다 */
 export async function readTickets(): Promise<Ticket[]> {
   const database = await getDatabase();
   const ticketRows = await database.getAllAsync<TicketRow>(
@@ -60,7 +59,6 @@ export async function insertTicket(ticket: Ticket): Promise<void> {
   });
 }
 
-/** 게임은 외래키 ON DELETE CASCADE 로 함께 지워진다 */
 export async function deleteTicket(id: string): Promise<void> {
   const database = await getDatabase();
   await database.runAsync('DELETE FROM tickets WHERE id = ?', id);

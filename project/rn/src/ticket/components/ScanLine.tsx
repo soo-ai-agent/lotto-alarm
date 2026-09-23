@@ -5,7 +5,6 @@ import { useTheme } from '../../common/design/useTheme';
 
 const SWEEP_MS = 1300;
 
-/** 조준 영역을 훑는 선. 디자인에 있는 유일한 스캔 화면 애니메이션이다 */
 export function ScanLine(): React.ReactElement {
   const styles = scanStyles(useTheme());
   const progress = useRef(new Animated.Value(0)).current;

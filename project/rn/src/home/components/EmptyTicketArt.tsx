@@ -13,7 +13,6 @@ const ART_BALL_COLORS = [
   palette.ball.fifth,
 ];
 
-/** 첫 실행 안내. 위로 문구 없이 용지 모양과 저장 정책만 담담하게 보여준다 */
 export function EmptyTicketArt(): React.ReactElement {
   const styles = homeStyles(useTheme());
 

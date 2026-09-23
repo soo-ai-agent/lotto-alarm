@@ -20,18 +20,15 @@ import type { Celebration, Draw, Ticket } from '../../common/types/lotto';
 
 export interface HomeView {
   isReady: boolean;
-  /** 티켓을 한 장도 등록하지 않은 첫 실행 상태 */
   isEmpty: boolean;
   /** 상단 히어로. 판정이 끝난 지난 회차가 없으면 없음 */
   previousDraw: { round: number; drawDate: string; draw: Draw } | null;
   currentRoundNumber: number;
-  /** 헤드라인 아래 한 줄. 빈 상태에서는 스캔 안내로 바뀐다 */
   subline: string;
   currentStatus: RoundCheckStatus;
   statusLabel: string;
   headline: string;
   scanCtaLabel: string;
-  /** 이번 회차에 등록한 티켓 전부. 등록 순서대로 */
   currentTickets: Ticket[];
   /** 티켓이 2장 이상일 때만 장수를 보여준다 */
   currentTicketCountLabel: string | null;
@@ -49,7 +46,6 @@ export interface HomeView {
   onOpenTicket: (id: string) => void;
 }
 
-/** 데이터 로딩 effect 는 조립 훅에만 둔다 */
 export function useHome(): HomeView {
   const navigation = useNavigation<StackNavigation>();
   const ticketStore = useTicketStore();
@@ -63,8 +59,6 @@ export function useHome(): HomeView {
     const [tickets, draws] = await Promise.all([ticketStore.load(), drawCheck.load()]);
     const hasLatestDraw = draws[latestDrawnRound()] !== undefined;
     const result = await drawCheck.checkPending(tickets, draws);
-    // 가장 최근 추첨 회차조차 모르는 채로 전부 실패하면 보여줄 결과가 없다 — 전체 화면으로 알린다.
-    // 일부 회차만 실패한 경우는 홈이 인라인으로 처리한다
     if (result === CheckPendingResult.ALL_FAILED && !hasLatestDraw) {
       navigation.navigate(Route.UNAVAILABLE);
     }
@@ -144,7 +138,6 @@ interface HeadlineInput {
   isEmpty: boolean;
 }
 
-/** 여러 장이면 회차 전체를 합산해 한 문장으로 말한다 */
 function toHeadline({ round, tickets, draw, status, isEmpty }: HeadlineInput): string {
   if (isEmpty) {
     return EmptyStateMessages.NO_TICKET_TITLE;
@@ -202,10 +195,6 @@ function toCountdown(days: number): string {
   return `${days}일 남았어요`;
 }
 
-/**
- * 히어로는 "가장 최근에 추첨이 끝난 회차" 하나만 보여준다.
- * 오래된 회차를 지난 회차 결과로 내걸지 않으려고 회차 번호로 못 박는다.
- */
 function toPreviousDraw(draws: Record<number, Draw>, round: number) {
   const previousRound = latestDrawnRound();
   if (previousRound === round) {

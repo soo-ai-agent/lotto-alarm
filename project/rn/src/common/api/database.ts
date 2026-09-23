@@ -1,10 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import { DatabaseName } from '../enums/storage';
 
-/**
- * 내장 DB 스키마. 전부 IF NOT EXISTS 라 매 실행 걸어도 안전하다.
- * 번호 6개는 한 칸에 콤마로 이어 붙인다 — 번호 단위로 질의할 일이 없다.
- */
 const SCHEMA = `
 PRAGMA journal_mode = WAL;
 PRAGMA foreign_keys = ON;
@@ -44,7 +40,6 @@ let opening: Promise<SQLite.SQLiteDatabase> | null = null;
 export function getDatabase(): Promise<SQLite.SQLiteDatabase> {
   if (opening === null) {
     opening = open().catch((error: unknown) => {
-      // 실패한 약속을 남겨 두면 다시는 못 연다 — 비우고 다음 호출에서 재시도한다
       opening = null;
       throw error;
     });

@@ -26,7 +26,6 @@ export async function readDraws(): Promise<DrawByRound> {
   return byRound;
 }
 
-/** 같은 회차를 다시 조회하는 경우가 있어 덮어쓴다 */
 export async function upsertDraws(draws: Draw[]): Promise<void> {
   const database = await getDatabase();
   await database.withTransactionAsync(async () => {

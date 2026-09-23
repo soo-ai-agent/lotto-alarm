@@ -1,4 +1,3 @@
-/** 단일 HTTP 클라이언트. 서버 통신은 api/ 에서 이 함수만 쓴다 */
 export interface ApiResult<T> {
   status: number;
   body: T | null;

@@ -16,7 +16,6 @@ interface TicketGameListProps {
   onOpenTicket: (id: string) => void;
 }
 
-/** 이번 회차에 등록한 티켓의 게임 목록. 2장 이상이면 얇은 구분선으로 나눈다 */
 export function TicketGameList({
   tickets,
   draw,

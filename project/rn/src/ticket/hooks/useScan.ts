@@ -15,9 +15,7 @@ import type { Game, Ticket } from '../../common/types/lotto';
 
 export interface ScanView {
   sheet: ScanSheet;
-  /** 조준 영역 아래 안내. 로또 용지가 아닌 QR 을 비추면 바뀐다 */
   guideMessage: string;
-  /** 저장 확인 시트 내용. 인식 전에는 없다 */
   confirmTitle: string;
   confirmMeta: string;
   confirmGames: Game[];
@@ -41,10 +39,6 @@ export function useScan(): ScanView {
   const [scanned, setScanned] = useState<ParsedTicket | null>(null);
   const [duplicated, setDuplicated] = useState<Ticket | null>(null);
   const [isUnknownCode, setIsUnknownCode] = useState(false);
-  /**
-   * 카메라는 같은 코드를 초당 여러 번 올린다. 상태 반영을 기다리면 그 사이에
-   * 같은 용지가 여러 번 처리되므로 ref 로 즉시 잠근다.
-   */
   const isBusy = useRef(false);
 
   const inspect = useCallback(async (raw: string): Promise<void> => {
@@ -55,7 +49,6 @@ export function useScan(): ScanView {
       setSheet(ScanSheet.CONFIRM_DUPLICATED);
       return;
     }
-    // 로또 용지가 아닌 QR 은 안내 문구만 바꾼다 — 팝업 없이 계속 비추면 된다
     if (outcome.result !== RegisterTicketResult.OK || outcome.parsed === null) {
       setIsUnknownCode(true);
       isBusy.current = false;

@@ -16,13 +16,11 @@ export enum CameraResultMessages {
   NOT_A_TICKET = '로또 용지의 QR이 아니에요',
 }
 
-/** 이전 회차 목록 화면 */
 export enum HistoryMessages {
   TITLE = '이전 회차',
   EMPTY = '지난 회차 기록이 없어요',
 }
 
-/** 스캔 확인·중복 시트 */
 export enum ScanSheetMessages {
   RESCAN = '다시 스캔',
   SAVE = '저장하기',
@@ -36,7 +34,6 @@ export enum ManualEntryMessages {
   CLEAR = '지우기',
 }
 
-/** 티켓을 등록한 경로. TicketSource 값으로 찾는다 */
 export enum TicketSourceMessages {
   QR = '용지 QR 스캔',
   MANUAL = '번호 직접 입력',

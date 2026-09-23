@@ -16,10 +16,6 @@ interface CelebrationProps {
   onDismiss: () => void;
 }
 
-/**
- * 판정 직후 한 번 띄우는 축하 화면. 등수가 낮을수록 조용해지고 낙첨에는 아예 뜨지 않는다.
- * 1~3등 당첨금은 회차마다 달라 앱이 알 수 없으므로 금액 대신 등수를 크게 보여준다.
- */
 export function Celebration({ celebration, onDismiss }: CelebrationProps): React.ReactElement {
   const level = toCelebrationLevel(celebration.rank);
   const styles = celebrationStyles(useTheme(), level);
@@ -56,7 +52,6 @@ export function Celebration({ celebration, onDismiss }: CelebrationProps): React
   );
 }
 
-/** 등장 연출(페이드 + 팝인)만 구동한다 */
 function useEntrance(): { fade: Animated.Value; pop: Animated.Value } {
   const fade = useRef(new Animated.Value(0)).current;
   const pop = useRef(new Animated.Value(0.72)).current;

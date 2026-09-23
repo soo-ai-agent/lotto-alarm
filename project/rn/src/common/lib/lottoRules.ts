@@ -1,8 +1,6 @@
 import { CelebrationLevel, GameLabel, PickMode, Rank } from '../enums/lotto';
 import type { Draw, Game, GameVerdict, Ticket, TicketVerdict } from '../types/lotto';
 
-/** 로또 규칙. React·통신·저장소를 모른다 */
-
 export const GAME_LABELS: readonly GameLabel[] = [
   GameLabel.A,
   GameLabel.B,
@@ -68,12 +66,10 @@ export function judgeTicket(ticket: Ticket, draw: Draw): TicketVerdict {
   return { bestRank, fixedTotal };
 }
 
-/** 1·2등만 강한 강조를 허용한다 (기획 제약) */
 export function isHighlightRank(rank: Rank): boolean {
   return rank === Rank.FIRST || rank === Rank.SECOND;
 }
 
-/** 등수별 축하 연출 강도. 3등은 은은하게, 4·5등은 금액만 담담하게 알린다 */
 export function toCelebrationLevel(rank: Rank): CelebrationLevel {
   if (rank === Rank.FIRST) {
     return CelebrationLevel.GRAND;
@@ -112,7 +108,7 @@ function toGameKey(games: Game[]): string {
   return games.map((game) => [...game.numbers].sort((a, b) => a - b).join(',')).join('|');
 }
 
-/** 용지 QR 의 게임 구분문자. 모르는 문자는 자동으로 본다 (docs/TICKET_QR.md) */
+/** 용지 QR 의 게임 구분문자. 실물 확인이 안 된 문자가 올 수 있어 모르는 문자는 자동으로 본다 (docs/TICKET_QR.md) */
 export function toPickMode(code: string): PickMode {
   if (code === 'm') {
     return PickMode.MANUAL;

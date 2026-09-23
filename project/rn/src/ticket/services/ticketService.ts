@@ -24,7 +24,6 @@ export interface InspectOutcome {
   duplicatedTicket: Ticket | null;
 }
 
-/** 저장하지 않고 읽기만 한다. 회차·게임을 확인시킨 뒤 registerScanned 로 저장한다 */
 export function inspectQr(raw: string, tickets: Ticket[]): InspectOutcome {
   const parsed = parseTicketQr(raw);
   if (parsed === null) {

@@ -9,7 +9,6 @@ import { DrawResultMessages } from '../enums/messages';
 import { useServiceErrorHandler } from '../../common/hooks/useServiceErrorHandler';
 import type { Celebration, DrawByRound, Ticket } from '../../common/types/lotto';
 
-/** 미판정 회차만 조회한다. 전체 화면 로딩 없이 회차 단위로 표시 */
 export function useDrawCheck() {
   const [draws, setDraws] = useState<DrawByRound>({});
   const [checkingRounds, setCheckingRounds] = useState<number[]>([]);
@@ -26,7 +25,6 @@ export function useDrawCheck() {
 
   const checkPending = useCallback(
     async (tickets: Ticket[], known: DrawByRound): Promise<CheckPendingResult> => {
-      // 티켓이 없어도 지난 회차 결과 히어로를 채우려고 최근 추첨 회차를 함께 조회한다
       const wanted = new Set([...tickets.map((ticket) => ticket.round), latestDrawnRound()]);
       const pending = [...wanted].filter((round) => known[round] === undefined);
       if (pending.length === 0) {
@@ -59,7 +57,6 @@ export function useDrawCheck() {
       const won = toCelebration(tickets, collected, pending);
       if (won !== null) {
         setCelebration(won);
-        // 햅틱은 당첨 확인 순간에만
         await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
       return failed.length === pending.length ? CheckPendingResult.ALL_FAILED : CheckPendingResult.OK;
@@ -78,7 +75,6 @@ export function useDrawCheck() {
   };
 }
 
-/** 방금 판정한 회차 중 가장 높은 등수 하나만 축하한다. 낙첨이면 아무것도 하지 않는다 */
 function toCelebration(
   tickets: Ticket[],
   draws: DrawByRound,

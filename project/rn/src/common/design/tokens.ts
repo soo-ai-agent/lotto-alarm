@@ -1,21 +1,16 @@
-/** 디자인 토큰. 화면·스타일 파일은 색·간격·크기 리터럴을 직접 쓰지 않는다 */
 export const palette = {
   brand: '#3182F6',
   onBrand: '#FFFFFF',
-  /** 1·2등 강조에만 사용 */
   highlight: '#E8590C',
-  /** 동행복권 공식 번호 색상 구간 */
   ball: { first: '#FBC400', second: '#69C8F2', third: '#FF7272', fourth: '#AAAAAA', fifth: '#B0D840' },
 } as const;
 
-/** 등수별 축하 연출 전용 값. 1·2등만 어두운 전면 연출을 쓴다 */
 export const celebration = {
   gold: '#FFD666',
   grandScrim: 'rgba(12,13,16,.92)',
   bigScrim: 'rgba(12,13,16,.88)',
   onScrim: '#FFFFFF',
   onScrimSub: 'rgba(255,255,255,.6)',
-  /** blur 필터가 없어 옅은 원을 겹쳐 번짐을 만든다 — 한 겹은 이만큼만 */
   grandGlow: 'rgba(255,214,102,.055)',
   bigGlow: 'rgba(232,89,12,.05)',
   ringColors: ['rgba(255,214,102,.7)', 'rgba(232,89,12,.6)', 'rgba(255,255,255,.35)'],
@@ -33,7 +28,6 @@ export const lightTheme = {
   secondaryInk: '#4E5968',
   ballMissBorder: '#DCDFE4',
   ballMissInk: '#A9AFB8',
-  /** 3~5등 축하 연출 배경. 화면 바탕을 덮되 어둡게 하지 않는다 */
   quietScrim: 'rgba(255,255,255,.95)',
   plainScrim: 'rgba(255,255,255,.96)',
 } as const;
@@ -73,7 +67,6 @@ export const type = {
   body: { fontSize: 14, fontWeight: '400' },
   caption: { fontSize: 12, fontWeight: '400' },
   label: { fontSize: 12, fontWeight: '700', letterSpacing: 0.5 },
-  /** caption 보다 한 단계 작은 각주. 진입 화면 안내에만 쓴다 */
   micro: { fontSize: 11.5, fontWeight: '400' },
 } as const;
 

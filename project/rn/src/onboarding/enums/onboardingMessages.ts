@@ -1,6 +1,5 @@
 import { OnboardingStep } from './onboarding';
 
-/** 온보딩 문장. 화면에 인라인 문자열을 쓰지 않는다 */
 export enum OnboardingMessages {
   SKIP = '건너뛰기',
   NEXT = '다음',

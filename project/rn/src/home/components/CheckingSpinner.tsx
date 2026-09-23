@@ -5,7 +5,6 @@ import { homeStyles } from '../screens/Home.styles';
 
 const SPIN_MS = 900;
 
-/** 판정 중인 회차 옆에만 도는 작은 링. 전체 화면 로딩은 쓰지 않는다 */
 export function CheckingSpinner(): React.ReactElement {
   const styles = homeStyles(useTheme());
   const spin = useRef(new Animated.Value(0)).current;

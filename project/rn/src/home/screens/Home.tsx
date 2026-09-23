@@ -91,7 +91,6 @@ export default function HomeScreen(): React.ReactElement {
         </View>
       </SafeAreaView>
 
-      {/* 안전영역 밖까지 덮도록 SafeAreaView 형제로 둔다 */}
       {view.celebration !== null && (
         <Celebration celebration={view.celebration} onDismiss={view.onDismissCelebration} />
       )}
