@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Animated, Easing } from 'react-native';
 import { scanStyles, SCAN_LINE_TRAVEL } from '../screens/Scan.styles';
 import { useTheme } from '../../common/design/useTheme';
@@ -7,7 +7,7 @@ const SWEEP_MS = 1300;
 
 export function ScanLine(): React.ReactElement {
   const styles = scanStyles(useTheme());
-  const progress = useRef(new Animated.Value(0)).current;
+  const progress = useMemo(() => new Animated.Value(0), []);
 
   useEffect(() => {
     const sweep = (toValue: number) =>

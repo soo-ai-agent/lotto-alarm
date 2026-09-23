@@ -44,17 +44,21 @@ export function useTicketDetail(): TicketDetailView {
   const [isReady, setIsReady] = useState(false);
   const [isDeleteSheetOpen, setIsDeleteSheetOpen] = useState(false);
 
-  const load = useCallback(async (): Promise<void> => {
-    const [tickets, draws] = await Promise.all([loadTickets(), loadDraws()]);
-    const found = tickets.find((candidate) => candidate.id === params.id) ?? null;
-    setTicket(found);
-    setDraw(found === null ? null : draws[found.round] ?? null);
-    setIsReady(true);
-  }, [params.id]);
-
   useEffect(() => {
-    void load();
-  }, [load]);
+    let isActive = true;
+    void (async () => {
+      const [tickets, draws] = await Promise.all([loadTickets(), loadDraws()]);
+      if (isActive) {
+        const found = tickets.find((candidate) => candidate.id === params.id) ?? null;
+        setTicket(found);
+        setDraw(found === null ? null : draws[found.round] ?? null);
+        setIsReady(true);
+      }
+    })();
+    return () => {
+      isActive = false;
+    };
+  }, [params.id]);
 
   const remove = useCallback(async (): Promise<void> => {
     const tickets = await loadTickets();

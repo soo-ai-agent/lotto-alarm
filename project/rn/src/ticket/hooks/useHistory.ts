@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { loadTickets } from '../services/ticketService';
 import { loadDraws } from '../../draw/services/drawService';
@@ -35,14 +35,18 @@ export function useHistory(): HistoryView {
   const navigation = useNavigation<StackNavigation>();
   const [sections, setSections] = useState<HistorySection[]>([]);
 
-  const load = useCallback(async (): Promise<void> => {
-    const [tickets, draws] = await Promise.all([loadTickets(), loadDraws()]);
-    setSections(toSections(tickets, draws, currentRound(), (id) => navigation.navigate(Route.TICKET, { id: id })));
-  }, [navigation]);
-
   useEffect(() => {
-    void load();
-  }, [load]);
+    let isActive = true;
+    void (async () => {
+      const [tickets, draws] = await Promise.all([loadTickets(), loadDraws()]);
+      if (isActive) {
+        setSections(toSections(tickets, draws, currentRound(), (id) => navigation.navigate(Route.TICKET, { id })));
+      }
+    })();
+    return () => {
+      isActive = false;
+    };
+  }, [navigation]);
 
   return { state: toListState(sections), onBack: () => navigation.goBack() };
 }

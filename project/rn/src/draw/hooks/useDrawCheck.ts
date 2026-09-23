@@ -6,7 +6,7 @@ import { latestDrawnRound } from '../../common/lib/round';
 import { CheckPendingResult, CheckRoundResult } from '../../common/enums/results';
 import { Rank } from '../../common/enums/lotto';
 import { DrawResultMessages } from '../enums/messages';
-import { useServiceErrorHandler } from '../../common/hooks/useServiceErrorHandler';
+import { handleServiceError } from '../../common/services/serviceErrorHandler';
 import type { Celebration, DrawByRound, Ticket } from '../../common/types/lotto';
 
 export function useDrawCheck() {
@@ -15,7 +15,6 @@ export function useDrawCheck() {
   const [failedRounds, setFailedRounds] = useState<number[]>([]);
   /** 방금 판정한 회차에서 당첨이 나온 경우에만 있다 */
   const [celebration, setCelebration] = useState<Celebration | null>(null);
-  const toHandledError = useServiceErrorHandler();
 
   const load = useCallback(async (): Promise<DrawByRound> => {
     const loaded = await loadDraws();
@@ -44,7 +43,7 @@ export function useDrawCheck() {
           }
           collected[round] = outcome.draw;
         } catch (error) {
-          toHandledError(error, DrawResultMessages.FETCH_FAILED);
+          handleServiceError(error, DrawResultMessages.FETCH_FAILED);
           failed.push(round);
         }
       }
@@ -61,7 +60,7 @@ export function useDrawCheck() {
       }
       return failed.length === pending.length ? CheckPendingResult.ALL_FAILED : CheckPendingResult.OK;
     },
-    [toHandledError],
+    [],
   );
 
   return {

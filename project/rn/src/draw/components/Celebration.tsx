@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Animated, Easing, Pressable, Text } from 'react-native';
 import { useTheme } from '../../common/design/useTheme';
 import { formatWon, isHighlightRank, toCelebrationLevel } from '../../common/lib/lottoRules';
@@ -53,8 +53,8 @@ export function Celebration({ celebration, onDismiss }: CelebrationProps): React
 }
 
 function useEntrance(): { fade: Animated.Value; pop: Animated.Value } {
-  const fade = useRef(new Animated.Value(0)).current;
-  const pop = useRef(new Animated.Value(0.72)).current;
+  const fade = useMemo(() => new Animated.Value(0), []);
+  const pop = useMemo(() => new Animated.Value(0.72), []);
 
   useEffect(() => {
     const entrance = Animated.parallel([

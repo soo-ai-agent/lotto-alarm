@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import * as SplashScreen from 'expo-splash-screen';
 import { isOnboardingRequired } from '../services/onboardingService';
@@ -9,16 +9,20 @@ export function useBootstrap(): { isChecking: boolean } {
   const navigation = useNavigation<StackNavigation>();
   const [isChecking, setIsChecking] = useState(true);
 
-  const bootstrap = useCallback(async (): Promise<void> => {
-    const required = await isOnboardingRequired();
-    setIsChecking(false);
-    await SplashScreen.hideAsync();
-    navigation.replace(required ? Route.ONBOARDING : Route.HOME);
-  }, [navigation]);
-
   useEffect(() => {
-    void bootstrap();
-  }, [bootstrap]);
+    let isActive = true;
+    void (async () => {
+      const required = await isOnboardingRequired();
+      if (isActive) {
+        setIsChecking(false);
+        await SplashScreen.hideAsync();
+        navigation.replace(required ? Route.ONBOARDING : Route.HOME);
+      }
+    })();
+    return () => {
+      isActive = false;
+    };
+  }, [navigation]);
 
   return { isChecking };
 }

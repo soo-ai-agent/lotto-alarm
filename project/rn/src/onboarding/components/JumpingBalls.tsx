@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Animated, Easing, View } from 'react-native';
 import { palette } from '../../common/design/tokens';
 
@@ -16,7 +16,7 @@ const CYCLE_MS = 1100;
 const STAGGER_MS = 90;
 
 export function JumpingBalls(): React.ReactElement {
-  const progress = useRef(BALL_COLORS.map(() => new Animated.Value(0))).current;
+  const progress = useMemo(() => BALL_COLORS.map(() => new Animated.Value(0)), []);
 
   useEffect(() => {
     const animations = progress.map((value, index) =>

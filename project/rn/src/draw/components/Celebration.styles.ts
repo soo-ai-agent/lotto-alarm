@@ -24,9 +24,9 @@ function toConfettiSize(index: number): number {
 }
 
 export const effectStyles = {
-  layer: StyleSheet.absoluteFillObject,
+  layer: StyleSheet.absoluteFill,
   centerLayer: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
   },
@@ -82,7 +82,7 @@ export const celebrationStyles = (theme: Theme, level: CelebrationLevel) => {
 
   return {
     overlay: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
       backgroundColor: toScrim(theme, level),
       alignItems: 'center' as const,
       justifyContent: 'center' as const,

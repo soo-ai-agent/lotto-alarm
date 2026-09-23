@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Animated, Dimensions, Easing, View } from 'react-native';
 import { celebration, palette } from '../../common/design/tokens';
 import { effectStyles, GLOW_SIZES } from './Celebration.styles';
@@ -28,7 +28,7 @@ function loopAfterDelay(value: Animated.Value, duration: number, delay: number) 
 }
 
 function useLoopedValues(count: number, toDuration: (index: number) => number, toDelay: (index: number) => number) {
-  const values = useRef(Array.from({ length: count }, () => new Animated.Value(0))).current;
+  const values = useMemo(() => Array.from({ length: count }, () => new Animated.Value(0)), [count]);
 
   useEffect(() => {
     const animations = values.map((value, index) =>
