@@ -46,9 +46,7 @@ export function parseTicketQr(raw: string): ParsedTicket | null {
   }
 
   if (games.length === 0) {
-
     return null;
-
   }
   return { round: Number(ticketMatch[1]), games };
 }
