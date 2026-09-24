@@ -1,12 +1,10 @@
 import { useCallback, useState } from 'react';
 import * as Haptics from 'expo-haptics';
-import { fetchDraw, loadDraws, saveDraws } from '../services/drawService';
+import { loadDraws, loadOrFetchDraws } from '../services/drawService';
 import { judgeTicket } from '../../common/lib/lottoRules';
 import { latestDrawnRound } from '../../common/lib/round';
-import { CheckPendingResult, CheckRoundResult } from '../../common/enums/results';
+import { CheckPendingResult } from '../../common/enums/results';
 import { Rank } from '../../common/enums/lotto';
-import { DrawResultMessages } from '../enums/messages';
-import { handleServiceError } from '../../common/services/serviceErrorHandler';
 import type { Celebration, DrawByRound, Ticket } from '../../common/types/lotto';
 
 export function useDrawCheck() {
@@ -32,33 +30,19 @@ export function useDrawCheck() {
       setCheckingRounds(pending);
       setFailedRounds([]);
 
-      const collected: DrawByRound = { ...known };
-      const failed: number[] = [];
-
-      for (const round of pending) {
-        try {
-          const outcome = await fetchDraw(round);
-          if (outcome.result !== CheckRoundResult.OK || outcome.draw === null) {
-            continue;
-          }
-          collected[round] = outcome.draw;
-        } catch (error) {
-          handleServiceError(error, DrawResultMessages.FETCH_FAILED);
-          failed.push(round);
-        }
-      }
-
-      setDraws(collected);
+      const collected = await loadOrFetchDraws([...wanted]);
+      setDraws(collected.draws);
       setCheckingRounds([]);
-      setFailedRounds(failed);
-      await saveDraws(collected);
+      setFailedRounds(collected.failedRounds);
 
-      const won = toCelebration(tickets, collected, pending);
+      const won = toCelebration(tickets, collected.draws, pending);
       if (won !== null) {
         setCelebration(won);
         await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
-      return failed.length === pending.length ? CheckPendingResult.ALL_FAILED : CheckPendingResult.OK;
+      return collected.failedRounds.length === pending.length
+        ? CheckPendingResult.ALL_FAILED
+        : CheckPendingResult.OK;
     },
     [],
   );

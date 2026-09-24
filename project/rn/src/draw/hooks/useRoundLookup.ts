@@ -1,9 +1,7 @@
 import { useCallback, useState } from 'react';
-import { fetchDraw, loadDraws, saveDraws } from '../services/drawService';
+import { loadOrFetchDraws } from '../services/drawService';
 import { formatDrawDateWithYear, latestDrawnRound } from '../../common/lib/round';
-import { CheckRoundResult } from '../../common/enums/results';
 import { DrawResultMessages } from '../enums/messages';
-import { handleServiceError } from '../../common/services/serviceErrorHandler';
 import { listRounds } from '../lib/roundList';
 import type { Draw, DrawByRound } from '../../common/types/lotto';
 
@@ -28,22 +26,13 @@ export function useRoundLookup(): RoundLookupRow[] {
   const check = useCallback(async (round: number): Promise<void> => {
     setCheckingRound(round);
     try {
-      const stored = await loadDraws();
-      const known = stored[round];
-      if (known !== undefined) {
-        setDrawByRound((previous) => ({ ...previous, [round]: known }));
+      const collected = await loadOrFetchDraws([round]);
+      const found = collected.draws[round];
+      if (found === undefined) {
+        setErrorMessage(collected.errorMessage ?? DrawResultMessages.WAITING_DRAW);
         return;
       }
-      const outcome = await fetchDraw(round);
-      const fetched = outcome.draw;
-      if (outcome.result !== CheckRoundResult.OK || fetched === null) {
-        setErrorMessage(DrawResultMessages.WAITING_DRAW);
-        return;
-      }
-      setDrawByRound((previous) => ({ ...previous, [round]: fetched }));
-      await saveDraws({ [round]: fetched });
-    } catch (error) {
-      setErrorMessage(handleServiceError(error, DrawResultMessages.FETCH_FAILED).message);
+      setDrawByRound((previous) => ({ ...previous, [round]: found }));
     } finally {
       setCheckingRound(null);
     }

@@ -1,5 +1,5 @@
 import { deleteTicket, insertTicket, readTickets } from '../api/ticketStorage';
-import { readDraws, upsertDraws } from '../../draw/api/drawStorage';
+import { readDraws, insertDraws } from '../../draw/api/drawStorage';
 import { readOnboardingDone, writeOnboardingDone } from '../../onboarding/api/onboardingStorage';
 import { GameLabel, PickMode, TicketSource } from '../../common/enums/lotto';
 import type { Ticket } from '../../common/types/lotto';
@@ -33,13 +33,14 @@ describe('티켓 저장', () => {
 });
 
 describe('회차 저장', () => {
-  it('같은 회차를 다시 저장하면 덮어쓴다', async () => {
-    await upsertDraws([{ round: 1236, drawDate: '2026-08-08', numbers: [12, 18, 21, 29, 34, 38], bonus: 10 }]);
-    await upsertDraws([{ round: 1236, drawDate: '2026-08-08', numbers: [1, 2, 3, 4, 5, 6], bonus: 7 }]);
+  it('이미 저장한 회차는 덮어쓰지 않는다 — 확정된 추첨 결과는 바뀌지 않는다', async () => {
+    const confirmed = { round: 1236, drawDate: '2026-08-08', numbers: [12, 18, 21, 29, 34, 38], bonus: 10 };
+    await insertDraws([confirmed]);
+    await insertDraws([{ round: 1236, drawDate: '2026-08-08', numbers: [1, 2, 3, 4, 5, 6], bonus: 7 }]);
 
     const draws = await readDraws();
     expect(Object.keys(draws)).toHaveLength(1);
-    expect(draws[1236]).toEqual({ round: 1236, drawDate: '2026-08-08', numbers: [1, 2, 3, 4, 5, 6], bonus: 7 });
+    expect(draws[1236]).toEqual(confirmed);
   });
 });
 

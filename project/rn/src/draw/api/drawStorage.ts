@@ -26,15 +26,16 @@ export async function readDraws(): Promise<DrawByRound> {
   return byRound;
 }
 
-export function upsertDraws(draws: Draw[]): Promise<void> {
+/**
+ * 확정된 추첨 결과는 바뀌지 않으므로 이미 있는 회차는 건드리지 않는다.
+ * (추첨 전 회차는 애초에 저장하지 않는다 — drawService 가 NOT_DRAWN_YET 으로 거른다)
+ */
+export function insertDraws(draws: Draw[]): Promise<void> {
   return runInTransaction(async (database) => {
     for (const draw of draws) {
       await database.runAsync(
         `INSERT INTO draws (round, draw_date, numbers, bonus) VALUES (?, ?, ?, ?)
-         ON CONFLICT(round) DO UPDATE SET
-           draw_date = excluded.draw_date,
-           numbers = excluded.numbers,
-           bonus = excluded.bonus`,
+         ON CONFLICT(round) DO NOTHING`,
         draw.round,
         draw.drawDate,
         toNumberColumn(draw.numbers),
