@@ -46,7 +46,10 @@ export default function App(): React.ReactElement {
   return (
     <SafeAreaProvider>
       <NavigationContainer linking={linking}>
-        <Stack.Navigator initialRouteName={Route.BOOTSTRAP} screenOptions={{ headerShown: false }}>
+        <Stack.Navigator
+          initialRouteName={Route.BOOTSTRAP}
+          screenOptions={{ headerShown: false, animation: 'fade', animationDuration: 220 }}
+        >
           <Stack.Screen name={Route.BOOTSTRAP} component={Bootstrap} />
           <Stack.Screen name={Route.ONBOARDING} component={Onboarding} />
           <Stack.Screen name={Route.HOME} component={Home} />
