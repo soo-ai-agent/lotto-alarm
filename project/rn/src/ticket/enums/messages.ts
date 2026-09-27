@@ -1,6 +1,7 @@
 export enum TicketResultMessages {
   DUPLICATED = '이미 등록된 티켓이에요',
   INVALID_QR = '용지의 QR을 인식하지 못했어요',
+  FUTURE_ROUND = '아직 판매되지 않은 회차예요',
   INCOMPLETE_GAME = '번호 6개를 모두 선택해 주세요',
   TOO_MANY_GAMES = '한 티켓에 최대 5게임까지예요',
   SAVED = '티켓을 저장했어요',
@@ -14,6 +15,7 @@ export enum CameraResultMessages {
   MANUAL_ENTRY = '번호 직접 입력',
   ALLOW = '허용하기',
   NOT_A_TICKET = '로또 용지의 QR이 아니에요',
+  FUTURE_ROUND = '아직 판매되지 않은 회차의 코드예요',
   /** 인식은 됐지만 파싱에 실패한 문자열을 그대로 보여준다 (개발 빌드 전용) */
   RAW_CODE_TITLE = '읽은 값',
 }

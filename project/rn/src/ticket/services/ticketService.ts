@@ -1,5 +1,6 @@
 import { deleteTicket, insertTicket, readTickets } from '../api/ticketStorage';
 import { MAX_GAMES, hasSameGames, isCompleteGame } from '../../common/lib/lottoRules';
+import { isSellableRound } from '../../common/lib/round';
 import { parseTicketQr, type ParsedTicket } from '../lib/ticketQr';
 import { RegisterTicketResult } from '../../common/enums/results';
 import { TicketSource } from '../../common/enums/lotto';
@@ -28,6 +29,9 @@ export function inspectQr(raw: string, tickets: Ticket[]): InspectOutcome {
   const parsed = parseTicketQr(raw);
   if (parsed === null) {
     return { result: RegisterTicketResult.INVALID_QR, parsed: null, duplicatedTicket: null };
+  }
+  if (!isSellableRound(parsed.round)) {
+    return { result: RegisterTicketResult.FUTURE_ROUND, parsed: null, duplicatedTicket: null };
   }
 
   const duplicated = tickets.find(

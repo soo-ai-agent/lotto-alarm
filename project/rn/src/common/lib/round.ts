@@ -23,6 +23,11 @@ export function isDrawn(round: number, now: Date = new Date()): boolean {
   return now.getTime() >= drawAt(round).getTime();
 }
 
+/** 실물 용지가 존재할 수 있는 회차인가 — 판매된 적 없는 미래 회차를 거른다 */
+export function isSellableRound(round: number, now: Date = new Date()): boolean {
+  return round >= 1 && round <= currentRound(now);
+}
+
 export function latestDrawnRound(now: Date = new Date()): number {
   const round = currentRound(now);
   return isDrawn(round, now) ? round : round - 1;

@@ -6,6 +6,7 @@ import {
   drawAt,
   formatRegisteredDate,
   isDrawn,
+  isSellableRound,
   latestDrawnRound,
   timeUntilDraw,
 } from '../lib/round';
@@ -125,6 +126,23 @@ describe('isDrawn', () => {
   it('추첨 전 회차는 false', () => {
     const now = new Date('2026-08-10T00:00:00Z');
     expect(isDrawn(currentRound(now), now)).toBe(false);
+  });
+});
+
+describe('isSellableRound', () => {
+  const now = new Date('2026-08-10T00:00:00Z');
+
+  it('판매 중인 회차와 과거 회차는 살 수 있다', () => {
+    expect(isSellableRound(currentRound(now), now)).toBe(true);
+    expect(isSellableRound(1, now)).toBe(true);
+  });
+
+  it('아직 판매되지 않은 미래 회차는 살 수 없다', () => {
+    expect(isSellableRound(currentRound(now) + 1, now)).toBe(false);
+  });
+
+  it('1회 미만은 회차가 아니다', () => {
+    expect(isSellableRound(0, now)).toBe(false);
   });
 });
 

@@ -33,4 +33,11 @@ describe('inspectQr', () => {
   it('형식이 다르면 INVALID_QR', () => {
     expect(inspectQr('https://example.com', []).result).toBe(RegisterTicketResult.INVALID_QR);
   });
+
+  it('아직 판매되지 않은 미래 회차는 FUTURE_ROUND', () => {
+    const futureQr = 'http://m.dhlottery.co.kr/?v=9999q030811243340';
+    const outcome = inspectQr(futureQr, []);
+    expect(outcome.result).toBe(RegisterTicketResult.FUTURE_ROUND);
+    expect(outcome.parsed).toBeNull();
+  });
 });

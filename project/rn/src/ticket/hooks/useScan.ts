@@ -40,7 +40,7 @@ export function useScan(): ScanView {
   /** 확인 시트에 띄운 인식 결과. 저장 전까지는 기기에 쓰지 않는다 */
   const [scanned, setScanned] = useState<ParsedTicket | null>(null);
   const [duplicated, setDuplicated] = useState<Ticket | null>(null);
-  const [isUnknownCode, setIsUnknownCode] = useState(false);
+  const [guideMessage, setGuideMessage] = useState<string>(CameraResultMessages.GUIDE_SUB);
   const [unparsedCode, setUnparsedCode] = useState('');
   const isBusy = useRef(false);
 
@@ -52,14 +52,19 @@ export function useScan(): ScanView {
       setSheet(ScanSheet.CONFIRM_DUPLICATED);
       return;
     }
+    if (outcome.result === RegisterTicketResult.FUTURE_ROUND) {
+      setGuideMessage(CameraResultMessages.FUTURE_ROUND);
+      isBusy.current = false;
+      return;
+    }
     if (outcome.result !== RegisterTicketResult.OK || outcome.parsed === null) {
-      setIsUnknownCode(true);
+      setGuideMessage(CameraResultMessages.NOT_A_TICKET);
       setUnparsedCode(__DEV__ ? raw : '');
       isBusy.current = false;
       return;
     }
 
-    setIsUnknownCode(false);
+    setGuideMessage(CameraResultMessages.GUIDE_SUB);
     setUnparsedCode('');
     setScanned(outcome.parsed);
     setSheet(ScanSheet.CONFIRM_SAVE);
@@ -87,7 +92,7 @@ export function useScan(): ScanView {
     duplicatedTicketId: duplicated?.id ?? null,
     duplicatedTitle: TicketResultMessages.DUPLICATED,
     duplicatedMeta: duplicated === null ? '' : toDuplicatedMeta(duplicated),
-    guideMessage: isUnknownCode ? CameraResultMessages.NOT_A_TICKET : CameraResultMessages.GUIDE_SUB,
+    guideMessage,
     unparsedCode,
     onScanned: (raw: string) => {
       if (isBusy.current) {
