@@ -3,7 +3,7 @@ import { useNavigation } from '@react-navigation/native';
 import { loadTickets } from '../services/ticketService';
 import { loadDraws } from '../../draw/services/drawService';
 import { currentRound, formatDrawDate, formatMonthKey } from '../../common/lib/round';
-import { formatWon, isHighlightRank, judgeTicket } from '../../common/lib/lottoRules';
+import { formatWon, isHighlightRank, judgeTickets } from '../../common/lib/lottoRules';
 import { Rank } from '../../common/enums/lotto';
 import { DrawResultMessages } from '../../draw/enums/messages';
 import { toListState, type ListState } from '../../common/lib/listState';
@@ -12,7 +12,6 @@ import type { StackNavigation } from '../../common/types/navigation';
 import type { Draw, Ticket } from '../../common/types/lotto';
 
 export interface HistoryRow {
-  id: string;
   round: number;
   meta: string;
   summary: string;
@@ -40,7 +39,11 @@ export function useHistory(): HistoryView {
     void (async () => {
       const [tickets, draws] = await Promise.all([loadTickets(), loadDraws()]);
       if (isActive) {
-        setSections(toSections(tickets, draws, currentRound(), (id) => navigation.navigate(Route.TICKET, { id })));
+        setSections(
+          toSections(tickets, draws, currentRound(), (round) =>
+            navigation.navigate(Route.CURRENT_TICKETS, { round }),
+          ),
+        );
       }
     })();
     return () => {
@@ -55,16 +58,17 @@ function toSections(
   tickets: Ticket[],
   draws: Record<number, Draw>,
   current: number,
-  open: (id: string) => void,
+  open: (round: number) => void,
 ): HistorySection[] {
   const past = tickets
     .filter((ticket) => ticket.round !== current)
     .sort((left, right) => right.round - left.round);
 
   const sections: HistorySection[] = [];
-  for (const ticket of past) {
-    const title = formatMonthKey(ticket.round);
-    const row = toRow(ticket, draws[ticket.round] ?? null, open);
+  for (const roundTickets of groupByRound(past)) {
+    const round = roundTickets[0].round;
+    const title = formatMonthKey(round);
+    const row = toRow(roundTickets, draws[round] ?? null, open);
     const last = sections[sections.length - 1];
     if (last !== undefined && last.title === title) last.rows.push(row);
     else sections.push({ title, rows: [row] });
@@ -72,27 +76,43 @@ function toSections(
   return sections;
 }
 
-function toRow(ticket: Ticket, draw: Draw | null, open: (id: string) => void): HistoryRow {
-  const summary = toSummary(ticket, draw);
+/** 정렬된 목록을 같은 회차끼리 묶는다 */
+function groupByRound(sorted: Ticket[]): Ticket[][] {
+  const groups: Ticket[][] = [];
+  for (const ticket of sorted) {
+    const last = groups[groups.length - 1];
+    if (last !== undefined && last[0].round === ticket.round) last.push(ticket);
+    else groups.push([ticket]);
+  }
+  return groups;
+}
+
+function toRow(tickets: Ticket[], draw: Draw | null, open: (round: number) => void): HistoryRow {
+  const round = tickets[0].round;
+  const summary = toSummary(tickets, draw);
+  let gameCount = 0;
+  for (const ticket of tickets) {
+    gameCount += ticket.games.length;
+  }
+  const ticketCount = tickets.length > 1 ? ` · ${tickets.length}장` : '';
   return {
-    id: ticket.id,
-    round: ticket.round,
-    meta: `${formatDrawDate(ticket.round)} · ${ticket.games.length}게임`,
+    round,
+    meta: `${formatDrawDate(round)}${ticketCount} · ${gameCount}게임`,
     summary: summary.text,
     isHighlighted: summary.isHighlighted,
     hasPrize: summary.hasPrize,
-    onOpen: () => open(ticket.id),
+    onOpen: () => open(round),
   };
 }
 
 function toSummary(
-  ticket: Ticket,
+  tickets: Ticket[],
   draw: Draw | null,
 ): { text: string; isHighlighted: boolean; hasPrize: boolean } {
   if (draw === null) {
     return { text: DrawResultMessages.WAITING_DRAW, isHighlighted: false, hasPrize: false };
   }
-  const verdict = judgeTicket(ticket, draw);
+  const verdict = judgeTickets(tickets, draw);
   if (verdict.bestRank === Rank.NONE) {
     return { text: DrawResultMessages.NO_MATCH, isHighlighted: false, hasPrize: false };
   }
@@ -102,4 +122,3 @@ function toSummary(
   const text = verdict.fixedTotal > 0 ? formatWon(verdict.fixedTotal) : `${verdict.bestRank}등 당첨`;
   return { text, isHighlighted: false, hasPrize: true };
 }
-

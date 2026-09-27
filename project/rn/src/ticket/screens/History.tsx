@@ -27,7 +27,7 @@ export default function HistoryScreen(): React.ReactElement {
             <View key={section.title}>
               <Text style={styles.sectionTitle}>{section.title}</Text>
               {section.rows.map((row) => (
-                <Pressable key={row.id} onPress={row.onOpen} style={styles.row}>
+                <Pressable key={row.round} onPress={row.onOpen} style={styles.row}>
                   <View style={styles.rowMain}>
                     <Text style={styles.round}>{row.round}회</Text>
                     <Text style={styles.meta}>{row.meta}</Text>

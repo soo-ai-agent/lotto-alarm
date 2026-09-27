@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useCurrentTickets } from '../hooks/useCurrentTickets';
 import { useTheme } from '../../common/design/useTheme';
 import { TicketGameList } from '../../home/components/TicketGameList';
-import { CurrentTicketsMessages, HistoryMessages } from '../enums/messages';
+import { HistoryMessages } from '../enums/messages';
 import { currentTicketsStyles } from './CurrentTickets.styles';
 import { AdBanner } from '../../ads/AdBanner';
 
@@ -18,7 +18,7 @@ export default function CurrentTicketsScreen(): React.ReactElement {
         <Pressable onPress={view.onBack} style={styles.backButton}>
           <Text style={styles.backLabel}>‹</Text>
         </Pressable>
-        <Text style={styles.navTitle}>{CurrentTicketsMessages.TITLE}</Text>
+        <Text style={styles.navTitle}>{view.title}</Text>
       </View>
 
       <View style={styles.header}>

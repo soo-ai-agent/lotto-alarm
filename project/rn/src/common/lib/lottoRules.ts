@@ -66,6 +66,20 @@ export function judgeTicket(ticket: Ticket, draw: Draw): TicketVerdict {
   return { bestRank, fixedTotal };
 }
 
+/** 한 회차에 용지가 여러 장일 때 — 최고 등수와 확정 당첨금 합 */
+export function judgeTickets(tickets: Ticket[], draw: Draw): TicketVerdict {
+  let bestRank = Rank.NONE;
+  let fixedTotal = 0;
+  for (const ticket of tickets) {
+    const verdict = judgeTicket(ticket, draw);
+    if (verdict.bestRank !== Rank.NONE && (bestRank === Rank.NONE || verdict.bestRank < bestRank)) {
+      bestRank = verdict.bestRank;
+    }
+    fixedTotal += verdict.fixedTotal;
+  }
+  return { bestRank, fixedTotal };
+}
+
 export function isHighlightRank(rank: Rank): boolean {
   return rank === Rank.FIRST || rank === Rank.SECOND;
 }

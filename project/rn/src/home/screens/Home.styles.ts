@@ -103,6 +103,7 @@ export const homeStyles = (theme: Theme) => ({
   },
   ticketCount: { ...typeScale.caption, color: theme.sub },
   ticketBlock: { paddingTop: space.sm },
+  ticketHeader: { ...typeScale.caption, color: theme.sub, paddingTop: space.sm },
   ticketDivider: { height: 1, backgroundColor: theme.band, marginHorizontal: space.xl, marginTop: space.md },
   gameList: { paddingHorizontal: space.xl },
   gameRow: { paddingVertical: space.md + 2 },

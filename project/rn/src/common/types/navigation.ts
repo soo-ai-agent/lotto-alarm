@@ -9,7 +9,8 @@ export type RootStackParamList = {
   [Route.MANUAL]: undefined;
   [Route.HISTORY]: undefined;
   [Route.ROUND_LOOKUP]: undefined;
-  [Route.CURRENT_TICKETS]: undefined;
+  /** 파라미터가 없으면 이번 회차(홈 진입), 이전 회차 목록에서는 그 회차를 넘긴다 */
+  [Route.CURRENT_TICKETS]: { round: number } | undefined;
   [Route.UNAVAILABLE]: undefined;
   [Route.TICKET]: { id: string };
 };

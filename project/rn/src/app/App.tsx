@@ -35,7 +35,7 @@ const linking = {
       [Route.MANUAL]: 'manual',
       [Route.HISTORY]: 'history',
       [Route.ROUND_LOOKUP]: 'rounds',
-      [Route.CURRENT_TICKETS]: 'my-numbers',
+      [Route.CURRENT_TICKETS]: { path: 'my-numbers', parse: { round: Number } },
       [Route.UNAVAILABLE]: 'unavailable',
       [Route.TICKET]: 'ticket/:id',
     },

@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { loadTickets } from '../services/ticketService';
 import { loadDraws } from '../../draw/services/drawService';
 import { currentRound, formatDrawDateTime } from '../../common/lib/round';
 import { RoundCheckStatus } from '../../common/enums/lotto';
+import { CurrentTicketsMessages } from '../enums/messages';
 import { Route } from '../../common/enums/routes';
-import type { StackNavigation } from '../../common/types/navigation';
+import type { RootStackParamList, StackNavigation } from '../../common/types/navigation';
 import type { Draw, Ticket } from '../../common/types/lotto';
 
 export interface CurrentTicketsView {
   isReady: boolean;
+  title: string;
   round: number;
   drawLine: string;
   tickets: Ticket[];
@@ -22,7 +24,8 @@ export interface CurrentTicketsView {
 
 export function useCurrentTickets(): CurrentTicketsView {
   const navigation = useNavigation<StackNavigation>();
-  const round = currentRound();
+  const { params } = useRoute<RouteProp<RootStackParamList, Route.CURRENT_TICKETS>>();
+  const round = params?.round ?? currentRound();
   const [isReady, setIsReady] = useState(false);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [draw, setDraw] = useState<Draw | null>(null);
@@ -44,6 +47,7 @@ export function useCurrentTickets(): CurrentTicketsView {
 
   return {
     isReady,
+    title: round === currentRound() ? CurrentTicketsMessages.TITLE : `${round}회 내 번호`,
     round,
     drawLine: formatDrawDateTime(round),
     tickets,
