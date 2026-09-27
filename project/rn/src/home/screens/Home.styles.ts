@@ -93,7 +93,15 @@ export const homeStyles = (theme: Theme) => ({
   ticketHeader: { ...typeScale.caption, color: theme.sub, paddingTop: space.sm },
   ticketDivider: { height: 1, backgroundColor: theme.band, marginHorizontal: space.xl, marginTop: space.md },
   gameList: { paddingHorizontal: space.xl },
-  gameRow: { paddingVertical: space.md + 2 },
+  /** 판정 뒤에만 색이 생긴다 — 당첨은 진한 회색 카드, 낙첨은 옅은 카드 */
+  gameRow: (isJudged: boolean, hasPrize: boolean) => ({
+    paddingVertical: space.md + 2,
+    marginVertical: isJudged ? space.xs + 2 : 0,
+    paddingHorizontal: isJudged ? space.md : 0,
+    marginHorizontal: isJudged ? -space.md : 0,
+    borderRadius: isJudged ? radius.md : 0,
+    backgroundColor: !isJudged ? 'transparent' : hasPrize ? theme.band : theme.fill,
+  }),
   gameHeader: {
     flexDirection: 'row' as const,
     alignItems: 'baseline' as const,

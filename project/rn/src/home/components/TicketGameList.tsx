@@ -4,7 +4,7 @@ import { BallRow } from '../../common/components/Ball';
 import { GameResult } from '../../draw/components/GameResult';
 import { useTheme } from '../../common/design/useTheme';
 import { judgeGame } from '../../common/lib/lottoRules';
-import { RoundCheckStatus } from '../../common/enums/lotto';
+import { Rank, RoundCheckStatus } from '../../common/enums/lotto';
 import { homeStyles } from '../screens/Home.styles';
 import type { Draw, Ticket } from '../../common/types/lotto';
 
@@ -35,8 +35,9 @@ export function TicketGameList({
             )}
             {ticket.games.map((game) => {
               const verdict = draw === null ? null : judgeGame(game.numbers, draw);
+              const hasPrize = verdict !== null && verdict.rank !== Rank.NONE;
               return (
-                <View key={game.label} style={styles.gameRow}>
+                <View key={game.label} style={styles.gameRow(verdict !== null, hasPrize)}>
                   <View style={styles.gameHeader}>
                     <View style={styles.gameLabelBox}>
                       <Text style={styles.gameLabel}>{game.label}</Text>
@@ -44,7 +45,7 @@ export function TicketGameList({
                     </View>
                     <GameResult status={status} rank={verdict?.rank} prize={verdict?.fixedPrize} isSingleLine />
                   </View>
-                  <BallRow numbers={game.numbers} />
+                  <BallRow numbers={game.numbers} matched={verdict?.matched} />
                 </View>
               );
             })}
