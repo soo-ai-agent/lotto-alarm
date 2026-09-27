@@ -28,7 +28,6 @@ export default function HomeScreen(): React.ReactElement {
           {view.previousDraw !== null && (
             <PreviousDrawHero
               round={view.previousDraw.round}
-              drawDate={view.previousDraw.drawDate}
               draw={view.previousDraw.draw}
               onOpenRoundLookup={view.onOpenRoundLookup}
             />
@@ -93,9 +92,7 @@ export default function HomeScreen(): React.ReactElement {
           </View>
         </Pressable>
 
-        <View style={styles.adSlot}>
-          <AdBanner />
-        </View>
+        <AdBanner />
       </SafeAreaView>
 
       {view.celebration !== null && (

@@ -8,14 +8,12 @@ import type { Draw } from '../../common/types/lotto';
 
 interface PreviousDrawHeroProps {
   round: number;
-  drawDate: string;
   draw: Draw;
   onOpenRoundLookup: () => void;
 }
 
 export function PreviousDrawHero({
   round,
-  drawDate,
   draw,
   onOpenRoundLookup,
 }: PreviousDrawHeroProps): React.ReactElement {
@@ -26,7 +24,10 @@ export function PreviousDrawHero({
       <View style={styles.hero}>
         <View style={styles.sectionLabelRow}>
           <Text style={styles.sectionLabel}>{HomeMessages.PREVIOUS_RESULT}</Text>
-          <Text style={styles.sectionLabelDate}>{`${drawDate} ${HomeMessages.DRAW_DAY_SUFFIX}`}</Text>
+          <Pressable onPress={onOpenRoundLookup} style={styles.historyChip}>
+            <Text style={styles.historyChipLabel}>{HomeMessages.OPEN_ROUND_LOOKUP}</Text>
+            <Text style={styles.chevron}>›</Text>
+          </Pressable>
         </View>
         <Text style={styles.headline}>{`${round}회 당첨번호`}</Text>
         <View style={styles.heroBallRow}>
@@ -34,10 +35,6 @@ export function PreviousDrawHero({
           <Text style={styles.bonusMark}>+</Text>
           <Ball value={draw.bonus} size={styles.heroBallSize} />
         </View>
-        <Pressable onPress={onOpenRoundLookup} style={styles.roundLookupButton}>
-          <Text style={styles.roundLookupLabel}>{HomeMessages.OPEN_ROUND_LOOKUP}</Text>
-          <Text style={styles.roundLookupChevron}>›</Text>
-        </Pressable>
       </View>
       <View style={styles.band} />
     </>

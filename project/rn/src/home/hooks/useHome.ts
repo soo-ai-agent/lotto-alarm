@@ -5,7 +5,6 @@ import { useDrawCheck } from '../../draw/hooks/useDrawCheck';
 import {
   currentRound,
   formatDrawDateTime,
-  formatDrawDateWithYear,
   latestDrawnRound,
   timeUntilDraw,
 } from '../../common/lib/round';
@@ -24,7 +23,7 @@ export interface HomeView {
   isReady: boolean;
   isEmpty: boolean;
   /** 상단 히어로. 판정이 끝난 지난 회차가 없으면 없음 */
-  previousDraw: { round: number; drawDate: string; draw: Draw } | null;
+  previousDraw: { round: number; draw: Draw } | null;
   currentRoundNumber: number;
   subline: string;
   currentStatus: RoundCheckStatus;
@@ -219,5 +218,5 @@ function toPreviousDraw(draws: Record<number, Draw>, round: number) {
   if (draw === undefined) {
     return null;
   }
-  return { round: previousRound, drawDate: formatDrawDateWithYear(previousRound), draw };
+  return { round: previousRound, draw };
 }

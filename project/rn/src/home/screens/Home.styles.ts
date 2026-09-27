@@ -3,17 +3,16 @@ import type { Theme } from '../../common/design/tokens';
 
 export const homeStyles = (theme: Theme) => ({
   screen: { flex: 1, backgroundColor: theme.bg },
-  scroll: { paddingBottom: 170 },
-  scrollEmpty: { flexGrow: 1, paddingBottom: 170 },
+  scroll: { paddingBottom: space.xl },
+  scrollEmpty: { flexGrow: 1, paddingBottom: space.xl },
   hero: { paddingHorizontal: space.xl, paddingTop: space.xl + 4 },
   sectionLabelRow: {
     flexDirection: 'row' as const,
-    alignItems: 'baseline' as const,
-    gap: space.sm,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
     marginBottom: space.sm,
   },
   sectionLabel: { ...typeScale.label, color: theme.sub },
-  sectionLabelDate: { ...typeScale.body, color: theme.sub },
   currentLabel: { ...typeScale.label, color: palette.brand },
   headline: { ...typeScale.headline, color: theme.ink },
   subline: { fontSize: 17, color: theme.sub, marginTop: space.sm },
@@ -26,18 +25,6 @@ export const homeStyles = (theme: Theme) => ({
     marginHorizontal: -space.sm,
   },
   bonusMark: { color: theme.chevron, fontSize: 17 },
-  roundLookupButton: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-    gap: space.xs,
-    paddingVertical: space.md + 2,
-    marginBottom: space.lg,
-    borderRadius: radius.md,
-    backgroundColor: theme.band,
-  },
-  roundLookupLabel: { ...typeScale.body, fontWeight: '700' as const, color: theme.secondaryInk },
-  roundLookupChevron: { fontSize: 18, color: theme.sub },
   moreGamesButton: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
@@ -149,7 +136,7 @@ export const homeStyles = (theme: Theme) => ({
   emptyArtBallRow: { flexDirection: 'row' as const, gap: 5 },
   emptyArtBall: (color: string) => ({ width: 14, height: 14, borderRadius: 7, backgroundColor: color }),
   emptyArtBar: { width: 64, height: 5, borderRadius: 3, backgroundColor: theme.band },
-  ctaWrap: { position: 'absolute' as const, left: 20, right: 20, bottom: 82 },
+  ctaWrap: { paddingHorizontal: space.xl, paddingVertical: space.md },
   cta: {
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
@@ -158,6 +145,5 @@ export const homeStyles = (theme: Theme) => ({
     borderRadius: radius.lg,
   },
   ctaLabel: { fontSize: 19.5, fontWeight: '700' as const, color: palette.onBrand },
-  adSlot: { position: 'absolute' as const, left: 0, right: 0, bottom: 0 },
   heroBallSize: ballSize.hero,
 });
