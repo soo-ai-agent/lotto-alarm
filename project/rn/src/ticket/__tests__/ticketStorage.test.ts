@@ -19,7 +19,7 @@ const ticket: Ticket = {
   ],
 };
 
-describe('티켓 저장', () => {
+describe('용지 저장', () => {
   it('넣은 그대로 되읽는다', async () => {
     await insertTicket(ticket);
     const [read] = await readTickets();

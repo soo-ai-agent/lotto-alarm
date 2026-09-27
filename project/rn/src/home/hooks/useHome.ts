@@ -31,7 +31,7 @@ export interface HomeView {
   headline: string;
   scanCtaLabel: string;
   currentTickets: Ticket[];
-  /** 티켓이 2장 이상일 때만 장수를 보여준다 */
+  /** 용지가 2장 이상일 때만 장수를 보여준다 */
   currentTicketCountLabel: string | null;
   /** 홈에 다 담기지 않아 접은 게임이 있을 때만 있다 */
   moreGamesLabel: string | null;
@@ -159,7 +159,7 @@ function toHeadline({ round, tickets, draw, status, isEmpty }: HeadlineInput): s
     return EmptyStateMessages.NO_TICKET_TITLE;
   }
   if (tickets.length === 0) {
-    return `${round}회 티켓이\n아직 없어요`;
+    return `${round}회 용지가\n아직 없어요`;
   }
   if (status === RoundCheckStatus.CHECKING) {
     return `${round}회 결과를\n확인하고 있어요`;

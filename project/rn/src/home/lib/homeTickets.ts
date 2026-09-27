@@ -11,7 +11,7 @@ export function countGames(tickets: Ticket[]): number {
   return total;
 }
 
-/** 앞에서부터 HOME_GAME_LIMIT 게임까지만 남긴다. 티켓 경계는 유지한다 */
+/** 앞에서부터 HOME_GAME_LIMIT 게임까지만 남긴다. 용지 경계는 유지한다 */
 export function toHomeTickets(tickets: Ticket[]): Ticket[] {
   const trimmed: Ticket[] = [];
   let remaining = HOME_GAME_LIMIT;

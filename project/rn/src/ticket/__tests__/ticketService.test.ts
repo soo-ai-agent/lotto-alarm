@@ -17,7 +17,7 @@ const saved: Ticket = {
 };
 
 describe('inspectQr', () => {
-  it('처음 보는 티켓이면 저장하지 않고 내용만 돌려준다', () => {
+  it('처음 보는 용지면 저장하지 않고 내용만 돌려준다', () => {
     const outcome = inspectQr(RAW_QR, []);
     expect(outcome.result).toBe(RegisterTicketResult.OK);
     expect(outcome.parsed?.round).toBe(1157);

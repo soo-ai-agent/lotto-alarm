@@ -12,7 +12,7 @@ export function loadTickets(): Promise<Ticket[]> {
 
 export interface RegisterOutcome {
   result: RegisterTicketResult;
-  /** OK 면 저장된 목록, 중복이면 기존 티켓 id */
+  /** OK 면 저장된 목록, 중복이면 기존 용지 id */
   tickets: Ticket[] | null;
   duplicatedTicketId: string | null;
 }

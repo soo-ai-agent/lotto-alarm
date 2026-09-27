@@ -22,7 +22,7 @@ export interface DetailGameRow {
 
 export interface TicketDetailView {
   isReady: boolean;
-  /** 삭제 직후처럼 티켓이 사라진 경우 없다 */
+  /** 삭제 직후처럼 용지가 사라진 경우 없다 */
   ticket: Ticket | null;
   draw: Draw | null;
   roundLine: string;

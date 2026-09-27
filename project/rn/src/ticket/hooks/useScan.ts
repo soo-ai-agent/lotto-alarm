@@ -19,7 +19,7 @@ export interface ScanView {
   confirmTitle: string;
   confirmMeta: string;
   confirmGames: Game[];
-  /** 중복 시트에서 기존 티켓으로 이동할 때만 있다 */
+  /** 중복 시트에서 기존 용지로 이동할 때만 있다 */
   duplicatedTicketId: string | null;
   duplicatedTitle: string;
   duplicatedMeta: string;
@@ -86,7 +86,7 @@ export function useScan(): ScanView {
 
   return {
     sheet,
-    confirmTitle: scanned === null ? '' : `${scanned.round}회 티켓을 저장할까요?`,
+    confirmTitle: scanned === null ? '' : `${scanned.round}회 용지를 저장할까요?`,
     confirmMeta: scanned === null ? '' : toConfirmMeta(scanned),
     confirmGames: scanned?.games ?? [],
     duplicatedTicketId: duplicated?.id ?? null,

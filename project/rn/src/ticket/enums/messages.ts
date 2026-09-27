@@ -1,11 +1,11 @@
 export enum TicketResultMessages {
-  DUPLICATED = '이미 등록된 티켓이에요',
+  DUPLICATED = '이미 등록된 용지예요',
   INVALID_QR = '용지의 QR을 인식하지 못했어요',
   FUTURE_ROUND = '아직 판매되지 않은 회차예요',
   INCOMPLETE_GAME = '번호 6개를 모두 선택해 주세요',
-  TOO_MANY_GAMES = '한 티켓에 최대 5게임까지예요',
-  SAVED = '티켓을 저장했어요',
-  DELETED = '티켓을 삭제했어요',
+  TOO_MANY_GAMES = '한 용지에 최대 5게임까지예요',
+  SAVED = '용지를 저장했어요',
+  DELETED = '용지를 삭제했어요',
 }
 
 export enum CameraResultMessages {
@@ -34,7 +34,7 @@ export enum HistoryMessages {
 export enum ScanSheetMessages {
   RESCAN = '다시 스캔',
   SAVE = '저장하기',
-  OPEN_EXISTING = '기존 티켓 보기',
+  OPEN_EXISTING = '기존 용지 보기',
   CLOSE = '닫기',
 }
 
@@ -51,8 +51,8 @@ export enum TicketSourceMessages {
 
 export enum TicketDetailMessages {
   DRAW_NUMBERS = '당첨번호',
-  DELETE = '이 티켓 삭제',
-  DELETE_TITLE = '이 티켓을 삭제할까요?',
+  DELETE = '이 용지 삭제',
+  DELETE_TITLE = '이 용지를 삭제할까요?',
   DELETE_BODY = '삭제하면 되돌릴 수 없어요',
   DELETE_CONFIRM = '삭제',
   DELETE_CANCEL = '취소',

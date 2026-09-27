@@ -11,7 +11,7 @@ export enum OnboardingMessages {
   LOCAL_ONLY_TITLE = '기록은 이 기기에만\n남습니다',
   LOCAL_ONLY_BODY = '계정도 서버도 없습니다. 카메라는 용지 QR을\n읽을 때만 사용합니다.',
   LOCAL_ONLY_POINT_NO_ACCOUNT = '로그인·회원가입 없음',
-  LOCAL_ONLY_POINT_ON_DEVICE = '티켓과 결과는 기기 안에만 저장',
+  LOCAL_ONLY_POINT_ON_DEVICE = '용지와 결과는 기기 안에만 저장',
   LOCAL_ONLY_POINT_CAMERA = '카메라 권한은 스캔할 때만 요청',
 
   SAMPLE_CAPTION = '1236회 · 8월 8일 추첨',

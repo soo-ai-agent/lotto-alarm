@@ -17,7 +17,7 @@ function ticket(id: string, gameCount: number): Ticket {
 }
 
 describe('countGames', () => {
-  it('티켓에 걸친 게임 수를 모두 센다', () => {
+  it('용지에 걸친 게임 수를 모두 센다', () => {
     expect(countGames([ticket('a', 5), ticket('b', 3)])).toBe(8);
   });
 });
@@ -34,14 +34,14 @@ describe('toHomeTickets', () => {
     expect(trimmed).toHaveLength(1);
   });
 
-  it('티켓 경계를 넘어가며 채운다', () => {
+  it('용지 경계를 넘어가며 채운다', () => {
     const trimmed = toHomeTickets([ticket('a', 2), ticket('b', 4)]);
     expect(countGames(trimmed)).toBe(HOME_GAME_LIMIT);
     expect(trimmed).toHaveLength(2);
     expect(trimmed[1].games).toHaveLength(1);
   });
 
-  it('원본 티켓을 고치지 않는다', () => {
+  it('원본 용지를 고치지 않는다', () => {
     const original = ticket('a', 5);
     toHomeTickets([original]);
     expect(original.games).toHaveLength(5);
