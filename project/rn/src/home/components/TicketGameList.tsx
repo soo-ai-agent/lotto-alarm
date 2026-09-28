@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { BallRow } from '../../common/components/Ball';
 import { GameResult } from '../../draw/components/GameResult';
-import { useTheme } from '../../common/design/useTheme';
+import { useStyles } from '../../common/design/useStyles';
 import { judgeGame } from '../../common/lib/lottoRules';
 import { Rank, RoundCheckStatus } from '../../common/enums/lotto';
 import { homeStyles } from '../screens/Home.styles';
@@ -22,7 +22,7 @@ export function TicketGameList({
   status,
   onOpenTicket,
 }: TicketGameListProps): React.ReactElement {
-  const styles = homeStyles(useTheme());
+  const styles = useStyles(homeStyles);
 
   return (
     <>

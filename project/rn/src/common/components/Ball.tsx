@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { ballColor } from '../design/tokens';
-import { useTheme } from '../design/useTheme';
+import { useStyles } from '../design/useStyles';
 import { ballStyles } from './Ball.styles';
 
 interface BallProps {
@@ -12,7 +12,7 @@ interface BallProps {
 }
 
 export function Ball({ value, size, isMuted = false }: BallProps): React.ReactElement {
-  const styles = ballStyles(useTheme());
+  const styles = useStyles(ballStyles);
   const diameter = size ?? styles.defaultSize;
   return (
     <View style={[styles.base(diameter, isMuted), isMuted ? null : { backgroundColor: ballColor(value) }]}>
@@ -31,7 +31,7 @@ interface BallRowProps {
 }
 
 export function BallRow({ numbers, matched, size, gap }: BallRowProps): React.ReactElement {
-  const styles = ballStyles(useTheme());
+  const styles = useStyles(ballStyles);
   return (
     <View style={[styles.row, gap === undefined ? null : { gap }]}>
       {numbers.map((number) => (

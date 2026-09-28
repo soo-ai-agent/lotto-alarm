@@ -1,4 +1,5 @@
 import {
+  cancelWeeklyAlert,
   hasScheduledAlert,
   readPermission,
   requestPermission,
@@ -49,4 +50,9 @@ export async function enableDrawAlert(): Promise<AlertPermission> {
 
 export function isDrawAlertScheduled(): Promise<boolean> {
   return hasScheduledAlert();
+}
+
+/** 권한은 앱에서 거둘 수 없다 — 예약만 지운다 */
+export function disableDrawAlert(): Promise<void> {
+  return cancelWeeklyAlert();
 }

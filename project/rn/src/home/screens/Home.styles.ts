@@ -1,8 +1,37 @@
 import { palette, radius, space, ballSize, type as typeScale } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
+/** 원 지름 — 안의 톱니가 옆 글자 높이만큼 커도 여백이 남는 크기 */
+const SETTINGS_BUTTON_SIZE = 40;
+/** 원은 작아도 누르는 영역은 권장 최소 크기(44)를 지킨다 */
+const TOUCH_TARGET_SIZE = 44;
+/**
+ * ⚙︎ 글리프는 글자 칸의 65% 만 그린다(실측 17pt 에서 29px vs 한글 45px).
+ * 옆 '지난 회차 결과' 글자 높이와 맞추려면 글자 크기를 그만큼 키워야 한다.
+ */
+const GEAR_GLYPH_SCALE = 1.5;
+
 export const homeStyles = (theme: Theme) => ({
   screen: { flex: 1, backgroundColor: theme.bg },
+  /** 지난 회차 줄이 없을 때 설정 버튼만 그 줄과 같은 자리에 둔다 */
+  settingsOnlyRow: {
+    flexDirection: 'row' as const,
+    justifyContent: 'flex-end' as const,
+    paddingHorizontal: space.xl,
+    paddingTop: space.xl + 4,
+  },
+  /** QR 스캔 버튼과 같은 색의 원 */
+  settingsButton: {
+    width: SETTINGS_BUTTON_SIZE,
+    height: SETTINGS_BUTTON_SIZE,
+    borderRadius: radius.pill,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    backgroundColor: palette.brand,
+  },
+  /** 톱니는 옆 '지난 회차 결과' 글자와 같은 높이 — 글자 크기 설정도 같이 따른다 */
+  settingsIcon: { fontSize: typeScale.label.fontSize * GEAR_GLYPH_SCALE, color: palette.onBrand },
+  settingsHitSlop: (TOUCH_TARGET_SIZE - SETTINGS_BUTTON_SIZE) / 2,
   scroll: { paddingBottom: space.xl },
   scrollEmpty: { flexGrow: 1, paddingBottom: space.xl },
   hero: { paddingHorizontal: space.xl, paddingTop: space.xl + 4 },

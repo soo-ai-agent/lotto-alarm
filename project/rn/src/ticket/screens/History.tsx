@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useHistory } from '../hooks/useHistory';
-import { useTheme } from '../../common/design/useTheme';
+import { useStyles } from '../../common/design/useStyles';
 import { historyStyles } from './History.styles';
 import { AdBanner } from '../../ads/AdBanner';
 import { ListStatus } from '../../common/enums/results';
@@ -10,7 +10,7 @@ import { HistoryMessages } from '../enums/messages';
 
 export default function HistoryScreen(): React.ReactElement {
   const view = useHistory();
-  const styles = historyStyles(useTheme());
+  const styles = useStyles(historyStyles);
 
   return (
     <SafeAreaView style={styles.screen}>

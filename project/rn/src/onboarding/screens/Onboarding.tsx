@@ -4,11 +4,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useOnboarding } from '../hooks/useOnboarding';
 import { OnboardingCard } from '../components/OnboardingCard';
 import { onboardingStyles } from './Onboarding.styles';
-import { useTheme } from '../../common/design/useTheme';
+import { useStyles } from '../../common/design/useStyles';
 
 export default function OnboardingScreen(): React.ReactElement {
   const view = useOnboarding();
-  const styles = onboardingStyles(useTheme());
+  const styles = useStyles(onboardingStyles);
 
   return (
     <SafeAreaView style={styles.screen}>

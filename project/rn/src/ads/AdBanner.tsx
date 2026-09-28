@@ -3,10 +3,10 @@ import { View } from 'react-native';
 import { BannerAd, BannerAdSize } from 'react-native-google-mobile-ads';
 import { adUnits } from './adConfig';
 import { adBannerStyles } from './AdBanner.styles';
-import { useTheme } from '../common/design/useTheme';
+import { useStyles } from '../common/design/useStyles';
 
 export function AdBanner(): React.ReactElement {
-  const styles = adBannerStyles(useTheme());
+  const styles = useStyles(adBannerStyles);
   return (
     <View style={styles.slot}>
       <BannerAd

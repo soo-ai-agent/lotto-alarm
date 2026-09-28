@@ -488,32 +488,50 @@ async function main() {
     },
   );
 
-  // 13. 회차별 당첨번호 — 목록은 통신 없이 뜨고, 누른 회차만 조회한다
-  await scenario(browser, '회차별 당첨번호 조회', { draws: [1236] }, async (page, capture) => {
-    await expectVisible(page, ['지난 회차 결과', '다른 회차 보기']);
-    await tap(page, '다른 회차 보기');
+  // 13. 설정 — 다크 모드·글자 크기는 기기에 저장돼 다시 열어도 유지된다
+  await scenario(browser, '설정 유지', { draws: [1236] }, async (page, capture) => {
+    const openSettings = async () => {
+      await page.getByRole('button', { name: '설정' }).locator('visible=true').first().click({ timeout: 8000 });
+      await settle(page);
+      await expectVisible(page, ['추첨 결과 알림', '다크 모드', '글자 크기', '작게', '보통', '크게']);
+    };
+    const titleStyle = () =>
+      visible(page, '글자 크기').evaluate((node) => {
+        const style = window.getComputedStyle(node);
+        return { fontSize: parseFloat(style.fontSize), color: style.color };
+      });
 
-    // 목록은 회차와 날짜만으로 뜬다 — 아직 아무 회차의 번호도 그리지 않는다
-    await expectVisible(page, ['회차별 당첨번호', '보고 싶은 회차를 누르세요', '1236회', '2026년 8월 8일', '1235회']);
-    if (await page.getByText('39', { exact: true }).locator('visible=true').count() > 0) {
-      throw new Error('목록만 띄운 상태에서 당첨번호가 보이면 안 된다');
+    // 처음 설치하면 글자는 크게다 — 크게가 선택된 채로 시작해야 한다
+    await openSettings();
+    const before = await titleStyle();
+    const isLargeSelected = await page.getByRole('button', { name: '크게' }).getAttribute('aria-selected');
+    if (isLargeSelected !== 'true') throw new Error('처음 설치했는데 크게가 선택돼 있지 않다');
+    await capture('settings');
+
+    await page.getByRole('switch', { name: '추첨 결과 알림' }).click();
+    await page.getByRole('switch', { name: '다크 모드' }).click();
+    await tapExact(page, '보통');
+    const after = await titleStyle();
+    if (!(after.fontSize < before.fontSize)) throw new Error(`보통을 골랐는데 글자가 그대로다 (${before.fontSize} → ${after.fontSize})`);
+    if (after.color === before.color) throw new Error('다크 모드를 켰는데 글자색이 그대로다');
+    if (!(await page.getByRole('switch', { name: '추첨 결과 알림' }).isChecked())) throw new Error('알림 스위치가 켜지지 않았다');
+    await capture('settings-dark-normal');
+
+    const saved = await page.evaluate(() => window.__queryDatabase('SELECT key, value FROM settings ORDER BY key'));
+    const values = Object.fromEntries(saved.map((row) => [row.key, row.value]));
+    if (values['color-mode'] !== 'DARK' || values['text-size'] !== 'NORMAL') {
+      throw new Error(`설정이 기기에 저장되지 않았다: ${JSON.stringify(values)}`);
     }
-    await capture('round-lookup-list');
 
-    // 저장돼 있지 않은 1235 를 눌러 실제 조회가 도는지 본다
-    await tapExact(page, '1235회');
-    await settle(page, 1200);
-    await expectVisible(page, ['6', '7', '11', '15', '39', '43']);
-    await capture('round-lookup-opened');
-
-    // 다른 회차를 누르면 이전 회차는 접힌다 — 한 번에 하나만 펼친다
-    await tapExact(page, '1236회');
-    await settle(page, 1200);
-    await expectVisible(page, ['12', '18', '21', '29', '34', '38']);
-    if (await page.getByText('39', { exact: true }).locator('visible=true').count() > 0) {
-      throw new Error('다른 회차를 열면 이전 회차는 접혀야 한다');
+    await page.goto(BASE_URL, { waitUntil: 'networkidle' }); // 앱을 껐다 켠 것과 같다
+    await expectVisible(page, ['이번 회차']);
+    await capture('home-dark-normal');
+    await openSettings();
+    const restarted = await titleStyle();
+    if (restarted.fontSize !== after.fontSize || restarted.color !== after.color) {
+      throw new Error('다시 열었더니 다크 모드·글자 크기가 풀렸다');
     }
-    await capture('round-lookup-switched');
+    if (!(await page.getByRole('switch', { name: '다크 모드' }).isChecked())) throw new Error('다크 모드 스위치가 꺼져 있다');
   });
 
   // 14. 로또 용지가 아닌 QR — 팝업 없이 안내 문구만 바뀐다

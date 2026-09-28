@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { useTheme } from '../../common/design/useTheme';
+import { useStyles } from '../../common/design/useStyles';
 import { formatWon, isHighlightRank } from '../../common/lib/lottoRules';
 import { Rank, RoundCheckStatus } from '../../common/enums/lotto';
 import { DrawResultMessages } from '../enums/messages';
@@ -17,7 +17,7 @@ interface GameResultProps {
 }
 
 export function GameResult({ status, rank, prize, isSingleLine = false }: GameResultProps): React.ReactElement {
-  const styles = gameResultStyles(useTheme());
+  const styles = useStyles(gameResultStyles);
 
   if (status === RoundCheckStatus.CHECKING) {
     return <Text style={styles.pending}>{DrawResultMessages.CHECKING_ROW}</Text>;

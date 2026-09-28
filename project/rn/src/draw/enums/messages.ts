@@ -9,11 +9,6 @@ export enum DrawResultMessages {
   NO_MATCH = '낙첨',
 }
 
-export enum RoundLookupMessages {
-  TITLE = '회차별 당첨번호',
-  GUIDE = '보고 싶은 회차를 누르세요',
-}
-
 export enum DrawAlertMessages {
   TITLE = '추첨 결과 알림',
   BODY = '토요일 추첨이 끝나면 알려드릴게요. 알림을 누르면 결과를 확인합니다.',

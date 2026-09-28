@@ -14,10 +14,11 @@ import Home from '../home/screens/Home';
 import Scan from '../ticket/screens/Scan';
 import Manual from '../ticket/screens/Manual';
 import History from '../ticket/screens/History';
-import RoundLookup from '../draw/screens/RoundLookup';
 import CurrentTickets from '../ticket/screens/CurrentTickets';
 import TicketDetail from '../ticket/screens/TicketDetail';
 import Unavailable from '../draw/screens/Unavailable';
+import Settings from '../settings/screens/Settings';
+import { AppearanceProvider } from '../settings/components/AppearanceProvider';
 
 // 진입 판정이 끝날 때까지 스플래시를 유지한다 (useBootstrap 에서 숨긴다)
 void SplashScreen.preventAutoHideAsync();
@@ -45,10 +46,10 @@ const linking = {
       [Route.SCAN]: 'scan',
       [Route.MANUAL]: 'manual',
       [Route.HISTORY]: 'history',
-      [Route.ROUND_LOOKUP]: 'rounds',
       [Route.CURRENT_TICKETS]: { path: 'my-numbers', parse: { round: Number } },
       [Route.UNAVAILABLE]: 'unavailable',
       [Route.TICKET]: 'ticket/:id',
+      [Route.SETTINGS]: 'settings',
     },
   },
 };
@@ -56,23 +57,25 @@ const linking = {
 export default function App(): React.ReactElement {
   return (
     <SafeAreaProvider>
-      <NavigationContainer linking={linking}>
-        <Stack.Navigator
-          initialRouteName={Route.BOOTSTRAP}
-          screenOptions={{ headerShown: false, animation: 'fade', animationDuration: 220 }}
-        >
-          <Stack.Screen name={Route.BOOTSTRAP} component={Bootstrap} />
-          <Stack.Screen name={Route.ONBOARDING} component={Onboarding} />
-          <Stack.Screen name={Route.HOME} component={Home} />
-          <Stack.Screen name={Route.SCAN} component={Scan} />
-          <Stack.Screen name={Route.MANUAL} component={Manual} />
-          <Stack.Screen name={Route.HISTORY} component={History} />
-          <Stack.Screen name={Route.ROUND_LOOKUP} component={RoundLookup} />
-          <Stack.Screen name={Route.CURRENT_TICKETS} component={CurrentTickets} />
-          <Stack.Screen name={Route.TICKET} component={TicketDetail} />
-          <Stack.Screen name={Route.UNAVAILABLE} component={Unavailable} />
-        </Stack.Navigator>
-      </NavigationContainer>
+      <AppearanceProvider>
+        <NavigationContainer linking={linking}>
+          <Stack.Navigator
+            initialRouteName={Route.BOOTSTRAP}
+            screenOptions={{ headerShown: false, animation: 'fade', animationDuration: 220 }}
+          >
+            <Stack.Screen name={Route.BOOTSTRAP} component={Bootstrap} />
+            <Stack.Screen name={Route.ONBOARDING} component={Onboarding} />
+            <Stack.Screen name={Route.HOME} component={Home} />
+            <Stack.Screen name={Route.SCAN} component={Scan} />
+            <Stack.Screen name={Route.MANUAL} component={Manual} />
+            <Stack.Screen name={Route.HISTORY} component={History} />
+            <Stack.Screen name={Route.CURRENT_TICKETS} component={CurrentTickets} />
+            <Stack.Screen name={Route.TICKET} component={TicketDetail} />
+            <Stack.Screen name={Route.UNAVAILABLE} component={Unavailable} />
+            <Stack.Screen name={Route.SETTINGS} component={Settings} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </AppearanceProvider>
     </SafeAreaProvider>
   );
 }

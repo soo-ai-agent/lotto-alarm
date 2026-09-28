@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { useBootstrap } from '../hooks/useBootstrap';
-import { useTheme } from '../../common/design/useTheme';
+import { useStyles } from '../../common/design/useStyles';
 import { JumpingBalls } from '../components/JumpingBalls';
 import { bootstrapStyles } from './Bootstrap.styles';
 import { AppMessages } from '../../common/enums/messages';
@@ -9,7 +9,7 @@ import { EmptyStateMessages } from '../../home/enums/messages';
 
 export default function BootstrapScreen(): React.ReactElement {
   useBootstrap();
-  const styles = bootstrapStyles(useTheme());
+  const styles = useStyles(bootstrapStyles);
 
   return (
     <View style={styles.screen}>

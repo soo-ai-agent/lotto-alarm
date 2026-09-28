@@ -1,4 +1,4 @@
-import { enableDrawAlert, loadAlertPermission } from '../services/drawAlertService';
+import { disableDrawAlert, enableDrawAlert, loadAlertPermission } from '../services/drawAlertService';
 import { AlertPermission } from '../enums/alert';
 import { DRAW_ALERT_TIME } from '../../common/lib/round';
 
@@ -7,6 +7,7 @@ jest.mock('../api/drawAlert', () => ({
   requestPermission: jest.fn(),
   scheduleWeeklyAlert: jest.fn(() => Promise.resolve()),
   hasScheduledAlert: jest.fn(() => Promise.resolve(false)),
+  cancelWeeklyAlert: jest.fn(() => Promise.resolve()),
 }));
 
 const api = jest.requireMock('../api/drawAlert');
@@ -50,5 +51,12 @@ describe('enableDrawAlert', () => {
 
     expect(await enableDrawAlert()).toBe(AlertPermission.DENIED);
     expect(api.scheduleWeeklyAlert).not.toHaveBeenCalled();
+  });
+});
+
+describe('disableDrawAlert', () => {
+  it('주간 예약을 지운다', async () => {
+    await disableDrawAlert();
+    expect(api.cancelWeeklyAlert).toHaveBeenCalledTimes(1);
   });
 });

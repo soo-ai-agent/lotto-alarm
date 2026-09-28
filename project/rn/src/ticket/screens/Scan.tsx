@@ -4,7 +4,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useScan } from '../hooks/useScan';
 import { ScanSheet } from '../enums/scan';
-import { useTheme } from '../../common/design/useTheme';
+import { useStyles } from '../../common/design/useStyles';
 import { scanStyles } from './Scan.styles';
 import { ScanLine } from '../components/ScanLine';
 import { BallRow } from '../../common/components/Ball';
@@ -12,7 +12,7 @@ import { CameraResultMessages, ScanSheetMessages } from '../enums/messages';
 
 export default function ScanScreen(): React.ReactElement {
   const view = useScan();
-  const styles = scanStyles(useTheme());
+  const styles = useStyles(scanStyles);
   const [permission, requestPermission] = useCameraPermissions();
 
   if (permission !== null && !permission.granted) {

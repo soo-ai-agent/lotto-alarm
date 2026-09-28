@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useCurrentTickets } from '../hooks/useCurrentTickets';
-import { useTheme } from '../../common/design/useTheme';
+import { useStyles } from '../../common/design/useStyles';
 import { TicketGameList } from '../../home/components/TicketGameList';
 import { HistoryMessages } from '../enums/messages';
 import { currentTicketsStyles } from './CurrentTickets.styles';
@@ -10,7 +10,7 @@ import { AdBanner } from '../../ads/AdBanner';
 
 export default function CurrentTicketsScreen(): React.ReactElement {
   const view = useCurrentTickets();
-  const styles = currentTicketsStyles(useTheme());
+  const styles = useStyles(currentTicketsStyles);
 
   return (
     <SafeAreaView style={styles.screen}>

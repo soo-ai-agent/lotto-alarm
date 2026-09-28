@@ -42,6 +42,7 @@ BFF 도입 시 `src/draw/api/draw.ts` 와 `src/draw/services/drawService.ts` 의
 ### `src/home/screens/Home.tsx` — 홈 (`useHome`)
 - 상단: "지난 회차 결과" 라벨 + `{round}회 당첨번호` + 추첨일 + 번호 6개 + 보너스
 - 밴드(`theme.band`, 높이 10)로 구분
+- '지난 회차 결과' 줄 오른쪽: 설정(⚙︎) 버튼 — 그 줄이 없을 때도 같은 자리에 둔다
 - 하단: "이번 회차"(브랜드색) + 상태 칩(`statusLabel`) + 우측 "이전 회차 보기 ›"
 - 티켓이 있으면 `headline` + "내 번호" 게임 목록, 없으면 미등록 헤드라인
 - 티켓이 하나도 없으면(`isEmpty`) 용지 일러스트 + 저장 안내, CTA 는 "첫 티켓 스캔하기"

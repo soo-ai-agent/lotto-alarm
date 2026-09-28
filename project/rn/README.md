@@ -51,7 +51,7 @@ avdmanager create avd -n lotto-pixel -k "system-images;android-35;google_apis;ar
 | `tickets` | 티켓 한 장 (회차·등록 시각·등록 경로) |
 | `games` | 티켓 안의 게임. 티켓을 지우면 `ON DELETE CASCADE` 로 함께 지워진다 |
 | `draws` | 조회해 둔 회차 당첨번호. 한 번 받아 두면 오프라인에서도 판정한다 |
-| `settings` | 온보딩 완료 같은 단일 값 |
+| `settings` | 온보딩 완료·다크 모드·글자 크기 같은 단일 값 |
 
 스키마는 `src/common/api/database.ts` 한 곳에만 있다. 회차 데이터를 앱에 심어 두지 않으므로
 설치 직후에는 조회가 되어야 지난 회차를 볼 수 있다.
@@ -75,6 +75,7 @@ src/ticket/       티켓 등록·보관 — 스캔·번호입력·상세·이전
 src/draw/         회차 조회·당첨 판정 — 연결불가 화면, drawService, 동행복권 조회, 축하 연출
 src/home/         홈 화면 조립 — useHome, 홈 조각 컴포넌트 (ticket·draw 를 소비)
 src/onboarding/   진입 판정·온보딩 — Bootstrap·Onboarding 화면
+src/settings/     설정 화면 — 알림 켜기/끄기·다크 모드·글자 크기, 앱 전체 모양(AppearanceProvider)
 src/common/       여러 도메인이 쓰는 것 — 로또 규칙·회차 주기·HTTP·notify·listState·
                   ServiceError·Ball·디자인 토큰·내장 DB(SQLite)
 src/ads/          AdMob 배너·전면광고 (자기완결 선택 모듈)

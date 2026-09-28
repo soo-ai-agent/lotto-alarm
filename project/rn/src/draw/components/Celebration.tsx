@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo } from 'react';
 import { Animated, Easing, Pressable, Text } from 'react-native';
-import { useTheme } from '../../common/design/useTheme';
+import { useStyles } from '../../common/design/useStyles';
 import { formatWon, isHighlightRank, toCelebrationLevel } from '../../common/lib/lottoRules';
 import { CelebrationLevel } from '../../common/enums/lotto';
 import { CelebrationMessages } from '../enums/messages';
@@ -18,7 +18,7 @@ interface CelebrationProps {
 
 export function Celebration({ celebration, onDismiss }: CelebrationProps): React.ReactElement {
   const level = toCelebrationLevel(celebration.rank);
-  const styles = celebrationStyles(useTheme(), level);
+  const styles = useStyles((theme) => celebrationStyles(theme, level));
   const { fade, pop } = useEntrance();
 
   const hasKnownPrize = celebration.fixedTotal > 0;

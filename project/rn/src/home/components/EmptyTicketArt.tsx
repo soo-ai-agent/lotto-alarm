@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { palette } from '../../common/design/tokens';
-import { useTheme } from '../../common/design/useTheme';
+import { useStyles } from '../../common/design/useStyles';
 import { EmptyStateMessages } from '../enums/messages';
 import { homeStyles } from '../screens/Home.styles';
 
@@ -14,7 +14,7 @@ const ART_BALL_COLORS = [
 ];
 
 export function EmptyTicketArt(): React.ReactElement {
-  const styles = homeStyles(useTheme());
+  const styles = useStyles(homeStyles);
 
   return (
     <View style={styles.emptyBody}>

@@ -2,14 +2,14 @@ import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useManualEntry } from '../hooks/useManualEntry';
-import { useTheme } from '../../common/design/useTheme';
+import { useStyles } from '../../common/design/useStyles';
 import { manualStyles } from './Manual.styles';
 import { Ball } from '../../common/components/Ball';
 import { ManualEntryMessages } from '../enums/messages';
 
 export default function ManualEntryScreen(): React.ReactElement {
   const view = useManualEntry();
-  const styles = manualStyles(useTheme());
+  const styles = useStyles(manualStyles);
 
   return (
     <SafeAreaView style={styles.screen}>

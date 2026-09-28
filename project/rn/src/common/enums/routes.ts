@@ -5,8 +5,8 @@ export enum Route {
   SCAN = 'scan',
   MANUAL = 'manual',
   HISTORY = 'history',
-  ROUND_LOOKUP = 'roundLookup',
   CURRENT_TICKETS = 'currentTickets',
   UNAVAILABLE = 'unavailable',
   TICKET = 'ticket',
+  SETTINGS = 'settings',
 }

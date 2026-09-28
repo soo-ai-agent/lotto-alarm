@@ -5,4 +5,6 @@ export enum DatabaseName {
 
 export enum SettingKey {
   ONBOARDING_DONE = 'onboarding-done',
+  COLOR_MODE = 'color-mode',
+  TEXT_SIZE = 'text-size',
 }

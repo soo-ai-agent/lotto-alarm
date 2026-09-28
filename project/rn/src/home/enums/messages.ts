@@ -9,7 +9,7 @@ export enum HomeMessages {
   PREVIOUS_RESULT = '지난 회차 결과',
   CURRENT_ROUND = '이번 회차',
   OPEN_HISTORY = '이전 회차 보기',
-  OPEN_ROUND_LOOKUP = '다른 회차 보기',
+  OPEN_SETTINGS = '설정',
   MY_NUMBERS = '내 번호',
   SCAN_CTA = 'QR 스캔',
   FIRST_SCAN_CTA = '첫 용지 스캔하기',

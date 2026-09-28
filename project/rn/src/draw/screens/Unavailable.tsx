@@ -2,13 +2,13 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUnavailable } from '../hooks/useUnavailable';
-import { useTheme } from '../../common/design/useTheme';
+import { useStyles } from '../../common/design/useStyles';
 import { unavailableStyles } from './Unavailable.styles';
 import { ConnectionMessages } from '../enums/messages';
 
 export default function UnavailableScreen(): React.ReactElement {
   const view = useUnavailable();
-  const styles = unavailableStyles(useTheme());
+  const styles = useStyles(unavailableStyles);
 
   return (
     <SafeAreaView style={styles.screen}>

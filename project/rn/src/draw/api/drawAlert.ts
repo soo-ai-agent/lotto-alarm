@@ -43,3 +43,7 @@ export async function hasScheduledAlert(): Promise<boolean> {
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
   return scheduled.some((notification) => notification.identifier === DRAW_ALERT_ID);
 }
+
+export function cancelWeeklyAlert(): Promise<void> {
+  return Notifications.cancelScheduledNotificationAsync(DRAW_ALERT_ID);
+}

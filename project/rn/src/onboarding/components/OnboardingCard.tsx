@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { BallRow } from '../../common/components/Ball';
-import { useTheme } from '../../common/design/useTheme';
+import { useStyles } from '../../common/design/useStyles';
 import { LOCAL_ONLY_POINTS, OnboardingMessages } from '../enums/onboardingMessages';
 import { OnboardingStep } from '../enums/onboarding';
 import { onboardingStyles } from '../screens/Onboarding.styles';
@@ -9,7 +9,7 @@ import { onboardingStyles } from '../screens/Onboarding.styles';
 const SAMPLE_NUMBERS = [12, 18, 21, 40, 42, 44];
 
 export function OnboardingCard({ step }: { step: OnboardingStep }): React.ReactElement {
-  const styles = onboardingStyles(useTheme());
+  const styles = useStyles(onboardingStyles);
 
   if (step === OnboardingStep.AUTO_CHECK) {
     return (

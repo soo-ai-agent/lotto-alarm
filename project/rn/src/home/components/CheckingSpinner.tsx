@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo } from 'react';
 import { Animated, Easing } from 'react-native';
-import { useTheme } from '../../common/design/useTheme';
+import { useStyles } from '../../common/design/useStyles';
 import { homeStyles } from '../screens/Home.styles';
 
 const SPIN_MS = 900;
 
 export function CheckingSpinner(): React.ReactElement {
-  const styles = homeStyles(useTheme());
+  const styles = useStyles(homeStyles);
   const spin = useMemo(() => new Animated.Value(0), []);
 
   useEffect(() => {

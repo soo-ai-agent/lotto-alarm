@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { useTheme } from '../../common/design/useTheme';
+import { useStyles } from '../../common/design/useStyles';
 import { AlertPermission } from '../enums/alert';
 import { DrawAlertMessages } from '../enums/messages';
 import { drawAlertCardStyles } from './DrawAlertCard.styles';
@@ -20,7 +20,7 @@ export function DrawAlertCard({
   onDismiss,
   onOpenSettings,
 }: DrawAlertCardProps): React.ReactElement | null {
-  const styles = drawAlertCardStyles(useTheme());
+  const styles = useStyles(drawAlertCardStyles);
 
   if (permission === AlertPermission.DENIED) {
     return (

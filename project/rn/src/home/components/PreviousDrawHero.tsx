@@ -1,33 +1,31 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Ball, BallRow } from '../../common/components/Ball';
-import { useTheme } from '../../common/design/useTheme';
+import { useStyles } from '../../common/design/useStyles';
 import { HomeMessages } from '../enums/messages';
 import { homeStyles } from '../screens/Home.styles';
+import { SettingsButton } from './SettingsButton';
 import type { Draw } from '../../common/types/lotto';
 
 interface PreviousDrawHeroProps {
   round: number;
   draw: Draw;
-  onOpenRoundLookup: () => void;
+  onOpenSettings: () => void;
 }
 
 export function PreviousDrawHero({
   round,
   draw,
-  onOpenRoundLookup,
+  onOpenSettings,
 }: PreviousDrawHeroProps): React.ReactElement {
-  const styles = homeStyles(useTheme());
+  const styles = useStyles(homeStyles);
 
   return (
     <>
       <View style={styles.hero}>
         <View style={styles.sectionLabelRow}>
           <Text style={styles.sectionLabel}>{HomeMessages.PREVIOUS_RESULT}</Text>
-          <Pressable onPress={onOpenRoundLookup} style={styles.historyChip}>
-            <Text style={styles.historyChipLabel}>{HomeMessages.OPEN_ROUND_LOOKUP}</Text>
-            <Text style={styles.chevron}>›</Text>
-          </Pressable>
+          <SettingsButton onPress={onOpenSettings} />
         </View>
         <Text style={styles.headline}>{`${round}회 당첨번호`}</Text>
         <View style={styles.heroBallRow}>

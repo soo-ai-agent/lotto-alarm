@@ -2,7 +2,7 @@ import React from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTicketDetail } from '../hooks/useTicketDetail';
-import { useTheme } from '../../common/design/useTheme';
+import { useStyles } from '../../common/design/useStyles';
 import { ticketDetailStyles } from './TicketDetail.styles';
 import { Ball, BallRow } from '../../common/components/Ball';
 import { GameResult } from '../../draw/components/GameResult';
@@ -11,7 +11,7 @@ import { TicketDetailMessages } from '../enums/messages';
 
 export default function TicketDetailScreen(): React.ReactElement {
   const view = useTicketDetail();
-  const styles = ticketDetailStyles(useTheme());
+  const styles = useStyles(ticketDetailStyles);
 
   return (
     <SafeAreaView style={styles.screen}>
