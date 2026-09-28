@@ -49,6 +49,15 @@ describe('fetchDraw', () => {
     expect(outcome.draw).toBeNull();
   });
 
+  it('주변 회차가 함께 오면 요청한 회차를 골라낸다', async () => {
+    const [requested] = successBody.data.list;
+    const newer = { ...requested, ltEpsd: 1157, ltRflYmd: 20260808, tm1WnNo: 1 };
+    mockFetch({ ok: true, json: { ...successBody, data: { list: [newer, requested] } } });
+    const outcome = await fetchDraw(1156);
+    expect(outcome.draw?.round).toBe(1156);
+    expect(outcome.draw?.numbers).toEqual([8, 13, 21, 29, 35, 42]);
+  });
+
   it('추첨 전 회차는 조회하지 않는다', async () => {
     mockFetch({ ok: true, json: successBody });
     const outcome = await fetchDraw(currentRound() + 1);

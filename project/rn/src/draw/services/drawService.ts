@@ -35,7 +35,8 @@ export async function fetchDraw(round: number): Promise<FetchDrawOutcome> {
     throw new ServiceError(DrawResultMessages.FETCH_FAILED, ErrorLevel.INLINE);
   }
 
-  const [item] = body.data.list;
+  // 서버는 요청한 회차 하나가 아니라 그 주변 10회차를 최신순으로 준다
+  const item = body.data.list.find((candidate) => candidate.ltEpsd === round);
   if (item === undefined) {
     return { result: CheckRoundResult.NOT_DRAWN_YET, draw: null };
   }
