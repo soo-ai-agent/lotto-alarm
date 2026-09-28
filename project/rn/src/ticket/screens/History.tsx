@@ -32,7 +32,9 @@ export default function HistoryScreen(): React.ReactElement {
                     <Text style={styles.round}>{row.round}회</Text>
                     <Text style={styles.meta}>{row.meta}</Text>
                   </View>
-                  <Text style={styles.summary(row.isHighlighted, row.hasPrize)}>{row.summary}</Text>
+                  {row.summary !== '' && (
+                    <Text style={styles.summary(row.isHighlighted, row.hasPrize)}>{row.summary}</Text>
+                  )}
                   <Text style={styles.chevron}>›</Text>
                 </Pressable>
               ))}

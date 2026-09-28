@@ -46,12 +46,10 @@ export default function HomeScreen(): React.ReactElement {
                 <Text style={styles.currentLabel}>{HomeMessages.CURRENT_ROUND}</Text>
                 {!view.isEmpty && <Text style={styles.statusChip}>{view.statusLabel}</Text>}
               </View>
-              {view.previousTicketCount > 0 && (
-                <Pressable onPress={view.onOpenHistory} style={styles.historyChip}>
-                  <Text style={styles.historyChipLabel}>{HomeMessages.OPEN_HISTORY}</Text>
-                  <Text style={styles.chevron}>›</Text>
-                </Pressable>
-              )}
+              <Pressable onPress={view.onOpenHistory} style={styles.historyChip}>
+                <Text style={styles.historyChipLabel}>{HomeMessages.OPEN_HISTORY}</Text>
+                <Text style={styles.chevron}>›</Text>
+              </Pressable>
             </View>
             <Text style={styles.headline}>{view.headline}</Text>
             <View style={styles.sublineRow}>

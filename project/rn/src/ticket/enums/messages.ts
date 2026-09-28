@@ -24,6 +24,7 @@ export enum CurrentTicketsMessages {
   TITLE = '이번 회차 내 번호',
   /** 홈에서 접힌 게임을 펼치는 버튼. 뒤에 게임 수가 붙는다 */
   OPEN = '내 번호 전체 보기',
+  NO_TICKET = '이 회차에 등록한 용지가 없어요',
 }
 
 export enum HistoryMessages {

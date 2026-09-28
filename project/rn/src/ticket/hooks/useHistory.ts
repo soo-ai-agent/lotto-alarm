@@ -4,6 +4,7 @@ import { loadTickets } from '../services/ticketService';
 import { loadDraws } from '../../draw/services/drawService';
 import { currentRound, formatDrawDate, formatMonthKey } from '../../common/lib/round';
 import { formatWon, isHighlightRank, judgeTickets } from '../../common/lib/lottoRules';
+import { listHistoryRounds } from '../lib/roundList';
 import { Rank } from '../../common/enums/lotto';
 import { DrawResultMessages } from '../../draw/enums/messages';
 import { toListState, type ListState } from '../../common/lib/listState';
@@ -14,6 +15,7 @@ import type { Draw, Ticket } from '../../common/types/lotto';
 export interface HistoryRow {
   round: number;
   meta: string;
+  /** 용지를 등록하지 않은 회차는 빈 문자열 */
   summary: string;
   isHighlighted: boolean;
   hasPrize: boolean;
@@ -60,15 +62,12 @@ function toSections(
   current: number,
   open: (round: number) => void,
 ): HistorySection[] {
-  const past = tickets
-    .filter((ticket) => ticket.round !== current)
-    .sort((left, right) => right.round - left.round);
-
+  const ticketsByRound = groupByRound(tickets);
   const sections: HistorySection[] = [];
-  for (const roundTickets of groupByRound(past)) {
-    const round = roundTickets[0].round;
+  // 이번 회차는 홈이 보여준다 — 그 앞 회차부터 싣는다
+  for (const round of listHistoryRounds(current - 1, [...ticketsByRound.keys()])) {
     const title = formatMonthKey(round);
-    const row = toRow(roundTickets, draws[round] ?? null, open);
+    const row = toRow(round, ticketsByRound.get(round) ?? [], draws[round] ?? null, open);
     const last = sections[sections.length - 1];
     if (last !== undefined && last.title === title) last.rows.push(row);
     else sections.push({ title, rows: [row] });
@@ -76,19 +75,21 @@ function toSections(
   return sections;
 }
 
-/** 정렬된 목록을 같은 회차끼리 묶는다 */
-function groupByRound(sorted: Ticket[]): Ticket[][] {
-  const groups: Ticket[][] = [];
-  for (const ticket of sorted) {
-    const last = groups[groups.length - 1];
-    if (last !== undefined && last[0].round === ticket.round) last.push(ticket);
-    else groups.push([ticket]);
+function groupByRound(tickets: Ticket[]): Map<number, Ticket[]> {
+  const groups = new Map<number, Ticket[]>();
+  for (const ticket of tickets) {
+    const group = groups.get(ticket.round);
+    if (group === undefined) groups.set(ticket.round, [ticket]);
+    else group.push(ticket);
   }
   return groups;
 }
 
-function toRow(tickets: Ticket[], draw: Draw | null, open: (round: number) => void): HistoryRow {
-  const round = tickets[0].round;
+function toRow(round: number, tickets: Ticket[], draw: Draw | null, open: (round: number) => void): HistoryRow {
+  if (tickets.length === 0) {
+    const meta = formatDrawDate(round);
+    return { round, meta, summary: '', isHighlighted: false, hasPrize: false, onOpen: () => open(round) };
+  }
   const summary = toSummary(tickets, draw);
   let gameCount = 0;
   for (const ticket of tickets) {

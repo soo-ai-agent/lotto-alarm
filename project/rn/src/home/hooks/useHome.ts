@@ -38,7 +38,6 @@ export interface HomeView {
   moreGamesLabel: string | null;
   onOpenCurrentTickets: () => void;
   currentDraw: Draw | null;
-  previousTicketCount: number;
   inlineErrorMessage: string | null;
   /** 방금 판정한 회차에서 당첨이 나온 경우에만 있다 */
   celebration: Celebration | null;
@@ -113,7 +112,6 @@ export function useHome(): HomeView {
     moreGamesLabel: toMoreGamesLabel(currentTickets),
     onOpenCurrentTickets: () => navigation.navigate(Route.CURRENT_TICKETS),
     currentDraw,
-    previousTicketCount: ticketStore.tickets.filter((ticket) => ticket.round !== round).length,
     inlineErrorMessage: drawCheck.failedRounds.length > 0 ? DrawResultMessages.FETCH_FAILED : null,
     celebration: drawCheck.celebration,
     drawAlert,

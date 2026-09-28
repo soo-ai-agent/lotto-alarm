@@ -441,6 +441,11 @@ async function main() {
       await tap(page, '이전 회차 보기');
       await expectVisible(page, ['이전 회차', '2026년 8월', '1236회']);
       await capture('history');
+
+      // 용지를 산 회차 — 위에 당첨번호, 아래에 내 용지와 판정
+      await tapExact(page, '1236회');
+      await expectVisible(page, ['1236회 내 번호', '당첨번호', '5등', '5,000원']);
+      await capture('history-round-with-ticket');
     },
   );
 
@@ -488,7 +493,23 @@ async function main() {
     },
   );
 
-  // 13. 설정 — 다크 모드·글자 크기는 기기에 저장돼 다시 열어도 유지된다
+  // 13. 이전 회차 — 용지가 없어도 최근 회차가 전부 나오고, 저장 안 된 회차는 누를 때 조회한다
+  await scenario(browser, '이전 회차 (용지 없는 회차)', { draws: [1236] }, async (page, capture) => {
+    await tap(page, '이전 회차 보기');
+    await expectVisible(page, ['이전 회차', '2026년 8월', '1236회', '1235회']);
+    await capture('history-without-tickets');
+
+    // 1235 는 저장돼 있지 않다 — 상세에 들어가며 실제로 조회해야 번호가 나온다
+    await tapExact(page, '1235회');
+    await settle(page, 1200);
+    await expectVisible(page, ['1235회 내 번호', '당첨번호', '이 회차에 등록한 용지가 없어요']);
+    for (const number of DRAWS[1235].numbers) {
+      await page.getByText(String(number), { exact: true }).locator('visible=true').first().waitFor({ timeout: 8000 });
+    }
+    await capture('history-round-without-ticket');
+  });
+
+  // 14. 설정 — 다크 모드·글자 크기는 기기에 저장돼 다시 열어도 유지된다
   await scenario(browser, '설정 유지', { draws: [1236] }, async (page, capture) => {
     const openSettings = async () => {
       await page.getByRole('button', { name: '설정' }).locator('visible=true').first().click({ timeout: 8000 });
@@ -534,7 +555,7 @@ async function main() {
     if (!(await page.getByRole('switch', { name: '다크 모드' }).isChecked())) throw new Error('다크 모드 스위치가 꺼져 있다');
   });
 
-  // 14. 로또 용지가 아닌 QR — 팝업 없이 안내 문구만 바뀐다
+  // 15. 로또 용지가 아닌 QR — 팝업 없이 안내 문구만 바뀐다
   //     (읽은 값 원문 표시는 __DEV__ 전용이라 프로덕션 번들인 이 하네스에서는 검증하지 않는다)
   await scenario(browser, '로또 QR 아님', {}, async (page, capture) => {
     await tap(page, '첫 용지 스캔하기');
@@ -546,7 +567,7 @@ async function main() {
 
   await browser.close();
 
-  // 15. 실제 광학 인식 — 가짜 카메라에 QR 영상을 물려 화면이 스스로 인식하게 한다
+  // 16. 실제 광학 인식 — 가짜 카메라에 QR 영상을 물려 화면이 스스로 인식하게 한다
   const { y4mPath } = await makeQrVideo(QR_TWO_GAMES, path.resolve(__dirname, 'fixtures'));
   const cameraBrowser = await chromium.launch({
     executablePath: CHROMIUM,

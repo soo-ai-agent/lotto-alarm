@@ -3,8 +3,9 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useCurrentTickets } from '../hooks/useCurrentTickets';
 import { useStyles } from '../../common/design/useStyles';
+import { Ball, BallRow } from '../../common/components/Ball';
 import { TicketGameList } from '../../home/components/TicketGameList';
-import { HistoryMessages } from '../enums/messages';
+import { CurrentTicketsMessages, TicketDetailMessages } from '../enums/messages';
 import { currentTicketsStyles } from './CurrentTickets.styles';
 import { AdBanner } from '../../ads/AdBanner';
 
@@ -21,25 +22,35 @@ export default function CurrentTicketsScreen(): React.ReactElement {
         <Text style={styles.navTitle}>{view.title}</Text>
       </View>
 
-      <View style={styles.header}>
-        <Text style={styles.roundLine}>{`${view.round}회`}</Text>
-        <Text style={styles.drawLine}>{view.drawLine}</Text>
-      </View>
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={styles.header}>
+          <Text style={styles.roundLine}>{`${view.round}회`}</Text>
+          <Text style={styles.drawLine}>{view.drawLine}</Text>
+        </View>
 
-      {view.tickets.length > 0 ? (
-        <ScrollView contentContainerStyle={styles.scroll}>
+        {view.draw !== null && (
+          <View style={styles.drawCard}>
+            <Text style={styles.drawCardLabel}>{TicketDetailMessages.DRAW_NUMBERS}</Text>
+            <View style={styles.drawBallRow}>
+              <BallRow numbers={view.draw.numbers} size={styles.drawBallSize} gap={3} />
+              <Text style={styles.bonusMark}>+</Text>
+              <Ball value={view.draw.bonus} size={styles.drawBallSize} />
+            </View>
+          </View>
+        )}
+        {view.errorMessage !== null && <Text style={styles.errorText}>{view.errorMessage}</Text>}
+
+        {view.tickets.length > 0 ? (
           <TicketGameList
             tickets={view.tickets}
             draw={view.draw}
             status={view.status}
             onOpenTicket={view.onOpenTicket}
           />
-        </ScrollView>
-      ) : (
-        <View style={styles.emptyBox}>
-          <Text style={styles.emptyText}>{HistoryMessages.EMPTY}</Text>
-        </View>
-      )}
+        ) : (
+          view.isReady && <Text style={styles.emptyText}>{CurrentTicketsMessages.NO_TICKET}</Text>
+        )}
+      </ScrollView>
 
       <AdBanner />
     </SafeAreaView>
