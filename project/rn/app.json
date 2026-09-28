@@ -11,7 +11,7 @@
       "bundleIdentifier": "com.example.lottolog",
       "supportsTablet": false,
       "infoPlist": {
-        "NSCameraUsageDescription": "로또 용지의 QR 코드를 스캔해 티켓을 등록합니다.",
+        "NSCameraUsageDescription": "로또 용지의 QR 코드를 스캔해 용지를 등록합니다.",
         "NSUserTrackingUsageDescription": "관련성 높은 광고를 보여주기 위해 사용됩니다."
       }
     },
@@ -41,7 +41,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "로또 용지의 QR 코드를 스캔해 티켓을 등록합니다."
+          "cameraPermission": "로또 용지의 QR 코드를 스캔해 용지를 등록합니다."
         }
       ],
       [
