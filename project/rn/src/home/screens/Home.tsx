@@ -9,6 +9,7 @@ import { TicketGameList } from '../components/TicketGameList';
 import { EmptyTicketArt } from '../components/EmptyTicketArt';
 import { CheckingSpinner } from '../components/CheckingSpinner';
 import { Celebration } from '../../draw/components/Celebration';
+import { DrawAlertCard } from '../../draw/components/DrawAlertCard';
 import { AdBanner } from '../../ads/AdBanner';
 import { RoundCheckStatus } from '../../common/enums/lotto';
 import { DrawResultMessages } from '../../draw/enums/messages';
@@ -61,6 +62,16 @@ export default function HomeScreen(): React.ReactElement {
           )}
 
           {view.isReady && view.isEmpty && <EmptyTicketArt />}
+
+          {view.isReady && (
+            <DrawAlertCard
+              permission={view.drawAlert.permission}
+              isVisible={view.drawAlert.isRequestVisible}
+              onAllow={view.drawAlert.onAllow}
+              onDismiss={view.drawAlert.onDismiss}
+              onOpenSettings={view.drawAlert.onOpenSettings}
+            />
+          )}
 
           {view.currentTickets.length > 0 && (
             <>

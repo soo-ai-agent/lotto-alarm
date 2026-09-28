@@ -27,6 +27,7 @@ SQLite 대역은 jest(`moduleNameMapper`).
 | `expo-camera` | 브라우저에 카메라·용지가 없다 | 두 경로: ① 기본은 `window.__scanQr(문자열)` 주입 ② "카메라로 실제 QR 인식" 시나리오는 **진짜 QR 이미지를 카메라에 물려 광학 인식**한다 (아래) |
 | `expo-haptics` | 웹에 햅틱이 없다 | 호출 시점을 기록해 "당첨 확인 순간 1회" 를 확인 |
 | `react-native-google-mobile-ads` | 웹 미지원 | 지면 자리만 그린다 |
+| `expo-notifications` | 웹에 로컬 알림 예약이 없다 | 권한은 늘 허용, 예약은 메모리에만 — 켜기·끄기 흐름만 확인. 실제 예약은 iOS 시뮬레이터 알림 저장소로 확인 |
 | `expo-sqlite` | apple·android 전용 | **대역이 진짜 SQLite 다.** 스키마는 앱이 만든 것을 그대로 쓰고, 시나리오는 그 위에 `INSERT` 로 심는다 (`seedSql`) |
 
 회차 조회는 Playwright 가 가로채 동행복권 응답 형식(`drwNo`·`bnusNo`…)으로 돌려준다.

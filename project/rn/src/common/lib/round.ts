@@ -28,6 +28,12 @@ export function isSellableRound(round: number, now: Date = new Date()): boolean 
   return round >= 1 && round <= currentRound(now);
 }
 
+/**
+ * 추첨 결과 알림을 띄울 KST 시각. 추첨(토 20:35)이 끝나고 결과가 올라올 여유를 둔다.
+ * weekday 는 1 = 일요일인 expo-notifications 규약을 따른다.
+ */
+export const DRAW_ALERT_TIME = { weekday: 7, hour: 20, minute: 45 } as const;
+
 export function latestDrawnRound(now: Date = new Date()): number {
   const round = currentRound(now);
   return isDrawn(round, now) ? round : round - 1;

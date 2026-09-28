@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { useTicketStore } from '../../ticket/hooks/useTicketStore';
 import { useDrawCheck } from '../../draw/hooks/useDrawCheck';
+import { useDrawAlert, type DrawAlertView } from '../../draw/hooks/useDrawAlert';
 import {
   currentRound,
   formatDrawDateTime,
@@ -41,6 +42,8 @@ export interface HomeView {
   inlineErrorMessage: string | null;
   /** 방금 판정한 회차에서 당첨이 나온 경우에만 있다 */
   celebration: Celebration | null;
+  /** 추첨 결과 알림 권한·예약 상태 */
+  drawAlert: DrawAlertView;
   isRefreshing: boolean;
   onRefresh: () => void;
   onRetry: () => void;
@@ -55,6 +58,7 @@ export function useHome(): HomeView {
   const navigation = useNavigation<StackNavigation>();
   const ticketStore = useTicketStore();
   const drawCheck = useDrawCheck();
+  const drawAlert = useDrawAlert();
   const [isReady, setIsReady] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   /** 값 자체는 쓰지 않는다 — 초가 바뀔 때 카운트다운을 다시 그리려고 둔다 */
@@ -112,6 +116,7 @@ export function useHome(): HomeView {
     previousTicketCount: ticketStore.tickets.filter((ticket) => ticket.round !== round).length,
     inlineErrorMessage: drawCheck.failedRounds.length > 0 ? DrawResultMessages.FETCH_FAILED : null,
     celebration: drawCheck.celebration,
+    drawAlert,
     isRefreshing,
     onRefresh: () => void refresh(),
     onRetry: () => void runCheck(),

@@ -3,6 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import * as SplashScreen from 'expo-splash-screen';
 import * as Linking from 'expo-linking';
+import * as Notifications from 'expo-notifications';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { preloadInterstitial } from '../ads/interstitial';
 import { Route } from '../common/enums/routes';
@@ -21,6 +22,16 @@ import Unavailable from '../draw/screens/Unavailable';
 // 진입 판정이 끝날 때까지 스플래시를 유지한다 (useBootstrap 에서 숨긴다)
 void SplashScreen.preventAutoHideAsync();
 preloadInterstitial();
+
+// 앱을 보고 있는 중에 예약 알림이 와도 배너로 띄운다
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: false,
+    shouldSetBadge: false,
+  }),
+});
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
