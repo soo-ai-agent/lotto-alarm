@@ -51,8 +51,7 @@
           "iosAppId": "ca-app-pub-3940256099942544~1458002511"
         }
       ],
-      "expo-sqlite",
-      "./plugins/withFmtConstevalFix"
+      "expo-sqlite"
     ],
     "web": {
       "bundler": "metro",
