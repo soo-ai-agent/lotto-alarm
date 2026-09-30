@@ -265,13 +265,19 @@ async function main() {
   const server = await serve();
   const browser = await chromium.launch({ executablePath: CHROMIUM });
 
-  // 1. 첫 실행 — 온보딩 2장을 거쳐 홈으로
+  // 1. 첫 실행 — 온보딩 4장을 거쳐 홈으로. 단계 수는 ONBOARDING_STEPS 에서 파생되므로 STEP 표시로 확인한다
   await scenario(browser, '첫 실행 온보딩', { onboarded: false }, async (page, capture) => {
-    await expectVisible(page, ['STEP 1 / 2', '한 번 스캔해 두면', '건너뛰기']);
+    await expectVisible(page, ['STEP 1 / 4', '용지 QR을', '건너뛰기']);
     await capture('onboarding-1');
     await tap(page, '다음');
-    await expectVisible(page, ['STEP 2 / 2', '기록은 이 기기에만', '로그인·회원가입 없음']);
+    await expectVisible(page, ['STEP 2 / 4', '결과가 채워져 있어요']);
     await capture('onboarding-2');
+    await tap(page, '다음');
+    await expectVisible(page, ['STEP 3 / 4', '그대로 남습니다']);
+    await capture('onboarding-3');
+    await tap(page, '다음');
+    await expectVisible(page, ['STEP 4 / 4', '기록은 이 기기에만', '로그인·회원가입 없음']);
+    await capture('onboarding-4');
     await tap(page, '시작하기');
     await expectVisible(page, ['등록된 용지가', '첫 용지 스캔하기']);
   });
@@ -628,7 +634,13 @@ function report() {
   process.exit(failed.length === 0 ? 0 : 1);
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+// 온보딩 캡처 스크립트(scripts/make-onboarding-shots.js)가 같은 대역·시드로 화면을 띄우려고 이 헬퍼를 가져다 쓴다.
+// 하네스를 복사하지 않아야 대역 응답 형식이 한 곳에서만 바뀐다.
+module.exports = { DRAWS, NUMBERS, BEFORE_DRAW, AFTER_DRAW, QR_TWO_GAMES, ticket, serve, openApp, expectVisible, tap, tapExact, settle, PHONE, DIST_DIR };
+
+if (require.main === module) {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}
