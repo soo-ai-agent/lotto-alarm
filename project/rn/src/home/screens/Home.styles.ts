@@ -11,7 +11,7 @@ const TOUCH_TARGET_SIZE = 44;
  */
 const GEAR_GLYPH_SCALE = 1.5;
 
-/** 빈 화면 용지 그림 속 공 — 스플래시에서 튀는 공(26)과 같은 크기 */
+/** 빈 화면 용지 그림 속 공 */
 const EMPTY_ART_BALL_SIZE = 26;
 
 export const homeStyles = (theme: Theme) => ({
