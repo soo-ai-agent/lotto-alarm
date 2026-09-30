@@ -1,4 +1,4 @@
-import { palette, radius, space, ballSize, type as typeScale } from '../../common/design/tokens';
+import { palette, radius, space, type as typeScale } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 /** 원 지름 — 안의 톱니가 옆 글자 높이만큼 커도 여백이 남는 크기 */
@@ -7,19 +7,29 @@ const SETTINGS_BUTTON_SIZE = 40;
 const TOUCH_TARGET_SIZE = 44;
 /**
  * ⚙︎ 글리프는 글자 칸의 65% 만 그린다(실측 17pt 에서 29px vs 한글 45px).
- * 옆 '지난 회차 결과' 글자 높이와 맞추려면 글자 크기를 그만큼 키워야 한다.
+ * 옆 앱 이름 글자 높이와 맞추려면 글자 크기를 그만큼 키워야 한다.
  */
 const GEAR_GLYPH_SCALE = 1.5;
+/** 앱 이름 앞 로고 그림(assets/logo-mark.png) — 그림 파일과 같은 비율 */
+const LOGO_MARK_WIDTH = 40;
+const LOGO_MARK_HEIGHT = 36;
+
+/** 빈 화면 용지 그림 속 공 — 스플래시에서 튀는 공(26)과 같은 크기 */
+const EMPTY_ART_BALL_SIZE = 26;
 
 export const homeStyles = (theme: Theme) => ({
   screen: { flex: 1, backgroundColor: theme.bg },
-  /** 지난 회차 줄이 없을 때 설정 버튼만 그 줄과 같은 자리에 둔다 */
-  settingsOnlyRow: {
+  /** 왼쪽 로고, 오른쪽 설정 버튼 */
+  header: {
     flexDirection: 'row' as const,
-    justifyContent: 'flex-end' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
     paddingHorizontal: space.xl,
     paddingTop: space.xl + 4,
   },
+  logo: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space.sm },
+  logoMark: { width: LOGO_MARK_WIDTH, height: LOGO_MARK_HEIGHT },
+  logoName: { ...typeScale.section, fontSize: 21, fontWeight: '800' as const, color: theme.ink },
   /** QR 스캔 버튼과 같은 색의 원 */
   settingsButton: {
     width: SETTINGS_BUTTON_SIZE,
@@ -29,31 +39,15 @@ export const homeStyles = (theme: Theme) => ({
     justifyContent: 'center' as const,
     backgroundColor: palette.brand,
   },
-  /** 톱니는 옆 '지난 회차 결과' 글자와 같은 높이 — 글자 크기 설정도 같이 따른다 */
-  settingsIcon: { fontSize: typeScale.label.fontSize * GEAR_GLYPH_SCALE, color: palette.onBrand },
+  /** 톱니는 옆 로고 글자와 같은 높이 — 글자 크기 설정도 같이 따른다 */
+  settingsIcon: { fontSize: typeScale.section.fontSize * GEAR_GLYPH_SCALE, color: palette.onBrand },
   settingsHitSlop: (TOUCH_TARGET_SIZE - SETTINGS_BUTTON_SIZE) / 2,
   scroll: { paddingBottom: space.xl },
   scrollEmpty: { flexGrow: 1, paddingBottom: space.xl },
   hero: { paddingHorizontal: space.xl, paddingTop: space.xl + 4 },
-  sectionLabelRow: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'space-between' as const,
-    marginBottom: space.sm,
-  },
-  sectionLabel: { ...typeScale.label, color: theme.sub },
   currentLabel: { ...typeScale.label, color: palette.brand },
   headline: { ...typeScale.headline, color: theme.ink },
   subline: { fontSize: 17, color: theme.sub, marginTop: space.sm },
-  heroBallRow: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    gap: 4,
-    marginTop: space.lg,
-    paddingBottom: space.xl,
-    marginHorizontal: -space.sm,
-  },
-  bonusMark: { color: theme.chevron, fontSize: 17 },
   moreGamesButton: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
@@ -67,7 +61,6 @@ export const homeStyles = (theme: Theme) => ({
   },
   moreGamesLabel: { ...typeScale.body, fontWeight: '700' as const, color: theme.secondaryInk },
   moreGamesChevron: { fontSize: 18, color: theme.sub },
-  band: { height: 10, backgroundColor: theme.band },
   currentHeader: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
@@ -156,23 +149,30 @@ export const homeStyles = (theme: Theme) => ({
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
     paddingHorizontal: 40,
+    /** 작은 화면에서도 위 안내 문장과 붙지 않게 */
+    paddingTop: space.xl,
     paddingBottom: 150,
   },
   emptyArt: {
-    width: 150,
-    height: 96,
+    width: 220,
+    height: 128,
     borderWidth: 2,
     borderStyle: 'dashed' as const,
     borderColor: theme.chevron,
-    borderRadius: 14,
+    borderRadius: 16,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
-    gap: space.sm,
+    gap: space.md,
     marginBottom: space.xl - 4,
   },
-  emptyArtBallRow: { flexDirection: 'row' as const, gap: 5 },
-  emptyArtBall: (color: string) => ({ width: 14, height: 14, borderRadius: 7, backgroundColor: color }),
-  emptyArtBar: { width: 64, height: 5, borderRadius: 3, backgroundColor: theme.band },
+  emptyArtBallRow: { flexDirection: 'row' as const, gap: 7 },
+  emptyArtBall: (color: string) => ({
+    width: EMPTY_ART_BALL_SIZE,
+    height: EMPTY_ART_BALL_SIZE,
+    borderRadius: EMPTY_ART_BALL_SIZE / 2,
+    backgroundColor: color,
+  }),
+  emptyArtBar: { width: 96, height: 7, borderRadius: 4, backgroundColor: theme.band },
   ctaWrap: { paddingHorizontal: space.xl, paddingVertical: space.md },
   cta: {
     alignItems: 'center' as const,
@@ -182,5 +182,4 @@ export const homeStyles = (theme: Theme) => ({
     borderRadius: radius.lg,
   },
   ctaLabel: { fontSize: 19.5, fontWeight: '700' as const, color: palette.onBrand },
-  heroBallSize: ballSize.hero,
 });

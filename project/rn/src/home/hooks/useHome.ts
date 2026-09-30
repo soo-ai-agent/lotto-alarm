@@ -23,8 +23,6 @@ import type { Celebration, Draw, Ticket } from '../../common/types/lotto';
 export interface HomeView {
   isReady: boolean;
   isEmpty: boolean;
-  /** 상단 히어로. 판정이 끝난 지난 회차가 없으면 없음 */
-  previousDraw: { round: number; draw: Draw } | null;
   currentRoundNumber: number;
   subline: string;
   currentStatus: RoundCheckStatus;
@@ -100,7 +98,6 @@ export function useHome(): HomeView {
   return {
     isReady,
     isEmpty,
-    previousDraw: toPreviousDraw(drawCheck.draws, round),
     currentRoundNumber: round,
     subline: isEmpty ? EmptyStateMessages.NO_TICKET_BODY : formatDrawDateTime(round),
     currentStatus: status,
@@ -210,16 +207,4 @@ function toMoreGamesLabel(tickets: Ticket[]): string | null {
     return null;
   }
   return `${CurrentTicketsMessages.OPEN} (${total}게임)`;
-}
-
-function toPreviousDraw(draws: Record<number, Draw>, round: number) {
-  const previousRound = latestDrawnRound();
-  if (previousRound === round) {
-    return null;
-  }
-  const draw = draws[previousRound];
-  if (draw === undefined) {
-    return null;
-  }
-  return { round: previousRound, draw };
 }

@@ -6,7 +6,6 @@ export enum EmptyStateMessages {
 }
 
 export enum HomeMessages {
-  PREVIOUS_RESULT = '지난 회차 결과',
   CURRENT_ROUND = '이번 회차',
   OPEN_HISTORY = '이전 회차 보기',
   OPEN_SETTINGS = '설정',

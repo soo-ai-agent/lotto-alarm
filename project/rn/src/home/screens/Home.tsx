@@ -4,7 +4,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useHome } from '../hooks/useHome';
 import { useStyles } from '../../common/design/useStyles';
 import { homeStyles } from './Home.styles';
-import { PreviousDrawHero } from '../components/PreviousDrawHero';
 import { SettingsButton } from '../components/SettingsButton';
 import { TicketGameList } from '../components/TicketGameList';
 import { EmptyTicketArt } from '../components/EmptyTicketArt';
@@ -13,6 +12,7 @@ import { Celebration } from '../../draw/components/Celebration';
 import { DrawAlertCard } from '../../draw/components/DrawAlertCard';
 import { AdBanner } from '../../ads/AdBanner';
 import { RoundCheckStatus } from '../../common/enums/lotto';
+import { AppLogo } from '../components/AppLogo';
 import { DrawResultMessages } from '../../draw/enums/messages';
 import { HomeMessages } from '../enums/messages';
 
@@ -27,18 +27,10 @@ export default function HomeScreen(): React.ReactElement {
           contentContainerStyle={view.isEmpty ? styles.scrollEmpty : styles.scroll}
           refreshControl={<RefreshControl refreshing={view.isRefreshing} onRefresh={view.onRefresh} />}
         >
-          {view.previousDraw !== null ? (
-            <PreviousDrawHero
-              round={view.previousDraw.round}
-              draw={view.previousDraw.draw}
-              onOpenSettings={view.onOpenSettings}
-            />
-          ) : (
-            // 추첨 직후처럼 지난 회차 줄이 없을 때도 설정 버튼은 같은 자리에 둔다
-            <View style={styles.settingsOnlyRow}>
-              <SettingsButton onPress={view.onOpenSettings} />
-            </View>
-          )}
+          <View style={styles.header}>
+            <AppLogo />
+            <SettingsButton onPress={view.onOpenSettings} />
+          </View>
 
           <View style={styles.hero}>
             <View style={styles.currentHeader}>

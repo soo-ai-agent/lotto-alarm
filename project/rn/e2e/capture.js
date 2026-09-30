@@ -34,7 +34,7 @@ const AFTER_DRAW = new Date('2026-08-15T12:00:00Z'); // 토 21:00 KST — 1237 �
 /** 실제 용지 QR 과 같은 형식 (docs/TICKET_QR.md) — 1237회 2게임 */
 const QR_TWO_GAMES = 'http://m.dhlottery.co.kr/qr.do?method=winQr&v=1237q031117263442m010203040506';
 
-/** 1237 당첨번호에서 역산한 등수별 내 번호 */
+/** 1237 당첨번호에서 역산한 등수별 게임 번호 */
 const NUMBERS = {
   rank1: [3, 11, 17, 26, 34, 42],
   rank2: [3, 11, 17, 26, 34, 7],
@@ -276,15 +276,15 @@ async function main() {
     await expectVisible(page, ['등록된 용지가', '첫 용지 스캔하기']);
   });
 
-  // 2. 빈 상태 — 조회를 전부 막아도 전에 저장해 둔 회차로 지난 회차 당첨번호가 나온다
+  // 2. 빈 상태 — 조회를 전부 막아도 전에 저장해 둔 최근 회차가 있으면 연결 불가로 가지 않는다
   await scenario(browser, '홈 빈 상태 (조회 차단)', { draws: [1236], offlineRounds: 'all' }, async (page, capture) => {
-    await expectVisible(page, ['지난 회차 결과', '1236회 당첨번호', '등록된 용지가', '데이터는 이 기기에만 저장됩니다 · 계정 없음', '첫 용지 스캔하기']);
+    await expectVisible(page, ['로또 알리미', '등록된 용지가', '데이터는 이 기기에만 저장됩니다 · 계정 없음', '첫 용지 스캔하기']);
     if (!page.url().endsWith('/home')) throw new Error('저장된 회차가 있으면 연결 불가 화면으로 가면 안 된다');
     await capture('home-empty');
   });
 
   await scenario(browser, '홈 빈 상태 (다크)', { dark: true, draws: [1236], offlineRounds: 'all' }, async (page, capture) => {
-    await expectVisible(page, ['1236회 당첨번호', '등록된 용지가']);
+    await expectVisible(page, ['로또 알리미', '등록된 용지가']);
     await capture('home-empty-dark');
   });
 
@@ -474,7 +474,7 @@ async function main() {
       offlineRounds: 'all',
     },
     async (page, capture) => {
-      await expectVisible(page, ['결과를 확인하지 못했어요', '다시 시도', '지난 회차 결과', '내 번호']);
+      await expectVisible(page, ['결과를 확인하지 못했어요', '다시 시도', '내 번호']);
       if (!page.url().endsWith('/home')) throw new Error('일부 실패는 화면을 바꾸지 않아야 한다');
       await capture('home-inline-error');
     },
