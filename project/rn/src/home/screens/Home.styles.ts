@@ -146,9 +146,8 @@ export const homeStyles = (theme: Theme) => ({
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
     paddingHorizontal: 40,
-    /** 작은 화면에서도 위 안내 문장과 붙지 않게 */
-    paddingTop: space.xl,
-    paddingBottom: 150,
+    /** 작은 화면에서도 위 안내 문장·아래 알림 카드와 붙지 않게 */
+    paddingVertical: space.xl,
   },
   emptyArt: {
     width: 220,

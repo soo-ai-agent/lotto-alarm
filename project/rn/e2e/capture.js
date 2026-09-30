@@ -278,7 +278,7 @@ async function main() {
 
   // 2. 빈 상태 — 조회를 전부 막아도 전에 저장해 둔 최근 회차가 있으면 연결 불가로 가지 않는다
   await scenario(browser, '홈 빈 상태 (조회 차단)', { draws: [1236], offlineRounds: 'all' }, async (page, capture) => {
-    await expectVisible(page, ['로또 알리미', '등록된 용지가', '데이터는 이 기기에만 저장됩니다 · 계정 없음', '첫 용지 스캔하기']);
+    await expectVisible(page, ['로또 알리미', '등록된 용지가', '데이터는 이 기기에만 저장됩니다', '첫 용지 스캔하기']);
     if (!page.url().endsWith('/home')) throw new Error('저장된 회차가 있으면 연결 불가 화면으로 가면 안 된다');
     await capture('home-empty');
   });

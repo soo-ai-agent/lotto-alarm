@@ -1,7 +1,7 @@
 export enum EmptyStateMessages {
   NO_TICKET_TITLE = '등록된 용지가\n아직 없어요',
   NO_TICKET_BODY = '용지 QR을 스캔하면 결과가 자동으로 확인됩니다',
-  LOCAL_ONLY = '데이터는 이 기기에만 저장됩니다 · 계정 없음',
+  LOCAL_ONLY = '데이터는 이 기기에만 저장됩니다',
   ON_DEVICE_ONLY = '데이터는 이 기기에만 저장됩니다',
 }
 
