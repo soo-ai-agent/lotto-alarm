@@ -1,4 +1,4 @@
-# 행운의 로또 (React Native)
+# 로또 알리미 (React Native)
 
 로또 용지 QR을 스캔해 두면 앱을 열 때 자동으로 당첨 여부를 확인해주는 개인용 기록 앱.
 서버·로그인·계정 없음. 데이터는 기기에만 저장.
@@ -54,7 +54,7 @@ avdmanager create avd -n lotto-pixel -k "system-images;android-35;google_apis;ar
 | `settings` | 온보딩 완료·다크 모드·글자 크기 같은 단일 값 |
 
 스키마는 `src/common/api/database.ts` 한 곳에만 있다. 회차 데이터를 앱에 심어 두지 않으므로
-설치 직후에는 조회가 되어야 지난 회차를 볼 수 있다.
+설치 직후에는 조회가 되어야 판정할 수 있다.
 
 ## 문서
 - `CLAUDE.md` — 코드 규칙 (레이어, 화면 무상태, 결과 enum vs ServiceError, 메시지 enum, notify 단일 창구)

@@ -1,4 +1,4 @@
-# 행운의 로또 — Claude Code 핸드오프
+# 로또 알리미 — Claude Code 핸드오프
 
 디자인 원본: 프로젝트 루트 `로또 기록 프로토타입.dc.html` (브라우저에서 열면 모든 화면·상태가 클릭으로 동작).
 `../CLAUDE.md`(코드 규칙)와 `DESIGN_TO_RN.md`(전환 규칙)를 먼저 읽는다.
@@ -23,7 +23,7 @@ BFF 도입 시 `src/draw/api/draw.ts` 와 `src/draw/services/drawService.ts` 의
 | `src/common/design` 토큰·테마 | 완료 |
 | `src/ads` 배너·전면 | 완료 (실 광고 단위 ID만 채우면 됨) |
 | `src/app/App.tsx`·Bootstrap·Onboarding 화면 | 완료 (스플래시 유지 → 첫 실행 판정 → 온보딩) |
-| `src/home/screens/Home.tsx` 홈 | 구현됨 (`useHome`) — 지난 회차 히어로·이번 회차·빈 상태·인라인 재시도·축하 연출·배너 |
+| `src/home/screens/Home.tsx` 홈 | 구현됨 (`useHome`) — 머리줄(앱 이름·설정)·이번 회차·빈 상태·인라인 재시도·축하 연출·배너 |
 | `src/ticket/screens/` Scan·Manual·TicketDetail·History | 구현됨 (`useScan`·`useManualEntry`·`useTicketDetail`·`useHistory`) |
 | `src/draw/screens/Unavailable.tsx` 연결 불가 | 구현됨 (`useUnavailable`) |
 
@@ -40,18 +40,16 @@ BFF 도입 시 `src/draw/api/draw.ts` 와 `src/draw/services/drawService.ts` 의
 `src/api/onboardingStorage.ts` 에 저장된다.
 
 ### `src/home/screens/Home.tsx` — 홈 (`useHome`)
-- 상단: "지난 회차 결과" 라벨 + `{round}회 당첨번호` + 추첨일 + 번호 6개 + 보너스
-- 밴드(`theme.band`, 높이 10)로 구분
-- '지난 회차 결과' 줄 오른쪽: 설정(⚙︎) 버튼 — 그 줄이 없을 때도 같은 자리에 둔다
-- 하단: "이번 회차"(브랜드색) + 상태 칩(`statusLabel`) + 우측 "이전 회차 보기 ›"
+- 맨 위 머리줄: 왼쪽 로고(`AppLogo` — 로고 원본 `logo.png` 에서 종 + 6번 공만 잘라 낸 `assets/logo-mark.png` + 앱 이름), 오른쪽 설정(⚙︎) 버튼
+- 그 아래: "이번 회차"(브랜드색) + 상태 칩(`statusLabel`) + 우측 "이전 회차 보기 ›"
 - 티켓이 있으면 `headline` + "내 번호" 게임 목록, 없으면 미등록 헤드라인
 - 티켓이 하나도 없으면(`isEmpty`) 용지 일러스트 + 저장 안내, CTA 는 "첫 티켓 스캔하기"
 - 추첨 전에는 `daysUntilDraw` 로 "N일 남았어요", 판정 중에는 서브라인 옆 `CheckingSpinner`
 - `onRefresh` 로 당겨서 새로고침, `inlineErrorMessage` 는 인라인 배너 + `onRetry`
 - 판정 직후 당첨이면 `Celebration` 오버레이 (등수별 강도) — 화면을 눌러 닫는다
 - 하단 고정: QR 스캔 CTA + `AdBanner`
-- 티켓이 없어도 최근 추첨 회차는 조회한다 (`latestDrawnRound`) — 빈 상태에도 히어로가 보인다
-- 한 번 조회한 회차는 내장 DB 에 남아 조회가 안 되는 환경에서도 지난 회차 표시·판정이 동작한다
+- 티켓이 없어도 최근 추첨 회차는 조회한다 (`latestDrawnRound`) — 조회가 막혀도 저장된 최근 회차가 있으면 연결 불가로 가지 않는다
+- 한 번 조회한 회차는 내장 DB 에 남아 조회가 안 되는 환경에서도 판정이 동작한다
 
 ### `src/ticket/screens/Scan.tsx`
 `expo-camera` `CameraView`(QR만) → `inspectQr`(저장하지 않고 읽기만) → 결과 enum 분기.

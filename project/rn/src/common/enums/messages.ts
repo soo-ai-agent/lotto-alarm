@@ -1,5 +1,5 @@
 export enum AppMessages {
-  NAME = '행운의 로또',
+  NAME = '로또 알리미',
 }
 
 export enum CommonMessages {
