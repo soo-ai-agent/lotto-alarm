@@ -442,6 +442,16 @@ async function main() {
       await expectVisible(page, ['이전 회차', '2026년 8월', '1236회']);
       await capture('history');
 
+      // 용지를 등록한 회차만 거른다 — 칩을 누르면 등록 없는 회차가 목록에서 빠진다
+      await tap(page, '내 용지 1');
+      await expectVisible(page, ['1236회']);
+      if ((await page.getByText('1235회', { exact: true }).count()) > 0) {
+        throw new Error('내 용지 필터에 용지 없는 회차가 남아 있으면 안 된다');
+      }
+      await capture('history-filtered');
+      await tap(page, '전체');
+      await expectVisible(page, ['1235회']);
+
       // 용지를 산 회차 — 위에 당첨번호, 아래에 내 용지와 판정
       await tapExact(page, '1236회');
       await expectVisible(page, ['1236회 내 번호', '당첨번호', '5등', '5,000원']);

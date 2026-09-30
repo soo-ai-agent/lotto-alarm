@@ -30,6 +30,13 @@ export enum CurrentTicketsMessages {
 export enum HistoryMessages {
   TITLE = '이전 회차',
   EMPTY = '지난 회차 기록이 없어요',
+  /** 용지를 등록한 회차만 골랐는데 하나도 없을 때 */
+  EMPTY_WITH_TICKET = '용지를 등록한 지난 회차가 없어요',
+}
+
+export enum HistoryFilterMessages {
+  ALL = '전체',
+  WITH_TICKET = '내 용지',
 }
 
 export enum ScanSheetMessages {

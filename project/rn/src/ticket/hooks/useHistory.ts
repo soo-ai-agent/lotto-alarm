@@ -6,6 +6,7 @@ import { currentRound, formatDrawDate, formatMonthKey } from '../../common/lib/r
 import { formatWon, isHighlightRank, judgeTickets } from '../../common/lib/lottoRules';
 import { listHistoryRounds } from '../lib/roundList';
 import { Rank } from '../../common/enums/lotto';
+import { HistoryFilter } from '../enums/history';
 import { DrawResultMessages } from '../../draw/enums/messages';
 import { toListState, type ListState } from '../../common/lib/listState';
 import { Route } from '../../common/enums/routes';
@@ -19,6 +20,8 @@ export interface HistoryRow {
   summary: string;
   isHighlighted: boolean;
   hasPrize: boolean;
+  /** 이 회차에 등록한 용지가 있는지 — 화면이 카드로 도드라지게 그린다 */
+  hasTicket: boolean;
   onOpen: () => void;
 }
 
@@ -29,12 +32,17 @@ export interface HistorySection {
 
 export interface HistoryView {
   state: ListState<HistorySection>;
+  filter: HistoryFilter;
+  /** 용지를 등록한 회차 수 — 0 이면 거를 것이 없어 칩을 숨긴다 */
+  withTicketCount: number;
+  onChangeFilter: (filter: HistoryFilter) => void;
   onBack: () => void;
 }
 
 export function useHistory(): HistoryView {
   const navigation = useNavigation<StackNavigation>();
   const [sections, setSections] = useState<HistorySection[]>([]);
+  const [filter, setFilter] = useState(HistoryFilter.ALL);
 
   useEffect(() => {
     let isActive = true;
@@ -53,7 +61,42 @@ export function useHistory(): HistoryView {
     };
   }, [navigation]);
 
-  return { state: toListState(sections), onBack: () => navigation.goBack() };
+  const shown = filter === HistoryFilter.ALL ? sections : onlyWithTicket(sections);
+  return {
+    state: toListState(shown),
+    filter,
+    withTicketCount: countWithTicket(sections),
+    onChangeFilter: setFilter,
+    onBack: () => navigation.goBack(),
+  };
+}
+
+function onlyWithTicket(sections: HistorySection[]): HistorySection[] {
+  const filtered: HistorySection[] = [];
+  for (const section of sections) {
+    const rows: HistoryRow[] = [];
+    for (const row of section.rows) {
+      if (row.hasTicket) {
+        rows.push(row);
+      }
+    }
+    if (rows.length > 0) {
+      filtered.push({ title: section.title, rows });
+    }
+  }
+  return filtered;
+}
+
+function countWithTicket(sections: HistorySection[]): number {
+  let count = 0;
+  for (const section of sections) {
+    for (const row of section.rows) {
+      if (row.hasTicket) {
+        count += 1;
+      }
+    }
+  }
+  return count;
 }
 
 function toSections(
@@ -88,7 +131,15 @@ function groupByRound(tickets: Ticket[]): Map<number, Ticket[]> {
 function toRow(round: number, tickets: Ticket[], draw: Draw | null, open: (round: number) => void): HistoryRow {
   if (tickets.length === 0) {
     const meta = formatDrawDate(round);
-    return { round, meta, summary: '', isHighlighted: false, hasPrize: false, onOpen: () => open(round) };
+    return {
+      round,
+      meta,
+      summary: '',
+      isHighlighted: false,
+      hasPrize: false,
+      hasTicket: false,
+      onOpen: () => open(round),
+    };
   }
   const summary = toSummary(tickets, draw);
   let gameCount = 0;
@@ -102,6 +153,7 @@ function toRow(round: number, tickets: Ticket[], draw: Draw | null, open: (round
     summary: summary.text,
     isHighlighted: summary.isHighlighted,
     hasPrize: summary.hasPrize,
+    hasTicket: true,
     onOpen: () => open(round),
   };
 }

@@ -1,4 +1,4 @@
-import { palette, space, type as typeScale } from '../../common/design/tokens';
+import { palette, radius, space, type as typeScale } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 export const historyStyles = (theme: Theme) => ({
@@ -15,13 +15,18 @@ export const historyStyles = (theme: Theme) => ({
     paddingTop: space.lg,
     paddingBottom: space.xs,
   },
-  row: {
+  /** 용지를 등록한 회차만 카드로 도드라진다 — 훑을 때 바로 눈에 띄게 */
+  row: (hasTicket: boolean) => ({
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     gap: space.md,
-    paddingHorizontal: space.xl,
+    paddingHorizontal: hasTicket ? space.md + 2 : space.xl,
     paddingVertical: space.lg - 1,
-  },
+    marginHorizontal: hasTicket ? space.xl - space.md - 2 : 0,
+    marginVertical: hasTicket ? space.xs : 0,
+    borderRadius: hasTicket ? radius.md : 0,
+    backgroundColor: hasTicket ? theme.fill : 'transparent',
+  }),
   rowMain: { flex: 1 },
   round: { fontSize: 18, fontWeight: '600' as const, color: theme.ink },
   meta: { ...typeScale.caption, color: theme.sub, marginTop: 2 },
