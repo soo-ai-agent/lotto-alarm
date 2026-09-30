@@ -56,6 +56,9 @@ export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 export const radius = { sm: 12, md: 14, lg: 16, pill: 999 } as const;
 export const ballSize = { row: 44, detail: 40, hero: 42, sheet: 38, key: 40 } as const;
 
+/** 로고 마크 그림(assets/logo-mark*.png)의 가로세로 — 크기를 바꿔도 이 비율을 지킨다 */
+export const logoMarkRatio = { width: 40, height: 36 } as const;
+
 /**
  * 앱 이름 표기에만 쓰는 서체. 아직 번들에 넣지 않아 시스템 서체로 대체된다.
  * // ponytail: 폰트 파일을 넣는 시점에 expo-font 로 올린다

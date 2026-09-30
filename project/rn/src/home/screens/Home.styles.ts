@@ -1,4 +1,4 @@
-import { palette, radius, space, type as typeScale } from '../../common/design/tokens';
+import { logoMarkRatio, palette, radius, space, type as typeScale } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 /** 원 지름 — 안의 톱니가 옆 글자 높이만큼 커도 여백이 남는 크기 */
@@ -10,9 +10,6 @@ const TOUCH_TARGET_SIZE = 44;
  * 옆 앱 이름 글자 높이와 맞추려면 글자 크기를 그만큼 키워야 한다.
  */
 const GEAR_GLYPH_SCALE = 1.5;
-/** 앱 이름 앞 로고 그림(assets/logo-mark.png) — 그림 파일과 같은 비율 */
-const LOGO_MARK_WIDTH = 40;
-const LOGO_MARK_HEIGHT = 36;
 
 /** 빈 화면 용지 그림 속 공 — 스플래시에서 튀는 공(26)과 같은 크기 */
 const EMPTY_ART_BALL_SIZE = 26;
@@ -28,7 +25,7 @@ export const homeStyles = (theme: Theme) => ({
     paddingTop: space.xl + 4,
   },
   logo: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space.sm },
-  logoMark: { width: LOGO_MARK_WIDTH, height: LOGO_MARK_HEIGHT },
+  logoMark: { width: logoMarkRatio.width, height: logoMarkRatio.height },
   logoName: { ...typeScale.section, fontSize: 21, fontWeight: '800' as const, color: theme.ink },
   /** QR 스캔 버튼과 같은 색의 원 */
   settingsButton: {
