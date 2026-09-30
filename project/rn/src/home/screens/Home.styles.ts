@@ -99,8 +99,8 @@ export const homeStyles = (theme: Theme) => ({
   },
   inlineErrorText: { ...typeScale.caption, color: theme.sub },
   inlineErrorAction: { fontSize: 14.5, fontWeight: '700' as const, color: palette.highlight },
-  myNumbersLabel: { ...typeScale.section, color: theme.ink },
-  myNumbersHeader: {
+  purchasedTicketsLabel: { ...typeScale.section, color: theme.ink },
+  purchasedTicketsHeader: {
     flexDirection: 'row' as const,
     alignItems: 'baseline' as const,
     gap: space.sm,

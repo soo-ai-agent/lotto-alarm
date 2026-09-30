@@ -299,14 +299,14 @@ async function main() {
     await capture('scan-confirm');
 
     await tap(page, '저장하기');
-    await expectVisible(page, ['이번 회차', '추첨 대기', '1237회 추첨까지', '남았어요', '내 번호', 'QR 스캔']);
+    await expectVisible(page, ['이번 회차', '추첨 대기', '1237회 추첨까지', '남았어요', '구매 용지', 'QR 스캔']);
     await capture('home-waiting');
 
     // 내장 DB — 앱을 다시 열어도 남아 있어야 한다
     const saved = await readTickets(page);
     if (saved.length !== 1 || saved[0].gameCount !== 2) throw new Error('용지가 기기에 저장되지 않았다');
     await page.goto(BASE_URL, { waitUntil: 'networkidle' }); // 앱을 껐다 켠 것과 같다
-    await expectVisible(page, ['내 번호', '1237회 추첨까지']);
+    await expectVisible(page, ['구매 용지', '1237회 추첨까지']);
     await capture('home-after-restart');
   });
 
@@ -339,7 +339,7 @@ async function main() {
     await capture('manual-ready');
 
     await tap(page, '1게임 저장하기');
-    await expectVisible(page, ['이번 회차', '내 번호']);
+    await expectVisible(page, ['이번 회차', '구매 용지']);
     await capture('home-after-manual');
   });
 
@@ -383,7 +383,7 @@ async function main() {
         const haptics = await page.evaluate(() => window.__hapticCalls || []);
         if (haptics.length !== 1) throw new Error(`햅틱은 당첨 확인 순간 한 번만 — ${haptics.length}회`);
         await tap(page, '화면을 눌러 닫기');
-        await expectVisible(page, ['이번 회차', '결과 확인됨', '내 번호']);
+        await expectVisible(page, ['이번 회차', '결과 확인됨', '구매 용지']);
         await capture(`home-judged-${item.key}`);
       },
     );
@@ -454,7 +454,7 @@ async function main() {
 
       // 용지를 산 회차 — 위에 당첨번호, 아래에 내 용지와 판정
       await tapExact(page, '1236회');
-      await expectVisible(page, ['1236회 내 번호', '당첨번호', '5등', '5,000원']);
+      await expectVisible(page, ['1236회', '당첨번호', '5등', '5,000원']);
       await capture('history-round-with-ticket');
     },
   );
@@ -484,7 +484,7 @@ async function main() {
       offlineRounds: 'all',
     },
     async (page, capture) => {
-      await expectVisible(page, ['결과를 확인하지 못했어요', '다시 시도', '내 번호']);
+      await expectVisible(page, ['결과를 확인하지 못했어요', '다시 시도', '구매 용지']);
       if (!page.url().endsWith('/home')) throw new Error('일부 실패는 화면을 바꾸지 않아야 한다');
       await capture('home-inline-error');
     },
@@ -496,10 +496,10 @@ async function main() {
     '연결 불가 화면',
     { tickets: [ticket(1237, [NUMBERS.rank5])], time: AFTER_DRAW, offlineRounds: 'all' },
     async (page, capture) => {
-      await expectVisible(page, ['결과를 불러오지 못했어요', '다시 시도', '내 번호만 보기', '등록한 용지는 기기에 그대로 있습니다']);
+      await expectVisible(page, ['결과를 불러오지 못했어요', '다시 시도', '구매 용지만 보기', '등록한 용지는 기기에 그대로 있습니다']);
       await capture('unavailable');
-      await tap(page, '내 번호만 보기');
-      await expectVisible(page, ['이번 회차', '내 번호']);
+      await tap(page, '구매 용지만 보기');
+      await expectVisible(page, ['이번 회차', '구매 용지']);
     },
   );
 
@@ -512,7 +512,7 @@ async function main() {
     // 1235 는 저장돼 있지 않다 — 상세에 들어가며 실제로 조회해야 번호가 나온다
     await tapExact(page, '1235회');
     await settle(page, 1200);
-    await expectVisible(page, ['1235회 내 번호', '당첨번호', '이 회차에 등록한 용지가 없어요']);
+    await expectVisible(page, ['1235회', '당첨번호', '이 회차에 등록한 용지가 없어요']);
     for (const number of DRAWS[1235].numbers) {
       await page.getByText(String(number), { exact: true }).locator('visible=true').first().waitFor({ timeout: 8000 });
     }
@@ -606,7 +606,7 @@ async function main() {
       await capture('scan-camera-recognized');
 
       await tap(page, '저장하기');
-      await expectVisible(page, ['내 번호', '1237회 추첨까지']);
+      await expectVisible(page, ['구매 용지', '1237회 추첨까지']);
       await capture('home-after-camera-scan');
     },
   );

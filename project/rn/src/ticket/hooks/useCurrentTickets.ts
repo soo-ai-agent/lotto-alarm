@@ -51,7 +51,7 @@ export function useCurrentTickets(): CurrentTicketsView {
 
   return {
     isReady,
-    title: round === currentRound() ? CurrentTicketsMessages.TITLE : `${round}회 내 번호`,
+    title: round === currentRound() ? CurrentTicketsMessages.TITLE : `${round}회`,
     round,
     drawLine: formatDrawDateTime(round),
     tickets,

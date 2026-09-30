@@ -71,8 +71,8 @@ export default function HomeScreen(): React.ReactElement {
 
           {view.currentTickets.length > 0 && (
             <>
-              <View style={styles.myNumbersHeader}>
-                <Text style={styles.myNumbersLabel}>{HomeMessages.MY_NUMBERS}</Text>
+              <View style={styles.purchasedTicketsHeader}>
+                <Text style={styles.purchasedTicketsLabel}>{HomeMessages.PURCHASED_TICKETS}</Text>
                 {view.currentTicketCountLabel !== null && (
                   <Text style={styles.ticketCount}>{view.currentTicketCountLabel}</Text>
                 )}

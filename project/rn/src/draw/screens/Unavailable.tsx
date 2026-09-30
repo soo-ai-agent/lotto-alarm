@@ -30,7 +30,7 @@ export default function UnavailableScreen(): React.ReactElement {
             <Text style={styles.retryLabel}>{ConnectionMessages.RETRY}</Text>
           </Pressable>
           <Pressable onPress={view.onShowMyNumbers} style={styles.secondaryButton}>
-            <Text style={styles.secondaryLabel}>{ConnectionMessages.SHOW_MY_NUMBERS}</Text>
+            <Text style={styles.secondaryLabel}>{ConnectionMessages.SHOW_TICKETS}</Text>
           </Pressable>
         </View>
 

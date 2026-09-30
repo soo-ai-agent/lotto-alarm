@@ -21,9 +21,9 @@ export enum CameraResultMessages {
 }
 
 export enum CurrentTicketsMessages {
-  TITLE = '이번 회차 내 번호',
+  TITLE = '이번 회차 구매 용지',
   /** 홈에서 접힌 게임을 펼치는 버튼. 뒤에 게임 수가 붙는다 */
-  OPEN = '내 번호 전체 보기',
+  OPEN = '구매 용지 전체 보기',
   NO_TICKET = '이 회차에 등록한 용지가 없어요',
 }
 
@@ -59,6 +59,8 @@ export enum TicketSourceMessages {
 
 export enum TicketDetailMessages {
   DRAW_NUMBERS = '당첨번호',
+  /** 뒤에 게임 수가 붙는다 */
+  MY_GAMES = '내 게임',
   DELETE = '이 용지 삭제',
   DELETE_TITLE = '이 용지를 삭제할까요?',
   DELETE_BODY = '삭제하면 되돌릴 수 없어요',

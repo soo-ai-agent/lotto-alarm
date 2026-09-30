@@ -42,7 +42,7 @@ BFF 도입 시 `src/draw/api/draw.ts` 와 `src/draw/services/drawService.ts` 의
 ### `src/home/screens/Home.tsx` — 홈 (`useHome`)
 - 맨 위 머리줄: 왼쪽 로고(`AppLogo` — 로고 원본 `logo.png` 에서 종 + 6번 공만 잘라 낸 `assets/logo-mark.png` + 앱 이름), 오른쪽 설정(⚙︎) 버튼
 - 그 아래: "이번 회차"(브랜드색) + 상태 칩(`statusLabel`) + 우측 "이전 회차 보기 ›"
-- 티켓이 있으면 `headline` + "내 번호" 게임 목록, 없으면 미등록 헤드라인
+- 티켓이 있으면 `headline` + "구매 용지" 게임 목록, 없으면 미등록 헤드라인
 - 티켓이 하나도 없으면(`isEmpty`) 용지 일러스트 + 저장 안내, CTA 는 "첫 티켓 스캔하기"
 - 추첨 전에는 `daysUntilDraw` 로 "N일 남았어요", 판정 중에는 서브라인 옆 `CheckingSpinner`
 - `onRefresh` 로 당겨서 새로고침, `inlineErrorMessage` 는 인라인 배너 + `onRetry`
@@ -72,7 +72,7 @@ BFF 도입 시 `src/draw/api/draw.ts` 와 `src/draw/services/drawService.ts` 의
 가장 최근 추첨 회차조차 모르는 채로 조회가 전부 실패했을 때(`CheckPendingResult.ALL_FAILED`)만
 `useHome` 이 `push` 한다 — 내장 데이터로 아는 회차가 있으면 여기까지 오지 않는다. 일부 회차만 실패하면 홈이 인라인으로 처리하고 여기까지 오지 않는다.
 "다시 시도" 는 이 화면에서 직접 재조회하고, 한 회차라도 채워지면 `/home` 으로 `replace` 한다.
-"내 번호만 보기"·뒤로가기는 `back()` — 홈의 인라인 재시도 상태로 돌아간다.
+"구매 용지만 보기"·뒤로가기는 `back()` — 홈의 인라인 재시도 상태로 돌아간다.
 
 ### `src/ticket/screens/History.tsx`
 `formatMonthKey` 로 월별 섹션. 이번 회차는 제외. 행: 회차 / 추첨일·게임 수 / 결과 요약 / ›

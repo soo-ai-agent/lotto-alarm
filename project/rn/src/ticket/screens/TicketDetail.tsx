@@ -39,7 +39,7 @@ export default function TicketDetailScreen(): React.ReactElement {
             </View>
           )}
 
-          <Text style={styles.sectionLabel}>내 게임 {view.rows.length}개</Text>
+          <Text style={styles.sectionLabel}>{`${TicketDetailMessages.MY_GAMES} ${view.rows.length}개`}</Text>
           <View style={styles.gameList}>
             {view.rows.map((row) => (
               <View key={row.game.label} style={styles.gameRow}>
