@@ -8,6 +8,8 @@ import { Ball, BallRow } from '../../common/components/Ball';
 import { GameResult } from '../../draw/components/GameResult';
 import { AdBanner } from '../../ads/AdBanner';
 import { TicketDetailMessages } from '../enums/messages';
+import { TicketDetailLineMessages } from '../enums/messages';
+import { fillMessage } from '../../common/lib/fillMessage';
 
 export default function TicketDetailScreen(): React.ReactElement {
   const view = useTicketDetail();
@@ -39,7 +41,12 @@ export default function TicketDetailScreen(): React.ReactElement {
             </View>
           )}
 
-          <Text style={styles.sectionLabel}>{`${TicketDetailMessages.MY_GAMES} ${view.rows.length}개`}</Text>
+          <Text style={styles.sectionLabel}>
+            {fillMessage(TicketDetailLineMessages.MY_GAMES_COUNT, {
+              label: TicketDetailMessages.MY_GAMES,
+              count: String(view.rows.length),
+            })}
+          </Text>
           <View style={styles.gameList}>
             {view.rows.map((row) => (
               <View key={row.game.label} style={styles.gameRow}>

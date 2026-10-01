@@ -7,6 +7,7 @@ export enum DrawResultMessages {
   DONE = '결과 확인됨',
   NOT_REGISTERED = '미등록',
   NO_MATCH = '낙첨',
+  RANK = '{rank}등',
 }
 
 export enum DrawAlertMessages {
@@ -30,6 +31,9 @@ export enum ConnectionMessages {
 
 export enum CelebrationMessages {
   WON = '당첨됐어요',
+  RANK_WON = '{rank}등 당첨',
+  RANK_ONLY = '{rank}등',
+  ROUND_GUIDE = '{round}회 · {guide}',
   CHECK_AT_STORE = '당첨금은 판매점·은행에서 확인하세요',
   RECORDED = '기록에 남겼어요',
   DISMISS = '화면을 눌러 닫기',

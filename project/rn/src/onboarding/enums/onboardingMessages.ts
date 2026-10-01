@@ -1,5 +1,10 @@
 import { OnboardingStep } from './onboarding';
 
+/** 진행 표시 — `{…}` 는 fillMessage 가 채운다 */
+export enum OnboardingStepMessages {
+  PROGRESS = 'STEP {current} / {total}',
+}
+
 export enum OnboardingMessages {
   SKIP = '건너뛰기',
   NEXT = '다음',

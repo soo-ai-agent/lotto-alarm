@@ -20,6 +20,11 @@ export enum CameraResultMessages {
   RAW_CODE_TITLE = '읽은 값',
 }
 
+/** 지난 회차를 열었을 때의 제목 */
+export enum CurrentTicketsTitleMessages {
+  PAST_ROUND = '{round}회',
+}
+
 export enum CurrentTicketsMessages {
   TITLE = '이번 회차 구매 용지',
   /** 홈에서 접힌 게임을 펼치는 버튼. 뒤에 게임 수가 붙는다 */
@@ -35,9 +40,28 @@ export enum HistoryMessages {
   LOAD_FAILED = '회차 기록을 불러오지 못했어요',
 }
 
+/** 회차 목록 한 줄. `{…}` 는 fillMessage 가 채운다 */
+/** 한 회차에 용지가 여러 장일 때의 묶음 제목 */
+export enum TicketBlockMessages {
+  TICKET_INDEX = '용지 {index}',
+}
+
+export enum HistoryRowMessages {
+  META = '{drawDate}{ticketCount} · {gameCount}게임',
+  TICKET_COUNT = ' · {count}장',
+  RANK_WON = '{rank}등 당첨',
+}
+
 export enum HistoryFilterMessages {
   ALL = '전체',
   WITH_TICKET = '내 용지',
+}
+
+/** 스캔 확인 시트 문장 */
+export enum ScanConfirmMessages {
+  TITLE = '{round}회 용지를 저장할까요?',
+  META = '{gameCount}게임 · {price} · 추첨일 {drawDate} (토)',
+  DUPLICATED_META = '{round}회 · {registeredDate}에 등록했습니다',
 }
 
 export enum ScanSheetMessages {
@@ -45,6 +69,13 @@ export enum ScanSheetMessages {
   SAVE = '저장하기',
   OPEN_EXISTING = '기존 용지 보기',
   CLOSE = '닫기',
+}
+
+/** 수동 입력 화면의 값이 섞인 문장 */
+export enum ManualEntryLineMessages {
+  SUBLINE = '{drawDate} (토) 추첨 · 게임당 번호 {numbersPerGame}개',
+  SAVE = '{gameCount}게임 저장하기',
+  NEED_MORE = '번호 {remaining}개 더 선택해 주세요',
 }
 
 export enum ManualEntryMessages {
@@ -56,6 +87,15 @@ export enum ManualEntryMessages {
 export enum TicketSourceMessages {
   QR = '용지 QR 스캔',
   MANUAL = '번호 직접 입력',
+}
+
+/** 용지 상세 문장 */
+export enum TicketDetailLineMessages {
+  MY_GAMES_COUNT = '{label} {count}개',
+  ROUND_LINE = '{round}회 · {drawDate} 추첨',
+  REGISTERED_LINE = '{registeredDate} 등록 · {source}',
+  WON_AMOUNT = '{amount} 당첨됐어요',
+  WON_RANK = '{rank}등 당첨됐어요',
 }
 
 export enum TicketDetailMessages {

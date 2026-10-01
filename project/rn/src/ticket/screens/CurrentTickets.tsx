@@ -8,6 +8,8 @@ import { TicketGameList } from '../../home/components/TicketGameList';
 import { CurrentTicketsMessages, TicketDetailMessages } from '../enums/messages';
 import { currentTicketsStyles } from './CurrentTickets.styles';
 import { AdBanner } from '../../ads/AdBanner';
+import { CurrentTicketsTitleMessages } from '../enums/messages';
+import { fillMessage } from '../../common/lib/fillMessage';
 
 export default function CurrentTicketsScreen(): React.ReactElement {
   const view = useCurrentTickets();
@@ -24,7 +26,9 @@ export default function CurrentTicketsScreen(): React.ReactElement {
 
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.header}>
-          <Text style={styles.roundLine}>{`${view.round}회`}</Text>
+          <Text style={styles.roundLine}>
+            {fillMessage(CurrentTicketsTitleMessages.PAST_ROUND, { round: String(view.round) })}
+          </Text>
           <Text style={styles.drawLine}>{view.drawLine}</Text>
         </View>
 

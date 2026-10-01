@@ -1,3 +1,4 @@
+import { TicketBlockMessages } from '../../ticket/enums/messages';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { BallRow } from '../../common/components/Ball';
@@ -7,6 +8,7 @@ import { judgeGame } from '../../common/lib/lottoRules';
 import { Rank, RoundCheckStatus } from '../../common/enums/lotto';
 import { ticketGameListStyles } from './TicketGameList.styles';
 import type { Draw, Ticket } from '../../common/types/lotto';
+import { fillMessage } from '../../common/lib/fillMessage';
 
 interface TicketGameListProps {
   tickets: Ticket[];
@@ -31,7 +33,9 @@ export function TicketGameList({
           {ticketIndex > 0 && <View style={styles.ticketDivider} />}
           <Pressable onPress={() => onOpenTicket(ticket.id)} style={styles.gameList}>
             {tickets.length > 1 && (
-              <Text style={styles.ticketHeader}>{`용지 ${ticketIndex + 1}`}</Text>
+              <Text style={styles.ticketHeader}>
+                {fillMessage(TicketBlockMessages.TICKET_INDEX, { index: String(ticketIndex + 1) })}
+              </Text>
             )}
             {ticket.games.map((game) => {
               const verdict = draw === null ? null : judgeGame(game.numbers, draw);

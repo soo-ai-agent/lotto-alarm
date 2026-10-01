@@ -4,6 +4,7 @@ import { useStyles } from '../../common/design/useStyles';
 import { formatWon, isHighlightRank, toCelebrationLevel } from '../../common/lib/lottoRules';
 import { CelebrationLevel } from '../../common/enums/lotto';
 import { CelebrationMessages } from '../enums/messages';
+import { fillMessage } from '../../common/lib/fillMessage';
 import { useEntrance } from '../hooks/useEntrance';
 import { celebrationStyles } from './Celebration.styles';
 import { ConfettiRain, ExpandingRings, FloatingBalls, GlowPulse } from './CelebrationEffects';
@@ -20,8 +21,9 @@ export function Celebration({ celebration, onDismiss }: CelebrationProps): React
   const { fade, pop } = useEntrance();
 
   const hasKnownPrize = celebration.fixedTotal > 0;
-  const rankLabel = hasKnownPrize ? `${celebration.rank}등 당첨` : CelebrationMessages.WON;
-  const amount = hasKnownPrize ? formatWon(celebration.fixedTotal) : `${celebration.rank}등`;
+  const rank = String(celebration.rank);
+  const rankLabel = hasKnownPrize ? fillMessage(CelebrationMessages.RANK_WON, { rank }) : CelebrationMessages.WON;
+  const amount = hasKnownPrize ? formatWon(celebration.fixedTotal) : fillMessage(CelebrationMessages.RANK_ONLY, { rank });
   const guide = isHighlightRank(celebration.rank)
     ? CelebrationMessages.CHECK_AT_STORE
     : CelebrationMessages.RECORDED;
@@ -41,7 +43,7 @@ export function Celebration({ celebration, onDismiss }: CelebrationProps): React
         <Animated.View style={[styles.content, { transform: [{ scale: pop }], opacity: fade }]}>
           <Text style={styles.rankLabel}>{rankLabel}</Text>
           <Text style={styles.amount}>{amount}</Text>
-          <Text style={styles.sub}>{`${celebration.round}회 · ${guide}`}</Text>
+          <Text style={styles.sub}>{fillMessage(CelebrationMessages.ROUND_GUIDE, { round: String(celebration.round), guide })}</Text>
         </Animated.View>
 
         <Text style={styles.dismiss}>{CelebrationMessages.DISMISS}</Text>

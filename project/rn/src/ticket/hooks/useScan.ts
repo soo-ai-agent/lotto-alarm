@@ -6,7 +6,8 @@ import { showInterstitialIfReady } from '../../ads/interstitial';
 import { formatWon, PRICE_PER_GAME } from '../../common/lib/lottoRules';
 import { formatDrawDate, formatRegisteredDate } from '../../common/lib/round';
 import { RegisterTicketResult } from '../../common/enums/results';
-import { CameraResultMessages, TicketResultMessages } from '../enums/messages';
+import { CameraResultMessages, ScanConfirmMessages, TicketResultMessages } from '../enums/messages';
+import { fillMessage } from '../../common/lib/fillMessage';
 import { notify } from '../../common/lib/notify';
 import { ScanSheet } from '../enums/scan';
 import { Route } from '../../common/enums/routes';
@@ -91,7 +92,8 @@ export function useScan(): ScanView {
     sheet,
     isPermissionDenied: permission !== null && !permission.granted,
     onAllowCamera: () => void requestPermission(),
-    confirmTitle: scanned === null ? '' : `${scanned.round}회 용지를 저장할까요?`,
+    confirmTitle:
+      scanned === null ? '' : fillMessage(ScanConfirmMessages.TITLE, { round: String(scanned.round) }),
     confirmMeta: scanned === null ? '' : toConfirmMeta(scanned),
     confirmGames: scanned?.games ?? [],
     duplicatedTitle: TicketResultMessages.DUPLICATED,
@@ -128,9 +130,16 @@ export function useScan(): ScanView {
 
 function toConfirmMeta(parsed: ParsedTicket): string {
   const price = formatWon(parsed.games.length * PRICE_PER_GAME);
-  return `${parsed.games.length}게임 · ${price} · 추첨일 ${formatDrawDate(parsed.round)} (토)`;
+  return fillMessage(ScanConfirmMessages.META, {
+    gameCount: String(parsed.games.length),
+    price,
+    drawDate: formatDrawDate(parsed.round),
+  });
 }
 
 function toDuplicatedMeta(ticket: Ticket): string {
-  return `${ticket.round}회 · ${formatRegisteredDate(ticket.registeredAt)}에 등록했습니다`;
+  return fillMessage(ScanConfirmMessages.DUPLICATED_META, {
+    round: String(ticket.round),
+    registeredDate: formatRegisteredDate(ticket.registeredAt),
+  });
 }

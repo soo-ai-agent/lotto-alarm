@@ -10,11 +10,12 @@ import {
   timeUntilDraw,
 } from '../../common/lib/round';
 import { formatWon, judgeTickets } from '../../common/lib/lottoRules';
+import { fillMessage } from '../../common/lib/fillMessage';
 import { countGames, HOME_GAME_LIMIT, toHomeTickets } from '../lib/homeTickets';
 import { Rank, RoundCheckStatus } from '../../common/enums/lotto';
 import { CheckPendingResult } from '../../common/enums/results';
 import { DrawResultMessages } from '../../draw/enums/messages';
-import { EmptyStateMessages, HomeMessages } from '../enums/messages';
+import { EmptyStateMessages, HeadlineMessages, HomeMessages, PurchasedTicketsMessages } from '../enums/messages';
 import { CurrentTicketsMessages } from '../../ticket/enums/messages';
 import { Route } from '../../common/enums/routes';
 import type { StackNavigation } from '../../common/types/navigation';
@@ -105,7 +106,10 @@ export function useHome(): HomeView {
     headline: toHeadline({ round, tickets: currentTickets, draw: currentDraw, status, isEmpty }),
     scanCtaLabel: isEmpty ? HomeMessages.FIRST_SCAN_CTA : HomeMessages.SCAN_CTA,
     currentTickets: toHomeTickets(currentTickets),
-    currentTicketCountLabel: currentTickets.length > 1 ? `${currentTickets.length}장` : null,
+    currentTicketCountLabel:
+      currentTickets.length > 1
+        ? fillMessage(PurchasedTicketsMessages.TICKET_COUNT, { count: String(currentTickets.length) })
+        : null,
     moreGamesLabel: toMoreGamesLabel(currentTickets),
     onOpenCurrentTickets: () => navigation.navigate(Route.CURRENT_TICKETS),
     currentDraw,
@@ -159,34 +163,43 @@ function toHeadline({ round, tickets, draw, status, isEmpty }: HeadlineInput): s
     return EmptyStateMessages.NO_TICKET_TITLE;
   }
   if (tickets.length === 0) {
-    return `${round}회 용지가\n아직 없어요`;
+    return fillMessage(HeadlineMessages.NO_TICKET_IN_ROUND, { round: String(round) });
   }
   if (status === RoundCheckStatus.CHECKING) {
-    return `${round}회 결과를\n확인하고 있어요`;
+    return fillMessage(HeadlineMessages.CHECKING, { round: String(round) });
   }
   if (draw === null) {
     return toCountdownHeadline(round);
   }
   const verdict = judgeTickets(tickets, draw);
   if (verdict.bestRank === Rank.NONE) {
-    return `${round}회 결과가\n확인됐어요`;
+    return fillMessage(HeadlineMessages.CHECKED, { round: String(round) });
   }
   if (verdict.fixedTotal > 0) {
-    return `${round}회,\n${formatWon(verdict.fixedTotal)} 당첨됐어요`;
+    return fillMessage(HeadlineMessages.WON_AMOUNT, {
+      round: String(round),
+      amount: formatWon(verdict.fixedTotal),
+    });
   }
-  return `${round}회,\n${verdict.bestRank}등 당첨됐어요`;
+  return fillMessage(HeadlineMessages.WON_RANK, { round: String(round), rank: String(verdict.bestRank) });
 }
-
 
 function toCountdownHeadline(round: number): string {
   const { days, hours, minutes, seconds } = timeUntilDraw(round);
+  const left = {
+    round: String(round),
+    days: String(days),
+    hours: String(hours),
+    minutes: String(minutes),
+    seconds: String(seconds),
+  };
   if (days === 0 && hours === 0) {
-    return `${round}회 추첨까지\n${minutes}분 ${seconds}초 남았어요`;
+    return fillMessage(HeadlineMessages.COUNTDOWN_MINUTES, left);
   }
   if (days === 0) {
-    return `${round}회 추첨까지\n${hours}시간 ${minutes}분 ${seconds}초 남았어요`;
+    return fillMessage(HeadlineMessages.COUNTDOWN_HOURS, left);
   }
-  return `${round}회 추첨까지\n${days}일 ${hours}시간 ${minutes}분 ${seconds}초 남았어요`;
+  return fillMessage(HeadlineMessages.COUNTDOWN_DAYS, left);
 }
 
 function toMoreGamesLabel(tickets: Ticket[]): string | null {
@@ -194,5 +207,8 @@ function toMoreGamesLabel(tickets: Ticket[]): string | null {
   if (total <= HOME_GAME_LIMIT) {
     return null;
   }
-  return `${CurrentTicketsMessages.OPEN} (${total}게임)`;
+  return fillMessage(PurchasedTicketsMessages.MORE_GAMES, {
+    openLabel: CurrentTicketsMessages.OPEN,
+    total: String(total),
+  });
 }

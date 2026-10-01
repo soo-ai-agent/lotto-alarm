@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { ONBOARDING_STEPS, OnboardingStep } from '../enums/onboarding';
-import { ONBOARDING_BODY, ONBOARDING_TITLE, OnboardingMessages } from '../enums/onboardingMessages';
+import { ONBOARDING_BODY, ONBOARDING_TITLE, OnboardingMessages, OnboardingStepMessages } from '../enums/onboardingMessages';
 import { completeOnboarding } from '../services/onboardingService';
 import { Route } from '../../common/enums/routes';
 import type { StackNavigation } from '../../common/types/navigation';
+import { fillMessage } from '../../common/lib/fillMessage';
 
 export interface OnboardingView {
   step: OnboardingStep;
@@ -32,7 +33,10 @@ export function useOnboarding(): OnboardingView {
 
   return {
     step,
-    stepLabel: `STEP ${index + 1} / ${ONBOARDING_STEPS.length}`,
+    stepLabel: fillMessage(OnboardingStepMessages.PROGRESS, {
+      current: String(index + 1),
+      total: String(ONBOARDING_STEPS.length),
+    }),
     title: ONBOARDING_TITLE[step],
     body: ONBOARDING_BODY[step],
     ctaLabel: isLastStep ? OnboardingMessages.START : OnboardingMessages.NEXT,

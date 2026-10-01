@@ -5,7 +5,10 @@ import { useDraws } from '../../draw/hooks/useDraws';
 import { formatDrawDate, formatRegisteredDate } from '../../common/lib/round';
 import { formatWon, judgeGame, judgeTicket } from '../../common/lib/lottoRules';
 import { Rank, RoundCheckStatus } from '../../common/enums/lotto';
-import { TicketDetailMessages, TicketResultMessages, TicketSourceMessages } from '../enums/messages';
+import {
+  TicketDetailLineMessages, TicketDetailMessages, TicketResultMessages, TicketSourceMessages,
+} from '../enums/messages';
+import { fillMessage } from '../../common/lib/fillMessage';
 import { Route } from '../../common/enums/routes';
 import type { RootStackParamList, StackNavigation } from '../../common/types/navigation';
 import { notify } from '../../common/lib/notify';
@@ -73,7 +76,13 @@ export function useTicketDetail(): TicketDetailView {
     isReady,
     ticket,
     draw,
-    roundLine: ticket === null ? '' : `${ticket.round}회 · ${formatDrawDate(ticket.round)} 추첨`,
+    roundLine:
+      ticket === null
+        ? ''
+        : fillMessage(TicketDetailLineMessages.ROUND_LINE, {
+            round: String(ticket.round),
+            drawDate: formatDrawDate(ticket.round),
+          }),
     headline: toHeadline(ticket, draw),
     registeredLine: ticket === null ? '' : toRegisteredLine(ticket),
     rows: toRows(ticket, draw),
@@ -94,13 +103,16 @@ function toHeadline(ticket: Ticket | null, draw: Draw | null): string {
     return TicketDetailMessages.NO_MATCH_HEADLINE;
   }
   if (verdict.fixedTotal > 0) {
-    return `${formatWon(verdict.fixedTotal)} 당첨됐어요`;
+    return fillMessage(TicketDetailLineMessages.WON_AMOUNT, { amount: formatWon(verdict.fixedTotal) });
   }
-  return `${verdict.bestRank}등 당첨됐어요`;
+  return fillMessage(TicketDetailLineMessages.WON_RANK, { rank: String(verdict.bestRank) });
 }
 
 function toRegisteredLine(ticket: Ticket): string {
-  return `${formatRegisteredDate(ticket.registeredAt)} 등록 · ${TicketSourceMessages[ticket.source]}`;
+  return fillMessage(TicketDetailLineMessages.REGISTERED_LINE, {
+    registeredDate: formatRegisteredDate(ticket.registeredAt),
+    source: TicketSourceMessages[ticket.source],
+  });
 }
 
 function toRows(ticket: Ticket | null, draw: Draw | null): DetailGameRow[] {

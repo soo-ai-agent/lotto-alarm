@@ -4,10 +4,11 @@ import { loadTickets } from '../services/ticketService';
 import { useDraws } from '../../draw/hooks/useDraws';
 import { currentRound, formatDrawDateTime } from '../../common/lib/round';
 import { RoundCheckStatus } from '../../common/enums/lotto';
-import { CurrentTicketsMessages } from '../enums/messages';
+import { CurrentTicketsMessages, CurrentTicketsTitleMessages } from '../enums/messages';
 import { Route } from '../../common/enums/routes';
 import type { RootStackParamList, StackNavigation } from '../../common/types/navigation';
 import type { Draw, Ticket } from '../../common/types/lotto';
+import { fillMessage } from '../../common/lib/fillMessage';
 
 export interface CurrentTicketsView {
   isReady: boolean;
@@ -52,7 +53,10 @@ export function useCurrentTickets(): CurrentTicketsView {
 
   return {
     isReady,
-    title: round === currentRound() ? CurrentTicketsMessages.TITLE : `${round}회`,
+    title:
+      round === currentRound()
+        ? CurrentTicketsMessages.TITLE
+        : fillMessage(CurrentTicketsTitleMessages.PAST_ROUND, { round: String(round) }),
     round,
     drawLine: formatDrawDateTime(round),
     tickets,

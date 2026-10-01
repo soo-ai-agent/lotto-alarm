@@ -7,7 +7,8 @@ import { formatWon, isHighlightRank, judgeTickets } from '../../common/lib/lotto
 import { listHistoryRounds } from '../lib/roundList';
 import { Rank } from '../../common/enums/lotto';
 import { HistoryFilter } from '../enums/history';
-import { HistoryMessages } from '../enums/messages';
+import { HistoryMessages, HistoryRowMessages } from '../enums/messages';
+import { fillMessage } from '../../common/lib/fillMessage';
 import { ListStatus } from '../../common/enums/results';
 import { DrawResultMessages } from '../../draw/enums/messages';
 import { toListState, type ListState } from '../../common/lib/listState';
@@ -156,10 +157,15 @@ function toRow(round: number, tickets: Ticket[], draw: Draw | null, open: (round
   for (const ticket of tickets) {
     gameCount += ticket.games.length;
   }
-  const ticketCount = tickets.length > 1 ? ` · ${tickets.length}장` : '';
+  const ticketCount =
+    tickets.length > 1 ? fillMessage(HistoryRowMessages.TICKET_COUNT, { count: String(tickets.length) }) : '';
   return {
     round,
-    meta: `${formatDrawDate(round)}${ticketCount} · ${gameCount}게임`,
+    meta: fillMessage(HistoryRowMessages.META, {
+      drawDate: formatDrawDate(round),
+      ticketCount,
+      gameCount: String(gameCount),
+    }),
     summary: summary.text,
     isHighlighted: summary.isHighlighted,
     hasPrize: summary.hasPrize,
@@ -180,8 +186,12 @@ function toSummary(
     return { text: DrawResultMessages.NO_MATCH, isHighlighted: false, hasPrize: false };
   }
   if (isHighlightRank(verdict.bestRank)) {
-    return { text: `${verdict.bestRank}등 당첨`, isHighlighted: true, hasPrize: true };
+    const won = fillMessage(HistoryRowMessages.RANK_WON, { rank: String(verdict.bestRank) });
+    return { text: won, isHighlighted: true, hasPrize: true };
   }
-  const text = verdict.fixedTotal > 0 ? formatWon(verdict.fixedTotal) : `${verdict.bestRank}등 당첨`;
+  const text =
+    verdict.fixedTotal > 0
+      ? formatWon(verdict.fixedTotal)
+      : fillMessage(HistoryRowMessages.RANK_WON, { rank: String(verdict.bestRank) });
   return { text, isHighlighted: false, hasPrize: true };
 }
