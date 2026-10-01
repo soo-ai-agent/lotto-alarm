@@ -1,4 +1,4 @@
-import { palette, radius, space, type as typeScale } from '../../common/design/tokens';
+import { palette, radius, space } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 
@@ -17,75 +17,7 @@ export const homeStyles = (theme: Theme) => ({
   /** 톱니는 옆 로고 글자와 같은 높이 — 글자 크기 설정도 같이 따른다 */
   scroll: { paddingBottom: space.xl },
   scrollEmpty: { flexGrow: 1, paddingBottom: space.xl },
-  hero: { paddingHorizontal: space.xl, paddingTop: space.xl + 4 },
-  currentLabel: { ...typeScale.label, color: palette.brand },
-  headline: { ...typeScale.headline, color: theme.ink },
-  subline: { fontSize: 17, color: theme.sub, marginTop: space.sm },
-  moreGamesButton: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-    gap: space.xs,
-    marginHorizontal: space.xl,
-    marginTop: space.md,
-    paddingVertical: space.md + 2,
-    borderRadius: radius.md,
-    backgroundColor: theme.band,
-  },
-  moreGamesLabel: { ...typeScale.body, fontWeight: '700' as const, color: theme.secondaryInk },
-  moreGamesChevron: { fontSize: 18, color: theme.sub },
-  currentHeader: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'space-between' as const,
-    marginBottom: space.sm,
-  },
-  currentHeaderLeft: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space.sm },
-  statusChip: {
-    fontSize: 14,
-    fontWeight: '600' as const,
-    color: theme.sub,
-    backgroundColor: theme.band,
-    paddingHorizontal: space.sm,
-    paddingVertical: 3,
-    borderRadius: radius.pill,
-    overflow: 'hidden' as const,
-  },
-  historyChip: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    gap: 2,
-    backgroundColor: theme.band,
-    paddingHorizontal: space.sm + 2,
-    paddingVertical: 6,
-    borderRadius: radius.pill,
-  },
-  historyChipLabel: { fontSize: 15, fontWeight: '600' as const, color: theme.sub },
-  chevron: { color: theme.chevron, fontSize: 17 },
-  inlineError: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'space-between' as const,
-    marginHorizontal: space.xl,
-    marginTop: space.md,
-    paddingHorizontal: space.md,
-    paddingVertical: 9,
-    backgroundColor: theme.fill,
-    borderRadius: radius.sm - 2,
-  },
-  inlineErrorText: { ...typeScale.caption, color: theme.sub },
-  inlineErrorAction: { fontSize: 14.5, fontWeight: '700' as const, color: palette.highlight },
-  purchasedTicketsLabel: { ...typeScale.section, color: theme.ink },
-  purchasedTicketsHeader: {
-    flexDirection: 'row' as const,
-    alignItems: 'baseline' as const,
-    gap: space.sm,
-    paddingHorizontal: space.xl,
-    paddingTop: space.xl - 2,
-  },
-  ticketCount: { ...typeScale.caption, color: theme.sub },
   /** 판정 뒤에만 색이 생긴다 — 당첨은 진한 회색 카드, 낙첨은 옅은 카드 */
-  sublineRow: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space.sm },
   spinner: {
     width: 13,
     height: 13,

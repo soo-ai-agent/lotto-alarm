@@ -4,17 +4,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useHome } from '../hooks/useHome';
 import { useStyles } from '../../common/design/useStyles';
 import { homeStyles } from './Home.styles';
+import { AppLogo } from '../components/AppLogo';
 import { SettingsButton } from '../components/SettingsButton';
-import { TicketGameList } from '../components/TicketGameList';
+import { HomeHero } from '../components/HomeHero';
+import { InlineRetryError } from '../components/InlineRetryError';
+import { PurchasedTickets } from '../components/PurchasedTickets';
 import { EmptyTicketArt } from '../components/EmptyTicketArt';
-import { CheckingSpinner } from '../components/CheckingSpinner';
 import { Celebration } from '../../draw/components/Celebration';
 import { DrawAlertCard } from '../../draw/components/DrawAlertCard';
 import { AdBanner } from '../../ads/AdBanner';
-import { RoundCheckStatus } from '../../common/enums/lotto';
-import { AppLogo } from '../components/AppLogo';
-import { DrawResultMessages } from '../../draw/enums/messages';
-import { HomeMessages } from '../enums/messages';
 
 export default function HomeScreen(): React.ReactElement {
   const view = useHome();
@@ -32,29 +30,17 @@ export default function HomeScreen(): React.ReactElement {
             <SettingsButton onPress={view.onOpenSettings} />
           </View>
 
-          <View style={styles.hero}>
-            <View style={styles.currentHeader}>
-              <View style={styles.currentHeaderLeft}>
-                <Text style={styles.currentLabel}>{HomeMessages.CURRENT_ROUND}</Text>
-                {!view.isEmpty && <Text style={styles.statusChip}>{view.statusLabel}</Text>}
-              </View>
-              <Pressable onPress={view.onOpenHistory} style={styles.historyChip}>
-                <Text style={styles.historyChipLabel}>{HomeMessages.OPEN_HISTORY}</Text>
-                <Text style={styles.chevron}>›</Text>
-              </Pressable>
-            </View>
-            <Text style={styles.headline}>{view.headline}</Text>
-            <View style={styles.sublineRow}>
-              <Text style={styles.subline}>{view.subline}</Text>
-              {view.currentStatus === RoundCheckStatus.CHECKING && <CheckingSpinner />}
-            </View>
-          </View>
+          <HomeHero
+            isEmpty={view.isEmpty}
+            statusLabel={view.statusLabel}
+            headline={view.headline}
+            subline={view.subline}
+            currentStatus={view.currentStatus}
+            onOpenHistory={view.onOpenHistory}
+          />
 
           {view.inlineErrorMessage !== null && (
-            <Pressable onPress={view.onRetry} style={styles.inlineError}>
-              <Text style={styles.inlineErrorText}>{view.inlineErrorMessage}</Text>
-              <Text style={styles.inlineErrorAction}>{DrawResultMessages.RETRY}</Text>
-            </Pressable>
+            <InlineRetryError message={view.inlineErrorMessage} onRetry={view.onRetry} />
           )}
 
           {view.isReady && view.isEmpty && <EmptyTicketArt />}
@@ -70,26 +56,15 @@ export default function HomeScreen(): React.ReactElement {
           )}
 
           {view.currentTickets.length > 0 && (
-            <>
-              <View style={styles.purchasedTicketsHeader}>
-                <Text style={styles.purchasedTicketsLabel}>{HomeMessages.PURCHASED_TICKETS}</Text>
-                {view.currentTicketCountLabel !== null && (
-                  <Text style={styles.ticketCount}>{view.currentTicketCountLabel}</Text>
-                )}
-              </View>
-              <TicketGameList
-                tickets={view.currentTickets}
-                draw={view.currentDraw}
-                status={view.currentStatus}
-                onOpenTicket={view.onOpenTicket}
-              />
-              {view.moreGamesLabel !== null && (
-                <Pressable onPress={view.onOpenCurrentTickets} style={styles.moreGamesButton}>
-                  <Text style={styles.moreGamesLabel}>{view.moreGamesLabel}</Text>
-                  <Text style={styles.moreGamesChevron}>›</Text>
-                </Pressable>
-              )}
-            </>
+            <PurchasedTickets
+              tickets={view.currentTickets}
+              draw={view.currentDraw}
+              status={view.currentStatus}
+              countLabel={view.currentTicketCountLabel}
+              moreGamesLabel={view.moreGamesLabel}
+              onOpenTicket={view.onOpenTicket}
+              onOpenAll={view.onOpenCurrentTickets}
+            />
           )}
         </ScrollView>
 

@@ -1,4 +1,4 @@
-import { palette, radius, space, type as typeScale } from '../../common/design/tokens';
+import { radius, space, type as typeScale } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 export const settingsStyles = (theme: Theme) => ({
@@ -8,18 +8,6 @@ export const settingsStyles = (theme: Theme) => ({
   backLabel: { fontSize: 27, color: theme.ink },
   navTitle: { flex: 1, textAlign: 'center' as const, fontSize: 19.5, fontWeight: '700' as const, color: theme.ink, marginRight: 32 },
   scroll: { paddingBottom: 40 },
-  row: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'space-between' as const,
-    gap: space.md,
-    paddingHorizontal: space.xl,
-    paddingVertical: space.lg,
-  },
-  rowText: { flex: 1 },
-  rowTitle: { ...typeScale.body, fontWeight: '600' as const, color: theme.ink },
-  rowBody: { ...typeScale.caption, color: theme.sub, marginTop: 2 },
-  switchTrack: { false: theme.ballMissBorder, true: palette.brand },
   deniedRow: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
@@ -34,18 +22,4 @@ export const settingsStyles = (theme: Theme) => ({
   deniedText: { ...typeScale.caption, color: theme.sub },
   chevron: { fontSize: 17, color: theme.chevron },
   divider: { height: 1, marginHorizontal: space.xl, backgroundColor: theme.band },
-  textSizeBlock: { paddingHorizontal: space.xl, paddingVertical: space.lg, gap: space.md },
-  segment: { flexDirection: 'row' as const, gap: space.sm },
-  segmentItem: (isSelected: boolean) => ({
-    flex: 1,
-    alignItems: 'center' as const,
-    paddingVertical: space.md,
-    borderRadius: radius.sm,
-    backgroundColor: isSelected ? palette.brand : theme.secondaryBg,
-  }),
-  segmentLabel: (isSelected: boolean) => ({
-    ...typeScale.body,
-    fontWeight: '600' as const,
-    color: isSelected ? palette.onBrand : theme.secondaryInk,
-  }),
 });
