@@ -4,10 +4,10 @@ import { useStyles } from '../../common/design/useStyles';
 import { ONBOARDING_SHOT } from '../enums/onboardingImages';
 import { LOCAL_ONLY_POINTS } from '../enums/onboardingMessages';
 import { OnboardingStep } from '../enums/onboarding';
-import { onboardingStyles } from '../screens/Onboarding.styles';
+import { onboardingCardStyles } from './OnboardingCard.styles';
 
 export function OnboardingCard({ step }: { step: OnboardingStep }): React.ReactElement {
-  const styles = useStyles(onboardingStyles);
+  const styles = useStyles(onboardingCardStyles);
   const shot = ONBOARDING_SHOT[step];
 
   if (shot === null) {

@@ -5,7 +5,7 @@ import { GameResult } from '../../draw/components/GameResult';
 import { useStyles } from '../../common/design/useStyles';
 import { judgeGame } from '../../common/lib/lottoRules';
 import { Rank, RoundCheckStatus } from '../../common/enums/lotto';
-import { homeStyles } from '../screens/Home.styles';
+import { ticketGameListStyles } from './TicketGameList.styles';
 import type { Draw, Ticket } from '../../common/types/lotto';
 
 interface TicketGameListProps {
@@ -22,7 +22,7 @@ export function TicketGameList({
   status,
   onOpenTicket,
 }: TicketGameListProps): React.ReactElement {
-  const styles = useStyles(homeStyles);
+  const styles = useStyles(ticketGameListStyles);
 
   return (
     <>
