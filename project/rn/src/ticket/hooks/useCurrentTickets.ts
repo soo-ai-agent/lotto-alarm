@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { loadTickets } from '../services/ticketService';
-import { loadOrFetchDraws } from '../../draw/services/drawService';
+import { useDraws } from '../../draw/hooks/useDraws';
 import { currentRound, formatDrawDateTime } from '../../common/lib/round';
 import { RoundCheckStatus } from '../../common/enums/lotto';
 import { CurrentTicketsMessages } from '../enums/messages';
@@ -32,11 +32,12 @@ export function useCurrentTickets(): CurrentTicketsView {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [draw, setDraw] = useState<Draw | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const drawStore = useDraws();
 
   useEffect(() => {
     let isActive = true;
     void (async () => {
-      const [loadedTickets, collected] = await Promise.all([loadTickets(), loadOrFetchDraws([round])]);
+      const [loadedTickets, collected] = await Promise.all([loadTickets(), drawStore.loadOrFetch([round])]);
       if (isActive) {
         setTickets(loadedTickets.filter((ticket) => ticket.round === round));
         setDraw(collected.draws[round] ?? null);
@@ -47,7 +48,7 @@ export function useCurrentTickets(): CurrentTicketsView {
     return () => {
       isActive = false;
     };
-  }, [round]);
+  }, [round, drawStore]);
 
   return {
     isReady,

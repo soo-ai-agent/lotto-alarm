@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { loadTickets } from '../services/ticketService';
-import { loadDraws } from '../../draw/services/drawService';
+import { useDraws } from '../../draw/hooks/useDraws';
 import { currentRound, formatDrawDate, formatMonthKey } from '../../common/lib/round';
 import { formatWon, isHighlightRank, judgeTickets } from '../../common/lib/lottoRules';
 import { listHistoryRounds } from '../lib/roundList';
@@ -46,12 +46,13 @@ export function useHistory(): HistoryView {
   const [sections, setSections] = useState<HistorySection[]>([]);
   const [hasLoadFailed, setHasLoadFailed] = useState(false);
   const [filter, setFilter] = useState(HistoryFilter.ALL);
+  const drawStore = useDraws();
 
   useEffect(() => {
     let isActive = true;
     void (async () => {
       try {
-        const [tickets, draws] = await Promise.all([loadTickets(), loadDraws()]);
+        const [tickets, draws] = await Promise.all([loadTickets(), drawStore.load()]);
         if (isActive) {
           setSections(
             toSections(tickets, draws, currentRound(), (round) =>
@@ -68,7 +69,7 @@ export function useHistory(): HistoryView {
     return () => {
       isActive = false;
     };
-  }, [navigation]);
+  }, [navigation, drawStore]);
 
   const shown = filter === HistoryFilter.ALL ? sections : onlyWithTicket(sections);
   return {
