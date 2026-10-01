@@ -6,9 +6,6 @@ const OVERLAY = 'rgba(0,0,0,.45)';
 const ON_CAMERA = '#FFFFFF';
 const FRAME_SIZE = 236;
 const CORNER = 30;
-const SCAN_LINE_TOP = 14;
-
-export const SCAN_LINE_TRAVEL = FRAME_SIZE - SCAN_LINE_TOP - 16;
 
 export const scanStyles = (theme: Theme) => ({
   screen: { flex: 1, backgroundColor: CAMERA_BG },
@@ -37,15 +34,6 @@ export const scanStyles = (theme: Theme) => ({
     borderLeftWidth: horizontal === 'left' ? 3 : 0,
     borderRightWidth: horizontal === 'right' ? 3 : 0,
   }),
-  scanLine: {
-    position: 'absolute' as const,
-    top: SCAN_LINE_TOP,
-    left: 12,
-    right: 12,
-    height: 2,
-    borderRadius: 1,
-    backgroundColor: palette.brand,
-  },
   guide: { color: ON_CAMERA, fontSize: 18, fontWeight: '600' as const, marginTop: space.xxl - 4 },
   guideSub: { color: 'rgba(255,255,255,.55)', fontSize: 14.5, marginTop: 6 },
   rawCodeBox: {

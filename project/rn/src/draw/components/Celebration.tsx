@@ -1,15 +1,13 @@
-import React, { useEffect, useMemo } from 'react';
-import { Animated, Easing, Pressable, Text } from 'react-native';
+import React from 'react';
+import { Animated, Pressable, Text } from 'react-native';
 import { useStyles } from '../../common/design/useStyles';
 import { formatWon, isHighlightRank, toCelebrationLevel } from '../../common/lib/lottoRules';
 import { CelebrationLevel } from '../../common/enums/lotto';
 import { CelebrationMessages } from '../enums/messages';
+import { useEntrance } from '../hooks/useEntrance';
 import { celebrationStyles } from './Celebration.styles';
 import { ConfettiRain, ExpandingRings, FloatingBalls, GlowPulse } from './CelebrationEffects';
 import type { Celebration as CelebrationState } from '../../common/types/lotto';
-
-const FADE_IN_MS = 250;
-const POP_IN_MS = 500;
 
 interface CelebrationProps {
   celebration: CelebrationState;
@@ -50,33 +48,4 @@ export function Celebration({ celebration, onDismiss }: CelebrationProps): React
       </Pressable>
     </Animated.View>
   );
-}
-
-function useEntrance(): { fade: Animated.Value; pop: Animated.Value } {
-  const fade = useMemo(() => new Animated.Value(0), []);
-  const pop = useMemo(() => new Animated.Value(0.72), []);
-
-  useEffect(() => {
-    const entrance = Animated.parallel([
-      Animated.timing(fade, { toValue: 1, duration: FADE_IN_MS, useNativeDriver: true }),
-      Animated.sequence([
-        Animated.timing(pop, {
-          toValue: 1.06,
-          duration: POP_IN_MS * 0.55,
-          easing: Easing.out(Easing.quad),
-          useNativeDriver: true,
-        }),
-        Animated.timing(pop, {
-          toValue: 1,
-          duration: POP_IN_MS * 0.45,
-          easing: Easing.out(Easing.quad),
-          useNativeDriver: true,
-        }),
-      ]),
-    ]);
-    entrance.start();
-    return () => entrance.stop();
-  }, [fade, pop]);
-
-  return { fade, pop };
 }
