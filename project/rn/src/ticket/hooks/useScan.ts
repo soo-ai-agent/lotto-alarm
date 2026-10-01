@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { useCameraPermissions } from 'expo-camera';
 import { useNavigation } from '@react-navigation/native';
 import { inspectQr, loadTickets, registerScanned } from '../services/ticketService';
 import { showInterstitialIfReady } from '../../ads/interstitial';
@@ -15,6 +16,9 @@ import type { Game, Ticket } from '../../common/types/lotto';
 
 export interface ScanView {
   sheet: ScanSheet;
+  /** 권한을 아직 묻지 않았을 때는 카메라를 그대로 띄운다 */
+  isPermissionDenied: boolean;
+  onAllowCamera: () => void;
   guideMessage: string;
   confirmTitle: string;
   confirmMeta: string;
@@ -34,6 +38,7 @@ export interface ScanView {
 
 export function useScan(): ScanView {
   const navigation = useNavigation<StackNavigation>();
+  const [permission, requestPermission] = useCameraPermissions();
   const [sheet, setSheet] = useState<ScanSheet>(ScanSheet.NONE);
   /** 확인 시트에 띄운 인식 결과. 저장 전까지는 기기에 쓰지 않는다 */
   const [scanned, setScanned] = useState<ParsedTicket | null>(null);
@@ -84,6 +89,8 @@ export function useScan(): ScanView {
 
   return {
     sheet,
+    isPermissionDenied: permission !== null && !permission.granted,
+    onAllowCamera: () => void requestPermission(),
     confirmTitle: scanned === null ? '' : `${scanned.round}회 용지를 저장할까요?`,
     confirmMeta: scanned === null ? '' : toConfirmMeta(scanned),
     confirmGames: scanned?.games ?? [],
