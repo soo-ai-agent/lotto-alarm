@@ -7,6 +7,8 @@ import { formatWon, isHighlightRank, judgeTickets } from '../../common/lib/lotto
 import { listHistoryRounds } from '../lib/roundList';
 import { Rank } from '../../common/enums/lotto';
 import { HistoryFilter } from '../enums/history';
+import { HistoryMessages } from '../enums/messages';
+import { ListStatus } from '../../common/enums/results';
 import { DrawResultMessages } from '../../draw/enums/messages';
 import { toListState, type ListState } from '../../common/lib/listState';
 import { Route } from '../../common/enums/routes';
@@ -42,18 +44,25 @@ export interface HistoryView {
 export function useHistory(): HistoryView {
   const navigation = useNavigation<StackNavigation>();
   const [sections, setSections] = useState<HistorySection[]>([]);
+  const [hasLoadFailed, setHasLoadFailed] = useState(false);
   const [filter, setFilter] = useState(HistoryFilter.ALL);
 
   useEffect(() => {
     let isActive = true;
     void (async () => {
-      const [tickets, draws] = await Promise.all([loadTickets(), loadDraws()]);
-      if (isActive) {
-        setSections(
-          toSections(tickets, draws, currentRound(), (round) =>
-            navigation.navigate(Route.CURRENT_TICKETS, { round }),
-          ),
-        );
+      try {
+        const [tickets, draws] = await Promise.all([loadTickets(), loadDraws()]);
+        if (isActive) {
+          setSections(
+            toSections(tickets, draws, currentRound(), (round) =>
+              navigation.navigate(Route.CURRENT_TICKETS, { round }),
+            ),
+          );
+        }
+      } catch {
+        if (isActive) {
+          setHasLoadFailed(true);
+        }
       }
     })();
     return () => {
@@ -63,7 +72,7 @@ export function useHistory(): HistoryView {
 
   const shown = filter === HistoryFilter.ALL ? sections : onlyWithTicket(sections);
   return {
-    state: toListState(shown),
+    state: hasLoadFailed ? { status: ListStatus.ERROR, message: HistoryMessages.LOAD_FAILED } : toListState(shown),
     filter,
     withTicketCount: countWithTicket(sections),
     onChangeFilter: setFilter,

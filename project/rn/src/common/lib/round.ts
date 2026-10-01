@@ -70,10 +70,6 @@ export function formatDrawDate(round: number): string {
   return `${parts.month}월 ${parts.day}일`;
 }
 
-export function formatDrawDateWithYear(round: number): string {
-  const parts = toKstParts(drawAt(round));
-  return `${parts.year}년 ${parts.month}월 ${parts.day}일`;
-}
 
 export function formatDrawDateTime(round: number): string {
   return `${formatDrawDate(round)} 토요일 오후 8시 35분`;
@@ -81,7 +77,7 @@ export function formatDrawDateTime(round: number): string {
 
 export function formatRegisteredDate(registeredAt: string): string {
   const parts = toKstParts(new Date(registeredAt));
-  return `${Number(parts.month)}월 ${Number(parts.day)}일`;
+  return `${parts.month}월 ${parts.day}일`;
 }
 
 export function formatMonthKey(round: number): string {

@@ -19,8 +19,6 @@ export interface ScanView {
   confirmTitle: string;
   confirmMeta: string;
   confirmGames: Game[];
-  /** 중복 시트에서 기존 용지로 이동할 때만 있다 */
-  duplicatedTicketId: string | null;
   duplicatedTitle: string;
   duplicatedMeta: string;
   /** 파싱에 실패한 QR 원문. 개발 빌드에서만 채운다 — 실물 용지 형식을 확인하는 용도 */
@@ -89,7 +87,6 @@ export function useScan(): ScanView {
     confirmTitle: scanned === null ? '' : `${scanned.round}회 용지를 저장할까요?`,
     confirmMeta: scanned === null ? '' : toConfirmMeta(scanned),
     confirmGames: scanned?.games ?? [],
-    duplicatedTicketId: duplicated?.id ?? null,
     duplicatedTitle: TicketResultMessages.DUPLICATED,
     duplicatedMeta: duplicated === null ? '' : toDuplicatedMeta(duplicated),
     guideMessage,

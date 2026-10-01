@@ -1,13 +1,7 @@
 import { CelebrationLevel, GameLabel, PickMode, Rank } from '../enums/lotto';
 import type { Draw, Game, GameVerdict, Ticket, TicketVerdict } from '../types/lotto';
 
-export const GAME_LABELS: readonly GameLabel[] = [
-  GameLabel.A,
-  GameLabel.B,
-  GameLabel.C,
-  GameLabel.D,
-  GameLabel.E,
-];
+export const GAME_LABELS: readonly GameLabel[] = Object.values(GameLabel);
 export const MAX_GAMES = 5;
 export const NUMBERS_PER_GAME = 6;
 export const PRICE_PER_GAME = 1000;

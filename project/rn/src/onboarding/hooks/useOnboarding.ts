@@ -11,7 +11,6 @@ export interface OnboardingView {
   stepLabel: string;
   title: string;
   body: string;
-  isLastStep: boolean;
   ctaLabel: string;
   skipLabel: string;
   dots: { isActive: boolean }[];
@@ -36,7 +35,6 @@ export function useOnboarding(): OnboardingView {
     stepLabel: `STEP ${index + 1} / ${ONBOARDING_STEPS.length}`,
     title: ONBOARDING_TITLE[step],
     body: ONBOARDING_BODY[step],
-    isLastStep,
     ctaLabel: isLastStep ? OnboardingMessages.START : OnboardingMessages.NEXT,
     skipLabel: OnboardingMessages.SKIP,
     dots: ONBOARDING_STEPS.map((_, dotIndex) => ({ isActive: dotIndex === index })),

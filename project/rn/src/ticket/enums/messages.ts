@@ -32,6 +32,7 @@ export enum HistoryMessages {
   EMPTY = '지난 회차 기록이 없어요',
   /** 용지를 등록한 회차만 골랐는데 하나도 없을 때 */
   EMPTY_WITH_TICKET = '용지를 등록한 지난 회차가 없어요',
+  LOAD_FAILED = '회차 기록을 불러오지 못했어요',
 }
 
 export enum HistoryFilterMessages {

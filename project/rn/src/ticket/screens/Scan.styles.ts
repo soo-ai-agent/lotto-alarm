@@ -1,4 +1,4 @@
-import { ballSize, palette, radius, space, type as typeScale } from '../../common/design/tokens';
+import { ballSize, palette, radius, space } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 const CAMERA_BG = '#131519';
@@ -114,5 +114,4 @@ export const scanStyles = (theme: Theme) => ({
   sheetPrimaryLabel: { color: theme.bg, fontSize: 17.5, fontWeight: '700' as const },
   sheetSecondary: { alignItems: 'center' as const, paddingVertical: space.md },
   sheetSecondaryLabel: { color: theme.sub, fontSize: 16, fontWeight: '600' as const },
-  caption: { ...typeScale.caption, color: theme.faint },
 });

@@ -9,7 +9,7 @@ import {
   latestDrawnRound,
   timeUntilDraw,
 } from '../../common/lib/round';
-import { formatWon, judgeTicket } from '../../common/lib/lottoRules';
+import { formatWon, judgeTickets } from '../../common/lib/lottoRules';
 import { countGames, HOME_GAME_LIMIT, toHomeTickets } from '../lib/homeTickets';
 import { Rank, RoundCheckStatus } from '../../common/enums/lotto';
 import { CheckPendingResult } from '../../common/enums/results';
@@ -109,7 +109,7 @@ export function useHome(): HomeView {
     moreGamesLabel: toMoreGamesLabel(currentTickets),
     onOpenCurrentTickets: () => navigation.navigate(Route.CURRENT_TICKETS),
     currentDraw,
-    inlineErrorMessage: drawCheck.failedRounds.length > 0 ? DrawResultMessages.FETCH_FAILED : null,
+    inlineErrorMessage: drawCheck.inlineErrorMessage,
     celebration: drawCheck.celebration,
     drawAlert,
     isRefreshing,
@@ -167,7 +167,7 @@ function toHeadline({ round, tickets, draw, status, isEmpty }: HeadlineInput): s
   if (draw === null) {
     return toCountdownHeadline(round);
   }
-  const verdict = toRoundVerdict(tickets, draw);
+  const verdict = judgeTickets(tickets, draw);
   if (verdict.bestRank === Rank.NONE) {
     return `${round}회 결과가\n확인됐어요`;
   }
@@ -177,18 +177,6 @@ function toHeadline({ round, tickets, draw, status, isEmpty }: HeadlineInput): s
   return `${round}회,\n${verdict.bestRank}등 당첨됐어요`;
 }
 
-function toRoundVerdict(tickets: Ticket[], draw: Draw): { bestRank: Rank; fixedTotal: number } {
-  let bestRank = Rank.NONE;
-  let fixedTotal = 0;
-  for (const ticket of tickets) {
-    const verdict = judgeTicket(ticket, draw);
-    if (verdict.bestRank !== Rank.NONE && (bestRank === Rank.NONE || verdict.bestRank < bestRank)) {
-      bestRank = verdict.bestRank;
-    }
-    fixedTotal += verdict.fixedTotal;
-  }
-  return { bestRank, fixedTotal };
-}
 
 function toCountdownHeadline(round: number): string {
   const { days, hours, minutes, seconds } = timeUntilDraw(round);

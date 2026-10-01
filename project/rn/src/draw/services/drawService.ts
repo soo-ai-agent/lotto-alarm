@@ -55,8 +55,6 @@ export async function fetchDraw(round: number): Promise<FetchDrawOutcome> {
 export interface CollectDrawsOutcome {
   /** 저장돼 있던 것 + 이번에 받아온 것 */
   draws: DrawByRound;
-  /** 저장돼 있지 않아 이번에 조회를 시도한 회차 */
-  pendingRounds: number[];
   /** 통신·응답 실패로 받지 못한 회차 */
   failedRounds: number[];
   /** 실패가 있을 때만 채운다 — 화면이 인라인으로 그린다 */
@@ -94,7 +92,6 @@ export async function loadOrFetchDraws(rounds: number[]): Promise<CollectDrawsOu
   }
   return {
     draws,
-    pendingRounds: pending,
     failedRounds,
     errorMessage: failedRounds.length > 0 ? DrawResultMessages.FETCH_FAILED : null,
   };
