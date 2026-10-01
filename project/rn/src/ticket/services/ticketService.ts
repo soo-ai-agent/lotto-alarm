@@ -24,7 +24,6 @@ export interface InspectOutcome {
   duplicatedTicket: Ticket | null;
 }
 
-/** 같은 회차에 번호까지 같은 용지 — 없으면 null */
 function findDuplicated(round: number, games: Game[], tickets: Ticket[]): Ticket | null {
   for (const ticket of tickets) {
     if (ticket.round === round && hasSameGames(ticket.games, games)) {

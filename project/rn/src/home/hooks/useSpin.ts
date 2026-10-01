@@ -3,7 +3,6 @@ import { Animated, Easing } from 'react-native';
 
 const SPIN_MS = 900;
 
-/** 제자리에서 한 바퀴씩 도는 각도 */
 export function useSpin(): Animated.AnimatedInterpolation<string> {
   const spin = useMemo(() => new Animated.Value(0), []);
 

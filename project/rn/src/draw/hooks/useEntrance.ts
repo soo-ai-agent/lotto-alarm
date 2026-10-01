@@ -4,7 +4,6 @@ import { Animated, Easing } from 'react-native';
 const FADE_IN_MS = 250;
 const POP_IN_MS = 500;
 
-/** 당첨 축하가 떠오를 때의 흐려짐·튀어오름 */
 export function useEntrance(): { fade: Animated.Value; pop: Animated.Value } {
   const fade = useMemo(() => new Animated.Value(0), []);
   const pop = useMemo(() => new Animated.Value(0.72), []);

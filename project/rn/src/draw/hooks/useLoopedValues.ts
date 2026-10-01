@@ -16,7 +16,6 @@ function loopAfterDelay(value: Animated.Value, duration: number, delay: number) 
   ]);
 }
 
-/** 각자 다른 주기·시작 시점으로 0→1 을 되풀이하는 값 묶음 */
 export function useLoopedValues(
   count: number,
   toDuration: (index: number) => number,
