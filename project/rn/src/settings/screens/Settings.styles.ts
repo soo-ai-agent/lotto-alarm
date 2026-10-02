@@ -34,7 +34,6 @@ export const settingsStyles = (theme: Theme) => ({
   deniedText: { ...typeScale.caption, color: theme.sub },
   chevron: { fontSize: 17, color: theme.chevron },
   divider: { height: 1, marginHorizontal: space.xl, backgroundColor: theme.band },
-  intro: { ...typeScale.caption, color: theme.sub, paddingHorizontal: space.xl, paddingVertical: space.md },
   textSizeBlock: { paddingHorizontal: space.xl, paddingVertical: space.lg, gap: space.md },
   segment: { flexDirection: 'row' as const, gap: space.sm },
   segmentItem: (isSelected: boolean) => ({

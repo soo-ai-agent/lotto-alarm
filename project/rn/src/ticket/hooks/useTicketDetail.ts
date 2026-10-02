@@ -30,6 +30,7 @@ export interface TicketDetailView {
   headline: string;
   registeredLine: string;
   rows: DetailGameRow[];
+  myGamesLabel: string;
   isDeleteSheetOpen: boolean;
   onAskDelete: () => void;
   onCancelDelete: () => void;
@@ -69,22 +70,27 @@ export function useTicketDetail(): TicketDetailView {
     navigation.replace(Route.HOME);
   }, [params.id, navigation]);
 
+  const rows = toRows(ticket, draw);
   return {
     isReady,
     ticket,
     draw,
-    roundLine: ticket === null
-        ? ''
-        : fillMessage(TicketDetailMessages.ROUND_LINE, { round: ticket.round, drawDate: formatDrawDate(ticket.round) }),
+    roundLine: ticket === null ? '' : toRoundLine(ticket),
     headline: toHeadline(ticket, draw),
     registeredLine: ticket === null ? '' : toRegisteredLine(ticket),
-    rows: toRows(ticket, draw),
+    rows,
+    myGamesLabel: fillMessage(TicketDetailMessages.MY_GAMES, { count: rows.length }),
     isDeleteSheetOpen,
     onAskDelete: () => setIsDeleteSheetOpen(true),
     onCancelDelete: () => setIsDeleteSheetOpen(false),
     onConfirmDelete: () => void remove(),
     onBack: () => navigation.goBack(),
   };
+}
+
+function toRoundLine(ticket: Ticket): string {
+  const drawDate = formatDrawDate(ticket.round);
+  return fillMessage(TicketDetailMessages.ROUND_LINE, { round: ticket.round, drawDate });
 }
 
 function toHeadline(ticket: Ticket | null, draw: Draw | null): string {

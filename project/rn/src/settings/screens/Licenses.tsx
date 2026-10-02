@@ -3,12 +3,12 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLicenses } from '../hooks/useLicenses';
 import { useStyles } from '../../common/design/useStyles';
-import { settingsStyles } from './Settings.styles';
+import { licensesStyles } from './Licenses.styles';
 import { LicensesMessages } from '../enums/messages';
 
 export default function LicensesScreen(): React.ReactElement {
   const view = useLicenses();
-  const styles = useStyles(settingsStyles);
+  const styles = useStyles(licensesStyles);
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -22,10 +22,16 @@ export default function LicensesScreen(): React.ReactElement {
       <ScrollView contentContainerStyle={styles.scroll}>
         <Text style={styles.intro}>{LicensesMessages.BODY}</Text>
         {view.rows.map((row) => (
-          <Pressable key={row.name} onPress={row.onOpen} accessibilityRole="link" style={styles.row}>
+          <Pressable
+            key={row.name}
+            onPress={row.onOpen}
+            accessibilityRole="link"
+            accessibilityLabel={row.name}
+            style={styles.row}
+          >
             <View style={styles.rowText}>
-              <Text style={styles.rowTitle}>{row.name}</Text>
-              <Text style={styles.rowBody}>{row.license}</Text>
+              <Text style={styles.name}>{row.name}</Text>
+              <Text style={styles.license}>{row.license}</Text>
             </View>
             <Text style={styles.chevron}>›</Text>
           </Pressable>

@@ -100,10 +100,14 @@ export function useHome(): HomeView {
     subline: isEmpty ? EmptyStateMessages.NO_TICKET_BODY : formatDrawDateTime(round),
     currentStatus: status,
     statusLabel: toStatusLabel(status, currentTickets.length),
-    headline: toHeadline({ round, now, tickets: currentTickets, draw: currentDraw, status, isEmpty }),
+    headline: toHeadline({
+      round, now, status, isEmpty, tickets: currentTickets, draw: currentDraw,
+    }),
     scanCtaLabel: isEmpty ? HomeMessages.FIRST_SCAN_CTA : HomeMessages.SCAN_CTA,
     currentTickets: toHomeTickets(currentTickets),
-    currentTicketCountLabel: currentTickets.length > 1 ? fillMessage(HomeMessages.TICKET_COUNT, { count: currentTickets.length }) : null,
+    currentTicketCountLabel: currentTickets.length > 1
+      ? fillMessage(HomeMessages.TICKET_COUNT, { count: currentTickets.length })
+      : null,
     moreGamesLabel: toMoreGamesLabel(currentTickets),
     onOpenCurrentTickets: () => navigation.navigate(Route.CURRENT_TICKETS),
     currentDraw,
@@ -171,7 +175,8 @@ function toHeadline({ round, now, tickets, draw, status, isEmpty }: HeadlineInpu
     return fillMessage(HomeHeadlineMessages.NOT_WON, { round });
   }
   if (verdict.fixedTotal > 0) {
-    return fillMessage(HomeHeadlineMessages.WON_PRIZE, { round, prize: formatWon(verdict.fixedTotal) });
+    const prize = formatWon(verdict.fixedTotal);
+    return fillMessage(HomeHeadlineMessages.WON_PRIZE, { round, prize });
   }
   return fillMessage(HomeHeadlineMessages.WON_RANK, { round, rank: verdict.bestRank });
 }

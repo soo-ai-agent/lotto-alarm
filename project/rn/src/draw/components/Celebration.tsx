@@ -24,9 +24,14 @@ export function Celebration({ celebration, onDismiss }: CelebrationProps): React
   const { fade, pop } = useEntrance();
 
   const hasKnownPrize = celebration.fixedTotal > 0;
-  const rankLabel = hasKnownPrize ? fillMessage(LottoMessages.RANK_WON, { rank: celebration.rank }) : CelebrationMessages.WON;
-  const amount = hasKnownPrize ? formatWon(celebration.fixedTotal) : fillMessage(LottoMessages.RANK, { rank: celebration.rank });
-  const guide = isHighlightRank(celebration.rank)
+  const rank = celebration.rank;
+  const rankLabel = hasKnownPrize
+    ? fillMessage(LottoMessages.RANK_WON, { rank })
+    : CelebrationMessages.WON;
+  const amount = hasKnownPrize
+    ? formatWon(celebration.fixedTotal)
+    : fillMessage(LottoMessages.RANK, { rank });
+  const guide = isHighlightRank(rank)
     ? CelebrationMessages.CHECK_AT_STORE
     : CelebrationMessages.RECORDED;
 
@@ -45,7 +50,9 @@ export function Celebration({ celebration, onDismiss }: CelebrationProps): React
         <Animated.View style={[styles.content, { transform: [{ scale: pop }], opacity: fade }]}>
           <Text style={styles.rankLabel}>{rankLabel}</Text>
           <Text style={styles.amount}>{amount}</Text>
-          <Text style={styles.sub}>{fillMessage(CelebrationMessages.ROUND_GUIDE, { round: celebration.round, guide })}</Text>
+          <Text style={styles.sub}>
+            {fillMessage(CelebrationMessages.ROUND_GUIDE, { round: celebration.round, guide })}
+          </Text>
         </Animated.View>
 
         <Text style={styles.dismiss}>{CelebrationMessages.DISMISS}</Text>

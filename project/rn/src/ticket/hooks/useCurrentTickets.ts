@@ -14,7 +14,7 @@ import { LottoMessages } from '../../common/enums/messages';
 export interface CurrentTicketsView {
   isReady: boolean;
   title: string;
-  round: number;
+  roundLabel: string;
   drawLine: string;
   tickets: Ticket[];
   /** 아직 추첨 전이거나 조회에 실패하면 없다 */
@@ -51,10 +51,11 @@ export function useCurrentTickets(): CurrentTicketsView {
     };
   }, [round]);
 
+  const roundLabel = fillMessage(LottoMessages.ROUND, { round });
   return {
     isReady,
-    title: round === currentRound() ? CurrentTicketsMessages.TITLE : fillMessage(LottoMessages.ROUND, { round }),
-    round,
+    title: round === currentRound() ? CurrentTicketsMessages.TITLE : roundLabel,
+    roundLabel,
     drawLine: formatDrawDateTime(round),
     tickets,
     draw,

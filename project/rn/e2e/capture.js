@@ -619,9 +619,10 @@ async function main() {
 
   // 17. 오픈소스 라이선스 — 설정 맨 아래에서 들어가고, 누르면 출처가 열린다
   await scenario(cameraBrowser, '오픈소스 라이선스', { draws: [1236] }, async (page, capture) => {
-    await page.getByRole('button', { name: '설정' }).locator('visible=true').first().click({ timeout: 8000 });
+    const settingsButton = page.getByRole('button', { name: '설정' }).locator('visible=true').first();
+    await settingsButton.click({ timeout: 8000 });
     await settle(page);
-    await tap(page, '오픈소스 라이선스');
+    await page.getByRole('button', { name: '오픈소스 라이선스' }).click({ timeout: 8000 });
     await settle(page);
     await expectVisible(page, ['react-native', 'react-native-google-mobile-ads', 'Apache-2.0']);
     await capture('licenses');
@@ -634,7 +635,7 @@ async function main() {
         return null;
       };
     });
-    await tapExact(page, 'expo-sqlite');
+    await page.getByRole('link', { name: 'expo-sqlite' }).click();
     const opened = await page.evaluate(() => window.__openedUrls);
     if (opened[0] !== 'https://github.com/expo/expo') throw new Error(`출처가 아닌 곳이 열렸다: ${opened}`);
   });

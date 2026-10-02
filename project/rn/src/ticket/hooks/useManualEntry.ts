@@ -27,7 +27,7 @@ export interface NumberKey {
 }
 
 export interface ManualEntryView {
-  round: number;
+  headline: string;
   subline: string;
   tabs: { label: GameLabel; isActive: boolean; onSelect: () => void }[];
   canAddGame: boolean;
@@ -83,8 +83,11 @@ export function useManualEntry(): ManualEntryView {
   const remaining = NUMBERS_PER_GAME - activeGame.numbers.length;
 
   return {
-    round,
-    subline: fillMessage(ManualEntryMessages.SUBLINE, { drawDate: formatDrawDate(round), numberCount: NUMBERS_PER_GAME }),
+    headline: fillMessage(ManualEntryMessages.HEADLINE, { round }),
+    subline: fillMessage(ManualEntryMessages.SUBLINE, {
+      drawDate: formatDrawDate(round),
+      numberCount: NUMBERS_PER_GAME,
+    }),
     tabs: games.map((game, index) => ({
       label: game.label,
       isActive: index === activeIndex,

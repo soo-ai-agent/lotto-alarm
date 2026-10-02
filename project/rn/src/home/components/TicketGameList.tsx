@@ -33,7 +33,9 @@ export function TicketGameList({
           {ticketIndex > 0 && <View style={styles.ticketDivider} />}
           <Pressable onPress={() => onOpenTicket(ticket.id)} style={styles.gameList}>
             {tickets.length > 1 && (
-              <Text style={styles.ticketHeader}>{fillMessage(HomeMessages.TICKET_ORDER, { order: ticketIndex + 1 })}</Text>
+              <Text style={styles.ticketHeader}>
+                {fillMessage(HomeMessages.TICKET_ORDER, { order: ticketIndex + 1 })}
+              </Text>
             )}
             {ticket.games.map((game) => {
               const verdict = draw === null ? null : judgeGame(game.numbers, draw);

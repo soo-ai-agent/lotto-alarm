@@ -20,7 +20,10 @@ export default function HistoryFilterChips({
   const styles = useStyles(historyFilterChipsStyles);
   const chips = [
     { value: HistoryFilter.ALL, label: HistoryFilterMessages.ALL },
-    { value: HistoryFilter.WITH_TICKET, label: fillMessage(HistoryFilterMessages.WITH_TICKET, { count: withTicketCount }) },
+    {
+      value: HistoryFilter.WITH_TICKET,
+      label: fillMessage(HistoryFilterMessages.WITH_TICKET, { count: withTicketCount }),
+    },
   ];
 
   return (

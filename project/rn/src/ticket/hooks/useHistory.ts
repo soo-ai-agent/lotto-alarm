@@ -18,6 +18,7 @@ import { LottoMessages } from '../../common/enums/messages';
 
 export interface HistoryRow {
   round: number;
+  roundLabel: string;
   meta: string;
   /** 용지를 등록하지 않은 회차는 빈 문자열 */
   summary: string;
@@ -135,6 +136,7 @@ function toRow(round: number, tickets: Ticket[], draw: Draw | null, open: (round
     const meta = formatDrawDate(round);
     return {
       round,
+      roundLabel: fillMessage(LottoMessages.ROUND, { round }),
       meta,
       summary: '',
       isHighlighted: false,
@@ -149,12 +151,17 @@ function toRow(round: number, tickets: Ticket[], draw: Draw | null, open: (round
     gameCount += ticket.games.length;
   }
   const drawDate = formatDrawDate(round);
+  const ticketCount = tickets.length;
+  const meta =
+    ticketCount > 1
+      ? fillMessage(HistoryMessages.ROW_META_WITH_TICKET_COUNT, {
+        drawDate, ticketCount, gameCount,
+      })
+      : fillMessage(HistoryMessages.ROW_META, { drawDate, gameCount });
   return {
     round,
-    meta:
-      tickets.length > 1
-        ? fillMessage(HistoryMessages.ROW_META_WITH_TICKET_COUNT, { drawDate, ticketCount: tickets.length, gameCount })
-        : fillMessage(HistoryMessages.ROW_META, { drawDate, gameCount }),
+    roundLabel: fillMessage(LottoMessages.ROUND, { round }),
+    meta,
     summary: summary.text,
     isHighlighted: summary.isHighlighted,
     hasPrize: summary.hasPrize,
@@ -175,7 +182,8 @@ function toSummary(
     return { text: DrawResultMessages.NO_MATCH, isHighlighted: false, hasPrize: false };
   }
   if (isHighlightRank(verdict.bestRank)) {
-    return { text: fillMessage(LottoMessages.RANK_WON, { rank: verdict.bestRank }), isHighlighted: true, hasPrize: true };
+    const text = fillMessage(LottoMessages.RANK_WON, { rank: verdict.bestRank });
+    return { text, isHighlighted: true, hasPrize: true };
   }
   const text = verdict.fixedTotal > 0
       ? formatWon(verdict.fixedTotal)

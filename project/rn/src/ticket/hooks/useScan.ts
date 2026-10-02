@@ -87,7 +87,9 @@ export function useScan(): ScanView {
 
   return {
     sheet,
-    confirmTitle: scanned === null ? '' : fillMessage(ScanSheetMessages.CONFIRM_TITLE, { round: scanned.round }),
+    confirmTitle: scanned === null
+      ? ''
+      : fillMessage(ScanSheetMessages.CONFIRM_TITLE, { round: scanned.round }),
     confirmMeta: scanned === null ? '' : toConfirmMeta(scanned),
     confirmGames: scanned?.games ?? [],
     duplicatedTicketId: duplicated?.id ?? null,

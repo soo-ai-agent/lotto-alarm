@@ -5,8 +5,16 @@ export interface OpenSourceLibrary {
 }
 
 export const OPEN_SOURCE_LIBRARIES: OpenSourceLibrary[] = [
-  { name: '@react-navigation/native', license: 'MIT', url: 'https://github.com/react-navigation/react-navigation' },
-  { name: '@react-navigation/native-stack', license: 'MIT', url: 'https://github.com/react-navigation/react-navigation' },
+  {
+    name: '@react-navigation/native',
+    license: 'MIT',
+    url: 'https://github.com/react-navigation/react-navigation',
+  },
+  {
+    name: '@react-navigation/native-stack',
+    license: 'MIT',
+    url: 'https://github.com/react-navigation/react-navigation',
+  },
   { name: 'expo', license: 'MIT', url: 'https://github.com/expo/expo' },
   { name: 'expo-camera', license: 'MIT', url: 'https://github.com/expo/expo' },
   { name: 'expo-constants', license: 'MIT', url: 'https://github.com/expo/expo' },
@@ -35,5 +43,9 @@ export const OPEN_SOURCE_LIBRARIES: OpenSourceLibrary[] = [
     license: 'MIT',
     url: 'https://github.com/AppAndFlow/react-native-safe-area-context',
   },
-  { name: 'react-native-screens', license: 'MIT', url: 'https://github.com/software-mansion/react-native-screens' },
+  {
+    name: 'react-native-screens',
+    license: 'MIT',
+    url: 'https://github.com/software-mansion/react-native-screens',
+  },
 ];

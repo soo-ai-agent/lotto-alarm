@@ -9,8 +9,6 @@ import { AdBanner } from '../../ads/AdBanner';
 import { ListStatus } from '../../common/enums/results';
 import { HistoryFilter } from '../enums/history';
 import { HistoryMessages } from '../enums/messages';
-import { LottoMessages } from '../../common/enums/messages';
-import { fillMessage } from '../../common/lib/fillMessage';
 
 export default function HistoryScreen(): React.ReactElement {
   const view = useHistory();
@@ -41,7 +39,7 @@ export default function HistoryScreen(): React.ReactElement {
               {section.rows.map((row) => (
                 <Pressable key={row.round} onPress={row.onOpen} style={styles.row(row.hasTicket)}>
                   <View style={styles.rowMain}>
-                    <Text style={styles.round}>{fillMessage(LottoMessages.ROUND, { round: row.round })}</Text>
+                    <Text style={styles.round}>{row.roundLabel}</Text>
                     <Text style={styles.meta}>{row.meta}</Text>
                   </View>
                   {row.summary !== '' && (
