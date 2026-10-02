@@ -12,6 +12,9 @@ import { toListState, type ListState } from '../../common/lib/listState';
 import { Route } from '../../common/enums/routes';
 import type { StackNavigation } from '../../common/types/navigation';
 import type { Draw, Ticket } from '../../common/types/lotto';
+import { fillMessage } from '../../common/lib/fillMessage';
+import { HistoryMessages } from '../enums/messages';
+import { LottoMessages } from '../../common/enums/messages';
 
 export interface HistoryRow {
   round: number;
@@ -145,10 +148,13 @@ function toRow(round: number, tickets: Ticket[], draw: Draw | null, open: (round
   for (const ticket of tickets) {
     gameCount += ticket.games.length;
   }
-  const ticketCount = tickets.length > 1 ? ` · ${tickets.length}장` : '';
+  const drawDate = formatDrawDate(round);
   return {
     round,
-    meta: `${formatDrawDate(round)}${ticketCount} · ${gameCount}게임`,
+    meta:
+      tickets.length > 1
+        ? fillMessage(HistoryMessages.ROW_META_WITH_TICKET_COUNT, { drawDate, ticketCount: tickets.length, gameCount })
+        : fillMessage(HistoryMessages.ROW_META, { drawDate, gameCount }),
     summary: summary.text,
     isHighlighted: summary.isHighlighted,
     hasPrize: summary.hasPrize,
@@ -169,8 +175,10 @@ function toSummary(
     return { text: DrawResultMessages.NO_MATCH, isHighlighted: false, hasPrize: false };
   }
   if (isHighlightRank(verdict.bestRank)) {
-    return { text: `${verdict.bestRank}등 당첨`, isHighlighted: true, hasPrize: true };
+    return { text: fillMessage(LottoMessages.RANK_WON, { rank: verdict.bestRank }), isHighlighted: true, hasPrize: true };
   }
-  const text = verdict.fixedTotal > 0 ? formatWon(verdict.fixedTotal) : `${verdict.bestRank}등 당첨`;
+  const text = verdict.fixedTotal > 0
+      ? formatWon(verdict.fixedTotal)
+      : fillMessage(LottoMessages.RANK_WON, { rank: verdict.bestRank });
   return { text, isHighlighted: false, hasPrize: true };
 }

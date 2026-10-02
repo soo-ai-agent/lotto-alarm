@@ -34,4 +34,5 @@ export enum CelebrationMessages {
   CHECK_AT_STORE = '당첨금은 판매점·은행에서 확인하세요',
   RECORDED = '기록에 남겼어요',
   DISMISS = '화면을 눌러 닫기',
+  ROUND_GUIDE = '{round}회 · {guide}',
 }

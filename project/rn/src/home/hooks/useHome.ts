@@ -103,7 +103,7 @@ export function useHome(): HomeView {
     headline: toHeadline({ round, now, tickets: currentTickets, draw: currentDraw, status, isEmpty }),
     scanCtaLabel: isEmpty ? HomeMessages.FIRST_SCAN_CTA : HomeMessages.SCAN_CTA,
     currentTickets: toHomeTickets(currentTickets),
-    currentTicketCountLabel: currentTickets.length > 1 ? `${currentTickets.length}장` : null,
+    currentTicketCountLabel: currentTickets.length > 1 ? fillMessage(HomeMessages.TICKET_COUNT, { count: currentTickets.length }) : null,
     moreGamesLabel: toMoreGamesLabel(currentTickets),
     onOpenCurrentTickets: () => navigation.navigate(Route.CURRENT_TICKETS),
     currentDraw,
@@ -192,5 +192,5 @@ function toMoreGamesLabel(tickets: Ticket[]): string | null {
   if (total <= HOME_GAME_LIMIT) {
     return null;
   }
-  return `${CurrentTicketsMessages.OPEN} (${total}게임)`;
+  return fillMessage(CurrentTicketsMessages.OPEN, { gameCount: total });
 }

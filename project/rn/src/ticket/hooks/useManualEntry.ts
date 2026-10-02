@@ -13,11 +13,12 @@ import {
 import { currentRound, formatDrawDate } from '../../common/lib/round';
 import { GameLabel, PickMode } from '../../common/enums/lotto';
 import { RegisterTicketResult } from '../../common/enums/results';
-import { TicketResultMessages } from '../enums/messages';
+import { ManualEntryMessages, TicketResultMessages } from '../enums/messages';
 import { Route } from '../../common/enums/routes';
 import type { StackNavigation } from '../../common/types/navigation';
 import { notify } from '../../common/lib/notify';
 import type { Game } from '../../common/types/lotto';
+import { fillMessage } from '../../common/lib/fillMessage';
 
 export interface NumberKey {
   value: number;
@@ -83,7 +84,7 @@ export function useManualEntry(): ManualEntryView {
 
   return {
     round,
-    subline: `${formatDrawDate(round)} (토) 추첨 · 게임당 번호 ${NUMBERS_PER_GAME}개`,
+    subline: fillMessage(ManualEntryMessages.SUBLINE, { drawDate: formatDrawDate(round), numberCount: NUMBERS_PER_GAME }),
     tabs: games.map((game, index) => ({
       label: game.label,
       isActive: index === activeIndex,
@@ -104,7 +105,9 @@ export function useManualEntry(): ManualEntryView {
       return { value, isSelected, isDimmed: !isSelected && remaining === 0 };
     }),
     isSavable,
-    saveLabel: isSavable ? `${games.length}게임 저장하기` : `번호 ${remaining}개 더 선택해 주세요`,
+    saveLabel: isSavable
+      ? fillMessage(ManualEntryMessages.SAVE, { gameCount: games.length })
+      : fillMessage(ManualEntryMessages.NEED_MORE_NUMBERS, { remaining }),
     onAddGame: () => {
       if (games.length >= MAX_GAMES) {
         notify.info(TicketResultMessages.TOO_MANY_GAMES);

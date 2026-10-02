@@ -8,6 +8,8 @@ import { CurrentTicketsMessages } from '../enums/messages';
 import { Route } from '../../common/enums/routes';
 import type { RootStackParamList, StackNavigation } from '../../common/types/navigation';
 import type { Draw, Ticket } from '../../common/types/lotto';
+import { fillMessage } from '../../common/lib/fillMessage';
+import { LottoMessages } from '../../common/enums/messages';
 
 export interface CurrentTicketsView {
   isReady: boolean;
@@ -51,7 +53,7 @@ export function useCurrentTickets(): CurrentTicketsView {
 
   return {
     isReady,
-    title: round === currentRound() ? CurrentTicketsMessages.TITLE : `${round}회`,
+    title: round === currentRound() ? CurrentTicketsMessages.TITLE : fillMessage(LottoMessages.ROUND, { round }),
     round,
     drawLine: formatDrawDateTime(round),
     tickets,

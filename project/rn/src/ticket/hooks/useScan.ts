@@ -5,13 +5,14 @@ import { showInterstitialIfReady } from '../../ads/interstitial';
 import { formatWon, PRICE_PER_GAME } from '../../common/lib/lottoRules';
 import { formatDrawDate, formatRegisteredDate } from '../../common/lib/round';
 import { RegisterTicketResult } from '../../common/enums/results';
-import { CameraResultMessages, TicketResultMessages } from '../enums/messages';
+import { CameraResultMessages, ScanSheetMessages, TicketResultMessages } from '../enums/messages';
 import { notify } from '../../common/lib/notify';
 import { ScanSheet } from '../enums/scan';
 import { Route } from '../../common/enums/routes';
 import type { StackNavigation } from '../../common/types/navigation';
 import type { ParsedTicket } from '../lib/ticketQr';
 import type { Game, Ticket } from '../../common/types/lotto';
+import { fillMessage } from '../../common/lib/fillMessage';
 
 export interface ScanView {
   sheet: ScanSheet;
@@ -86,7 +87,7 @@ export function useScan(): ScanView {
 
   return {
     sheet,
-    confirmTitle: scanned === null ? '' : `${scanned.round}회 용지를 저장할까요?`,
+    confirmTitle: scanned === null ? '' : fillMessage(ScanSheetMessages.CONFIRM_TITLE, { round: scanned.round }),
     confirmMeta: scanned === null ? '' : toConfirmMeta(scanned),
     confirmGames: scanned?.games ?? [],
     duplicatedTicketId: duplicated?.id ?? null,
@@ -124,9 +125,16 @@ export function useScan(): ScanView {
 
 function toConfirmMeta(parsed: ParsedTicket): string {
   const price = formatWon(parsed.games.length * PRICE_PER_GAME);
-  return `${parsed.games.length}게임 · ${price} · 추첨일 ${formatDrawDate(parsed.round)} (토)`;
+  return fillMessage(ScanSheetMessages.CONFIRM_META, {
+    gameCount: parsed.games.length,
+    price,
+    drawDate: formatDrawDate(parsed.round),
+  });
 }
 
 function toDuplicatedMeta(ticket: Ticket): string {
-  return `${ticket.round}회 · ${formatRegisteredDate(ticket.registeredAt)}에 등록했습니다`;
+  return fillMessage(ScanSheetMessages.DUPLICATED_META, {
+    round: ticket.round,
+    registeredDate: formatRegisteredDate(ticket.registeredAt),
+  });
 }

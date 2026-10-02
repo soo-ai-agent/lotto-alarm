@@ -21,8 +21,8 @@ export enum CameraResultMessages {
 
 export enum CurrentTicketsMessages {
   TITLE = '이번 회차 구매 용지',
-  /** 홈에서 접힌 게임을 펼치는 버튼. 뒤에 게임 수가 붙는다 */
-  OPEN = '구매 용지 전체 보기',
+  /** 홈에서 접힌 게임을 펼치는 버튼 */
+  OPEN = '구매 용지 전체 보기 ({gameCount}게임)',
   NO_TICKET = '이 회차에 등록한 용지가 없어요',
 }
 
@@ -30,11 +30,13 @@ export enum HistoryMessages {
   TITLE = '이전 회차',
   EMPTY = '지난 회차 기록이 없어요',
   EMPTY_WITH_TICKET = '용지를 등록한 지난 회차가 없어요',
+  ROW_META = '{drawDate} · {gameCount}게임',
+  ROW_META_WITH_TICKET_COUNT = '{drawDate} · {ticketCount}장 · {gameCount}게임',
 }
 
 export enum HistoryFilterMessages {
   ALL = '전체',
-  WITH_TICKET = '내 용지',
+  WITH_TICKET = '내 용지 {count}',
 }
 
 export enum ScanSheetMessages {
@@ -42,11 +44,17 @@ export enum ScanSheetMessages {
   SAVE = '저장하기',
   OPEN_EXISTING = '기존 용지 보기',
   CLOSE = '닫기',
+  CONFIRM_TITLE = '{round}회 용지를 저장할까요?',
+  CONFIRM_META = '{gameCount}게임 · {price} · 추첨일 {drawDate} (토)',
+  DUPLICATED_META = '{round}회 · {registeredDate}에 등록했습니다',
 }
 
 export enum ManualEntryMessages {
   TITLE = '번호 직접 입력',
-  HEADLINE_SUFFIX = '회\n번호를 입력해 주세요',
+  HEADLINE = '{round}회\n번호를 입력해 주세요',
+  SUBLINE = '{drawDate} (토) 추첨 · 게임당 번호 {numberCount}개',
+  SAVE = '{gameCount}게임 저장하기',
+  NEED_MORE_NUMBERS = '번호 {remaining}개 더 선택해 주세요',
   CLEAR = '지우기',
 }
 
@@ -57,8 +65,7 @@ export enum TicketSourceMessages {
 
 export enum TicketDetailMessages {
   DRAW_NUMBERS = '당첨번호',
-  /** 뒤에 게임 수가 붙는다 */
-  MY_GAMES = '내 게임',
+  MY_GAMES = '내 게임 {count}개',
   DELETE = '이 용지 삭제',
   DELETE_TITLE = '이 용지를 삭제할까요?',
   DELETE_BODY = '삭제하면 되돌릴 수 없어요',
@@ -66,4 +73,8 @@ export enum TicketDetailMessages {
   DELETE_CANCEL = '취소',
   NO_MATCH_HEADLINE = '이번엔 스치지 않았어요',
   WAITING_HEADLINE = '추첨을 기다리고 있어요',
+  ROUND_LINE = '{round}회 · {drawDate} 추첨',
+  WON_PRIZE = '{prize} 당첨됐어요',
+  WON_RANK = '{rank}등 당첨됐어요',
+  REGISTERED_LINE = '{registeredDate} 등록 · {source}',
 }

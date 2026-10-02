@@ -12,6 +12,8 @@ export enum HomeMessages {
   PURCHASED_TICKETS = '구매 용지',
   SCAN_CTA = 'QR 스캔',
   FIRST_SCAN_CTA = '첫 용지 스캔하기',
+  TICKET_COUNT = '{count}장',
+  TICKET_ORDER = '용지 {order}',
 }
 
 export enum HomeHeadlineMessages {

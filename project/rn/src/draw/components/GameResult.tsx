@@ -5,6 +5,8 @@ import { formatWon, isHighlightRank } from '../../common/lib/lottoRules';
 import { Rank, RoundCheckStatus } from '../../common/enums/lotto';
 import { DrawResultMessages } from '../enums/messages';
 import { gameResultStyles } from './GameResult.styles';
+import { fillMessage } from '../../common/lib/fillMessage';
+import { LottoMessages } from '../../common/enums/messages';
 
 interface GameResultProps {
   status: RoundCheckStatus;
@@ -32,7 +34,7 @@ export function GameResult({ status, rank, prize, isSingleLine = false }: GameRe
   const rankStyle = styles.rank(isHighlightRank(rank));
   return (
     <View style={styles.container(isSingleLine)}>
-      <Text style={rankStyle}>{rank}등</Text>
+      <Text style={rankStyle}>{fillMessage(LottoMessages.RANK, { rank })}</Text>
       {prize !== undefined && prize > 0 && <Text style={rankStyle}>{formatWon(prize)}</Text>}
     </View>
   );

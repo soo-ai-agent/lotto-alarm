@@ -10,6 +10,7 @@ import { Route } from '../../common/enums/routes';
 import type { RootStackParamList, StackNavigation } from '../../common/types/navigation';
 import { notify } from '../../common/lib/notify';
 import type { Draw, Game, Ticket } from '../../common/types/lotto';
+import { fillMessage } from '../../common/lib/fillMessage';
 
 export interface DetailGameRow {
   game: Game;
@@ -72,7 +73,9 @@ export function useTicketDetail(): TicketDetailView {
     isReady,
     ticket,
     draw,
-    roundLine: ticket === null ? '' : `${ticket.round}회 · ${formatDrawDate(ticket.round)} 추첨`,
+    roundLine: ticket === null
+        ? ''
+        : fillMessage(TicketDetailMessages.ROUND_LINE, { round: ticket.round, drawDate: formatDrawDate(ticket.round) }),
     headline: toHeadline(ticket, draw),
     registeredLine: ticket === null ? '' : toRegisteredLine(ticket),
     rows: toRows(ticket, draw),
@@ -93,13 +96,16 @@ function toHeadline(ticket: Ticket | null, draw: Draw | null): string {
     return TicketDetailMessages.NO_MATCH_HEADLINE;
   }
   if (verdict.fixedTotal > 0) {
-    return `${formatWon(verdict.fixedTotal)} 당첨됐어요`;
+    return fillMessage(TicketDetailMessages.WON_PRIZE, { prize: formatWon(verdict.fixedTotal) });
   }
-  return `${verdict.bestRank}등 당첨됐어요`;
+  return fillMessage(TicketDetailMessages.WON_RANK, { rank: verdict.bestRank });
 }
 
 function toRegisteredLine(ticket: Ticket): string {
-  return `${formatRegisteredDate(ticket.registeredAt)} 등록 · ${TicketSourceMessages[ticket.source]}`;
+  return fillMessage(TicketDetailMessages.REGISTERED_LINE, {
+    registeredDate: formatRegisteredDate(ticket.registeredAt),
+    source: TicketSourceMessages[ticket.source],
+  });
 }
 
 function toRows(ticket: Ticket | null, draw: Draw | null): DetailGameRow[] {

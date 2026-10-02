@@ -6,6 +6,7 @@ import { useStyles } from '../../common/design/useStyles';
 import { manualStyles } from './Manual.styles';
 import { Ball } from '../../common/components/Ball';
 import { ManualEntryMessages } from '../enums/messages';
+import { fillMessage } from '../../common/lib/fillMessage';
 
 export default function ManualEntryScreen(): React.ReactElement {
   const view = useManualEntry();
@@ -22,10 +23,7 @@ export default function ManualEntryScreen(): React.ReactElement {
 
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.header}>
-          <Text style={styles.headline}>
-            {view.round}
-            {ManualEntryMessages.HEADLINE_SUFFIX}
-          </Text>
+          <Text style={styles.headline}>{fillMessage(ManualEntryMessages.HEADLINE, { round: view.round })}</Text>
           <Text style={styles.subline}>{view.subline}</Text>
         </View>
 
