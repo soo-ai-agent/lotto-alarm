@@ -17,7 +17,7 @@ src/<도메인>/        ticket · draw · home · onboarding · settings — 도
 │   enums/           이 도메인의 enum·메시지
 │   types/           이 도메인의 DTO·타입
 src/common/          여러 도메인이 쓰는 것만. 같은 계층 구조
-│   lib/             로또 판정·회차(도메인 단어 예외 허용), apiClient, notify, listState
+│   lib/             로또 판정·회차(도메인 단어 예외 허용), apiClient, notify, listState, fillMessage
 │   design/          토큰·테마 훅
 src/ads/             광고 설정·컴포넌트 (자기완결 선택 모듈)
 ```

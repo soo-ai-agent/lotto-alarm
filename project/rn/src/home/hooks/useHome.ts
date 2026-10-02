@@ -9,12 +9,13 @@ import {
   latestDrawnRound,
   timeUntilDraw,
 } from '../../common/lib/round';
-import { formatWon, judgeTicket } from '../../common/lib/lottoRules';
+import { formatWon, judgeTickets } from '../../common/lib/lottoRules';
+import { fillMessage } from '../../common/lib/fillMessage';
 import { countGames, HOME_GAME_LIMIT, toHomeTickets } from '../lib/homeTickets';
 import { Rank, RoundCheckStatus } from '../../common/enums/lotto';
 import { CheckPendingResult } from '../../common/enums/results';
 import { DrawResultMessages } from '../../draw/enums/messages';
-import { EmptyStateMessages, HomeMessages } from '../enums/messages';
+import { EmptyStateMessages, HomeHeadlineMessages, HomeMessages } from '../enums/messages';
 import { CurrentTicketsMessages } from '../../ticket/enums/messages';
 import { Route } from '../../common/enums/routes';
 import type { StackNavigation } from '../../common/types/navigation';
@@ -157,46 +158,33 @@ function toHeadline({ round, now, tickets, draw, status, isEmpty }: HeadlineInpu
     return EmptyStateMessages.NO_TICKET_TITLE;
   }
   if (tickets.length === 0) {
-    return `${round}회 용지가\n아직 없어요`;
+    return fillMessage(HomeHeadlineMessages.NO_TICKET_IN_ROUND, { round });
   }
   if (status === RoundCheckStatus.CHECKING) {
-    return `${round}회 결과를\n확인하고 있어요`;
+    return fillMessage(HomeHeadlineMessages.CHECKING, { round });
   }
   if (draw === null) {
     return toCountdownHeadline(round, now);
   }
-  const verdict = toRoundVerdict(tickets, draw);
+  const verdict = judgeTickets(tickets, draw);
   if (verdict.bestRank === Rank.NONE) {
-    return `${round}회 결과가\n확인됐어요`;
+    return fillMessage(HomeHeadlineMessages.NOT_WON, { round });
   }
   if (verdict.fixedTotal > 0) {
-    return `${round}회,\n${formatWon(verdict.fixedTotal)} 당첨됐어요`;
+    return fillMessage(HomeHeadlineMessages.WON_PRIZE, { round, prize: formatWon(verdict.fixedTotal) });
   }
-  return `${round}회,\n${verdict.bestRank}등 당첨됐어요`;
-}
-
-function toRoundVerdict(tickets: Ticket[], draw: Draw): { bestRank: Rank; fixedTotal: number } {
-  let bestRank = Rank.NONE;
-  let fixedTotal = 0;
-  for (const ticket of tickets) {
-    const verdict = judgeTicket(ticket, draw);
-    if (verdict.bestRank !== Rank.NONE && (bestRank === Rank.NONE || verdict.bestRank < bestRank)) {
-      bestRank = verdict.bestRank;
-    }
-    fixedTotal += verdict.fixedTotal;
-  }
-  return { bestRank, fixedTotal };
+  return fillMessage(HomeHeadlineMessages.WON_RANK, { round, rank: verdict.bestRank });
 }
 
 function toCountdownHeadline(round: number, now: Date): string {
-  const { days, hours, minutes, seconds } = timeUntilDraw(round, now);
-  if (days === 0 && hours === 0) {
-    return `${round}회 추첨까지\n${minutes}분 ${seconds}초 남았어요`;
+  const remaining = timeUntilDraw(round, now);
+  if (remaining.days === 0 && remaining.hours === 0) {
+    return fillMessage(HomeHeadlineMessages.COUNTDOWN_MINUTES, { round, ...remaining });
   }
-  if (days === 0) {
-    return `${round}회 추첨까지\n${hours}시간 ${minutes}분 ${seconds}초 남았어요`;
+  if (remaining.days === 0) {
+    return fillMessage(HomeHeadlineMessages.COUNTDOWN_HOURS, { round, ...remaining });
   }
-  return `${round}회 추첨까지\n${days}일 ${hours}시간 ${minutes}분 ${seconds}초 남았어요`;
+  return fillMessage(HomeHeadlineMessages.COUNTDOWN_DAYS, { round, ...remaining });
 }
 
 function toMoreGamesLabel(tickets: Ticket[]): string | null {
