@@ -13,6 +13,7 @@ export type RootStackParamList = {
   [Route.UNAVAILABLE]: undefined;
   [Route.TICKET]: { id: string };
   [Route.SETTINGS]: undefined;
+  [Route.LICENSES]: undefined;
 };
 
 export type StackNavigation = NativeStackNavigationProp<RootStackParamList>;

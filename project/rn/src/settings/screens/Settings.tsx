@@ -68,6 +68,12 @@ export default function SettingsScreen(): React.ReactElement {
             ))}
           </View>
         </View>
+        <View style={styles.divider} />
+
+        <Pressable onPress={view.onOpenLicenses} accessibilityRole="button" style={styles.row}>
+          <Text style={styles.rowTitle}>{SettingsMessages.LICENSES}</Text>
+          <Text style={styles.chevron}>›</Text>
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );

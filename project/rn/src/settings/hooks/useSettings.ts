@@ -5,6 +5,7 @@ import { AppearanceContext } from '../../common/design/appearanceContext';
 import { AlertPermission } from '../../draw/enums/alert';
 import { TextSize } from '../../common/enums/appearance';
 import { TextSizeMessages } from '../enums/messages';
+import { Route } from '../../common/enums/routes';
 import type { StackNavigation } from '../../common/types/navigation';
 
 export interface TextSizeOption {
@@ -22,6 +23,7 @@ export interface SettingsView {
   onChangeAlert: (isOn: boolean) => void;
   onChangeDarkMode: (isOn: boolean) => void;
   onOpenDeviceSettings: () => void;
+  onOpenLicenses: () => void;
   onBack: () => void;
 }
 
@@ -48,6 +50,7 @@ export function useSettings(): SettingsView {
     onChangeAlert: drawAlert.onChangeAlert,
     onChangeDarkMode: appearance.onChangeDarkMode,
     onOpenDeviceSettings: drawAlert.onOpenSettings,
+    onOpenLicenses: () => navigation.navigate(Route.LICENSES),
     onBack: () => navigation.goBack(),
   };
 }

@@ -9,4 +9,5 @@ export enum Route {
   UNAVAILABLE = 'unavailable',
   TICKET = 'ticket',
   SETTINGS = 'settings',
+  LICENSES = 'licenses',
 }

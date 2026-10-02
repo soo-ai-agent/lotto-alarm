@@ -18,6 +18,7 @@ import CurrentTickets from '../ticket/screens/CurrentTickets';
 import TicketDetail from '../ticket/screens/TicketDetail';
 import Unavailable from '../draw/screens/Unavailable';
 import Settings from '../settings/screens/Settings';
+import Licenses from '../settings/screens/Licenses';
 import { AppearanceProvider } from '../settings/components/AppearanceProvider';
 
 // 진입 판정이 끝날 때까지 스플래시를 유지한다 (useBootstrap 에서 숨긴다)
@@ -50,6 +51,7 @@ const linking = {
       [Route.UNAVAILABLE]: 'unavailable',
       [Route.TICKET]: 'ticket/:id',
       [Route.SETTINGS]: 'settings',
+      [Route.LICENSES]: 'licenses',
     },
   },
 };
@@ -73,6 +75,7 @@ export default function App(): React.ReactElement {
             <Stack.Screen name={Route.TICKET} component={TicketDetail} />
             <Stack.Screen name={Route.UNAVAILABLE} component={Unavailable} />
             <Stack.Screen name={Route.SETTINGS} component={Settings} />
+            <Stack.Screen name={Route.LICENSES} component={Licenses} />
           </Stack.Navigator>
         </NavigationContainer>
       </AppearanceProvider>
