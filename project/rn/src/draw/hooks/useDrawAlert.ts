@@ -11,9 +11,7 @@ import { AlertPermission } from '../enums/alert';
 
 export interface DrawAlertView {
   permission: AlertPermission;
-  /** 허용됐고 주간 예약까지 걸려 있다 */
   isScheduled: boolean;
-  /** 아직 묻지 않았을 때만 요청 카드를 띄운다 */
   isRequestVisible: boolean;
   onAllow: () => void;
   onDismiss: () => void;

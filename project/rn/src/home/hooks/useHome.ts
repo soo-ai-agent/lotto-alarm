@@ -39,7 +39,6 @@ export interface HomeView {
   inlineErrorMessage: string | null;
   /** 방금 판정한 회차에서 당첨이 나온 경우에만 있다 */
   celebration: Celebration | null;
-  /** 추첨 결과 알림 권한·예약 상태 */
   drawAlert: DrawAlertView;
   isRefreshing: boolean;
   onRefresh: () => void;
@@ -58,10 +57,9 @@ export function useHome(): HomeView {
   const drawAlert = useDrawAlert();
   const [isReady, setIsReady] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  /** 값 자체는 쓰지 않는다 — 초가 바뀔 때 카운트다운을 다시 그리려고 둔다 */
-  const [, setSecondTick] = useState(0);
+  const [now, setNow] = useState(() => new Date());
 
-  const round = currentRound();
+  const round = currentRound(now);
 
   const runCheck = useCallback(async (): Promise<void> => {
     const [tickets, draws] = await Promise.all([ticketStore.load(), drawCheck.load()]);
@@ -74,13 +72,12 @@ export function useHome(): HomeView {
 
   useEffect(() => {
     void runCheck().finally(() => setIsReady(true));
-    // 최초 1회만 로드한다
+    // 다시 판정은 당겨서 새로고침(refresh)이 맡는다 — runCheck 가 바뀌어도 여기서는 다시 돌리지 않는다
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 추첨까지 남은 시간을 초 단위로 다시 그린다
   useEffect(() => {
-    const timer = setInterval(() => setSecondTick((previous) => previous + 1), 1000);
+    const timer = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
 
@@ -102,7 +99,7 @@ export function useHome(): HomeView {
     subline: isEmpty ? EmptyStateMessages.NO_TICKET_BODY : formatDrawDateTime(round),
     currentStatus: status,
     statusLabel: toStatusLabel(status, currentTickets.length),
-    headline: toHeadline({ round, tickets: currentTickets, draw: currentDraw, status, isEmpty }),
+    headline: toHeadline({ round, now, tickets: currentTickets, draw: currentDraw, status, isEmpty }),
     scanCtaLabel: isEmpty ? HomeMessages.FIRST_SCAN_CTA : HomeMessages.SCAN_CTA,
     currentTickets: toHomeTickets(currentTickets),
     currentTicketCountLabel: currentTickets.length > 1 ? `${currentTickets.length}장` : null,
@@ -148,13 +145,14 @@ function toStatusLabel(status: RoundCheckStatus, ticketCount: number): string {
 
 interface HeadlineInput {
   round: number;
+  now: Date;
   tickets: Ticket[];
   draw: Draw | null;
   status: RoundCheckStatus;
   isEmpty: boolean;
 }
 
-function toHeadline({ round, tickets, draw, status, isEmpty }: HeadlineInput): string {
+function toHeadline({ round, now, tickets, draw, status, isEmpty }: HeadlineInput): string {
   if (isEmpty) {
     return EmptyStateMessages.NO_TICKET_TITLE;
   }
@@ -165,7 +163,7 @@ function toHeadline({ round, tickets, draw, status, isEmpty }: HeadlineInput): s
     return `${round}회 결과를\n확인하고 있어요`;
   }
   if (draw === null) {
-    return toCountdownHeadline(round);
+    return toCountdownHeadline(round, now);
   }
   const verdict = toRoundVerdict(tickets, draw);
   if (verdict.bestRank === Rank.NONE) {
@@ -190,8 +188,8 @@ function toRoundVerdict(tickets: Ticket[], draw: Draw): { bestRank: Rank; fixedT
   return { bestRank, fixedTotal };
 }
 
-function toCountdownHeadline(round: number): string {
-  const { days, hours, minutes, seconds } = timeUntilDraw(round);
+function toCountdownHeadline(round: number, now: Date): string {
+  const { days, hours, minutes, seconds } = timeUntilDraw(round, now);
   if (days === 0 && hours === 0) {
     return `${round}회 추첨까지\n${minutes}분 ${seconds}초 남았어요`;
   }

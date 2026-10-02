@@ -17,7 +17,6 @@ export enum DrawAlertMessages {
   ON = '알림 켜짐',
   OFF = '알림 꺼짐',
   DENIED_GUIDE = '기기 설정에서 알림을 켜주세요',
-  /** 예약된 알림에 뜨는 문구. 결과는 앱을 열어야 판정한다 */
   NOTIFICATION_TITLE = '추첨이 끝났어요',
   NOTIFICATION_BODY = '눌러서 이번 회차 결과를 확인하세요',
 }

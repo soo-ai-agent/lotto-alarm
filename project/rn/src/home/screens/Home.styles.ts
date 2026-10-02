@@ -11,12 +11,10 @@ const TOUCH_TARGET_SIZE = 44;
  */
 const GEAR_GLYPH_SCALE = 1.5;
 
-/** 빈 화면 용지 그림 속 공 */
 const EMPTY_ART_BALL_SIZE = 26;
 
 export const homeStyles = (theme: Theme) => ({
   screen: { flex: 1, backgroundColor: theme.bg },
-  /** 왼쪽 로고, 오른쪽 설정 버튼 */
   header: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
@@ -27,7 +25,6 @@ export const homeStyles = (theme: Theme) => ({
   logo: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space.sm },
   logoMark: { width: logoMarkRatio.width, height: logoMarkRatio.height },
   logoName: { ...typeScale.section, fontSize: 21, fontWeight: '800' as const, color: theme.ink },
-  /** QR 스캔 버튼과 같은 색의 원 */
   settingsButton: {
     width: SETTINGS_BUTTON_SIZE,
     height: SETTINGS_BUTTON_SIZE,
@@ -36,7 +33,6 @@ export const homeStyles = (theme: Theme) => ({
     justifyContent: 'center' as const,
     backgroundColor: palette.brand,
   },
-  /** 톱니는 옆 로고 글자와 같은 높이 — 글자 크기 설정도 같이 따른다 */
   settingsIcon: { fontSize: typeScale.section.fontSize * GEAR_GLYPH_SCALE, color: palette.onBrand },
   settingsHitSlop: (TOUCH_TARGET_SIZE - SETTINGS_BUTTON_SIZE) / 2,
   scroll: { paddingBottom: space.xl },
@@ -112,7 +108,6 @@ export const homeStyles = (theme: Theme) => ({
   ticketHeader: { ...typeScale.caption, color: theme.sub, paddingTop: space.sm },
   ticketDivider: { height: 1, backgroundColor: theme.band, marginHorizontal: space.xl, marginTop: space.md },
   gameList: { paddingHorizontal: space.xl },
-  /** 판정 뒤에만 색이 생긴다 — 당첨은 진한 회색 카드, 낙첨은 옅은 카드 */
   gameRow: (isJudged: boolean, hasPrize: boolean) => ({
     paddingVertical: space.md + 2,
     marginVertical: isJudged ? space.xs + 2 : 0,

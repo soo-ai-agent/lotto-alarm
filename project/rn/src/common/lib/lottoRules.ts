@@ -66,7 +66,6 @@ export function judgeTicket(ticket: Ticket, draw: Draw): TicketVerdict {
   return { bestRank, fixedTotal };
 }
 
-/** 한 회차에 용지가 여러 장일 때 — 최고 등수와 확정 당첨금 합 */
 export function judgeTickets(tickets: Ticket[], draw: Draw): TicketVerdict {
   let bestRank = Rank.NONE;
   let fixedTotal = 0;

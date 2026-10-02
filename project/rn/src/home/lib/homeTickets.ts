@@ -1,6 +1,6 @@
 import type { Ticket } from '../../common/types/lotto';
 
-/** 홈에 펼쳐 두는 게임 수. 넘치면 '구매 용지 전체 보기' 로 넘긴다 */
+/** 넘치면 '구매 용지 전체 보기' 로 넘긴다 */
 export const HOME_GAME_LIMIT = 3;
 
 export function countGames(tickets: Ticket[]): number {

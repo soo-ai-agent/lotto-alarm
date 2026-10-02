@@ -16,8 +16,7 @@ export enum CameraResultMessages {
   ALLOW = '허용하기',
   NOT_A_TICKET = '로또 용지의 QR이 아니에요',
   FUTURE_ROUND = '아직 판매되지 않은 회차의 코드예요',
-  /** 인식은 됐지만 파싱에 실패한 문자열을 그대로 보여준다 (개발 빌드 전용) */
-  RAW_CODE_TITLE = '읽은 값',
+  UNPARSED_CODE_TITLE = '읽은 값',
 }
 
 export enum CurrentTicketsMessages {
@@ -30,7 +29,6 @@ export enum CurrentTicketsMessages {
 export enum HistoryMessages {
   TITLE = '이전 회차',
   EMPTY = '지난 회차 기록이 없어요',
-  /** 용지를 등록한 회차만 골랐는데 하나도 없을 때 */
   EMPTY_WITH_TICKET = '용지를 등록한 지난 회차가 없어요',
 }
 

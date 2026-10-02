@@ -16,7 +16,6 @@ export interface TextSizeOption {
 
 export interface SettingsView {
   isAlertOn: boolean;
-  /** 기기 설정에서 알림을 막아 둬 앱에서 켤 수 없다 */
   isAlertDenied: boolean;
   isDarkMode: boolean;
   textSizeOptions: TextSizeOption[];

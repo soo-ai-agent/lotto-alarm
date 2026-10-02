@@ -75,17 +75,13 @@ export const type = {
   micro: { fontSize: 14, fontWeight: '400' },
 } as const;
 
-/**
- * 설정의 글자 크기별 배율. 스타일의 fontSize·lineHeight 에만 곱한다 (useStyles).
- * 한 단계마다 디자인 원본의 15% 씩 줄여, 버튼을 바꾸면 차이가 눈에 띄게 한다.
- */
+/** 한 단계마다 디자인 원본의 15% 씩 줄여, 버튼을 바꾸면 차이가 눈에 띄게 한다 */
 export const textScale: Record<TextSize, number> = {
   [TextSize.SMALL]: 0.6,
   [TextSize.NORMAL]: 0.75,
   [TextSize.LARGE]: 0.9,
 };
 
-/** 설정에서 글자 크기를 한 번도 고르지 않았을 때 */
 export const DEFAULT_TEXT_SIZE = TextSize.LARGE;
 
 const BALL_RANGE_SIZE = 10;

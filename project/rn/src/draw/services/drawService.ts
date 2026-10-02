@@ -53,7 +53,6 @@ export async function fetchDraw(round: number): Promise<FetchDrawOutcome> {
 }
 
 export interface CollectDrawsOutcome {
-  /** 저장돼 있던 것 + 이번에 받아온 것 */
   draws: DrawByRound;
   /** 저장돼 있지 않아 이번에 조회를 시도한 회차 */
   pendingRounds: number[];
@@ -63,10 +62,7 @@ export interface CollectDrawsOutcome {
   errorMessage: string | null;
 }
 
-/**
- * 저장돼 있으면 그대로 쓰고, 없으면 받아와 저장한다.
- * 한 번 확정된 회차를 다시 조회하지 않는 규칙은 여기 한 곳에만 있다.
- */
+/** 한 번 확정된 회차를 다시 조회하지 않는 규칙은 여기 한 곳에만 있다 */
 export async function loadOrFetchDraws(rounds: number[]): Promise<CollectDrawsOutcome> {
   const known = await readDraws();
   const pending = rounds.filter((round) => known[round] === undefined);

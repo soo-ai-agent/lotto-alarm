@@ -20,7 +20,6 @@ export interface HistoryRow {
   summary: string;
   isHighlighted: boolean;
   hasPrize: boolean;
-  /** 이 회차에 등록한 용지가 있는지 — 화면이 카드로 도드라지게 그린다 */
   hasTicket: boolean;
   onOpen: () => void;
 }

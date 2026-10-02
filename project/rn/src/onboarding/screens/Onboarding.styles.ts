@@ -10,7 +10,6 @@ export const onboardingStyles = (theme: Theme) => ({
   title: { ...typeScale.headline, color: theme.ink },
   body: { fontSize: 17, lineHeight: 27, color: theme.sub, marginTop: space.md },
   card: { marginTop: space.xxl, padding: space.lg + 4, backgroundColor: theme.fill, borderRadius: radius.lg },
-  /** 실제 화면을 찍은 그림. 비율은 자를 때 정해져 image-sizes.json 으로 넘어온다 */
   shotFrame: (aspectRatio: number) => ({
     marginTop: space.xl,
     aspectRatio,

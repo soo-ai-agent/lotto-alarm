@@ -5,7 +5,7 @@ import { ColorMode, TextSize } from '../../common/enums/appearance';
 import { DEFAULT_TEXT_SIZE } from '../../common/design/tokens';
 import type { Appearance } from '../../common/design/appearanceContext';
 
-/** 앱 전체의 다크 모드·글자 크기. AppearanceProvider 가 한 번만 부른다 */
+/** AppearanceProvider 가 한 번만 부른다 */
 export function useAppearance(): Appearance {
   const systemScheme = useColorScheme();
   const [colorMode, setColorMode] = useState(ColorMode.SYSTEM);
