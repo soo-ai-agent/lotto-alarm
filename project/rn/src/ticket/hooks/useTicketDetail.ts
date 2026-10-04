@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { loadTickets, removeTicket } from '../services/ticketService';
-import { loadDraws } from '../../draw/services/drawService';
+import { useDraws } from '../../draw/hooks/useDraws';
 import { formatDrawDate, formatRegisteredDate } from '../../common/lib/round';
 import { formatWon, judgeGame, judgeTicket } from '../../common/lib/lottoRules';
 import { Rank, RoundCheckStatus } from '../../common/enums/lotto';
@@ -45,11 +45,12 @@ export function useTicketDetail(): TicketDetailView {
   const [draw, setDraw] = useState<Draw | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [isDeleteSheetOpen, setIsDeleteSheetOpen] = useState(false);
+  const drawStore = useDraws();
 
   useEffect(() => {
     let isActive = true;
     void (async () => {
-      const [tickets, draws] = await Promise.all([loadTickets(), loadDraws()]);
+      const [tickets, draws] = await Promise.all([loadTickets(), drawStore.load()]);
       if (isActive) {
         const found = tickets.find((candidate) => candidate.id === params.id) ?? null;
         setTicket(found);
@@ -60,7 +61,7 @@ export function useTicketDetail(): TicketDetailView {
     return () => {
       isActive = false;
     };
-  }, [params.id]);
+  }, [params.id, drawStore]);
 
   const remove = useCallback(async (): Promise<void> => {
     const tickets = await loadTickets();

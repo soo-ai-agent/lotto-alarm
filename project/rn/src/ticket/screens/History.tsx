@@ -31,7 +31,7 @@ export default function HistoryScreen(): React.ReactElement {
         />
       )}
 
-      {view.state.status === ListStatus.OK ? (
+      {view.state.status === ListStatus.OK && (
         <ScrollView contentContainerStyle={styles.scroll}>
           {view.state.items.map((section) => (
             <View key={section.title}>
@@ -51,7 +51,15 @@ export default function HistoryScreen(): React.ReactElement {
             </View>
           ))}
         </ScrollView>
-      ) : (
+      )}
+
+      {view.state.status === ListStatus.ERROR && (
+        <View style={styles.emptyBox}>
+          <Text style={styles.emptyText}>{view.state.message}</Text>
+        </View>
+      )}
+
+      {view.state.status === ListStatus.EMPTY && (
         <View style={styles.emptyBox}>
           <Text style={styles.emptyText}>
             {view.filter === HistoryFilter.WITH_TICKET ? HistoryMessages.EMPTY_WITH_TICKET : HistoryMessages.EMPTY}

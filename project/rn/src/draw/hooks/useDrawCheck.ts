@@ -11,6 +11,8 @@ export function useDrawCheck() {
   const [draws, setDraws] = useState<DrawByRound>({});
   const [checkingRounds, setCheckingRounds] = useState<number[]>([]);
   const [failedRounds, setFailedRounds] = useState<number[]>([]);
+  /** 조회 실패가 있을 때만 있다 — 문장은 서비스가 만든다 */
+  const [inlineErrorMessage, setInlineErrorMessage] = useState<string | null>(null);
   /** 방금 판정한 회차에서 당첨이 나온 경우에만 있다 */
   const [celebration, setCelebration] = useState<Celebration | null>(null);
 
@@ -29,11 +31,13 @@ export function useDrawCheck() {
       }
       setCheckingRounds(pending);
       setFailedRounds([]);
+      setInlineErrorMessage(null);
 
       const collected = await loadOrFetchDraws([...wanted]);
       setDraws(collected.draws);
       setCheckingRounds([]);
       setFailedRounds(collected.failedRounds);
+      setInlineErrorMessage(collected.errorMessage);
 
       const won = toCelebration(tickets, collected.draws, pending);
       if (won !== null) {
@@ -51,6 +55,7 @@ export function useDrawCheck() {
     draws,
     checkingRounds,
     failedRounds,
+    inlineErrorMessage,
     celebration,
     load,
     checkPending,

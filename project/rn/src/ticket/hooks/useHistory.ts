@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { loadTickets } from '../services/ticketService';
-import { loadDraws } from '../../draw/services/drawService';
+import { useDraws } from '../../draw/hooks/useDraws';
 import { currentRound, formatDrawDate, formatMonthKey } from '../../common/lib/round';
 import { formatWon, isHighlightRank, judgeTickets } from '../../common/lib/lottoRules';
 import { listHistoryRounds } from '../lib/roundList';
 import { Rank } from '../../common/enums/lotto';
 import { HistoryFilter } from '../enums/history';
+import { ListStatus } from '../../common/enums/results';
 import { DrawResultMessages } from '../../draw/enums/messages';
 import { toListState, type ListState } from '../../common/lib/listState';
 import { Route } from '../../common/enums/routes';
@@ -45,28 +46,36 @@ export interface HistoryView {
 export function useHistory(): HistoryView {
   const navigation = useNavigation<StackNavigation>();
   const [sections, setSections] = useState<HistorySection[]>([]);
+  const [hasLoadFailed, setHasLoadFailed] = useState(false);
   const [filter, setFilter] = useState(HistoryFilter.ALL);
+  const drawStore = useDraws();
 
   useEffect(() => {
     let isActive = true;
     void (async () => {
-      const [tickets, draws] = await Promise.all([loadTickets(), loadDraws()]);
-      if (isActive) {
-        setSections(
-          toSections(tickets, draws, currentRound(), (round) =>
-            navigation.navigate(Route.CURRENT_TICKETS, { round }),
-          ),
-        );
+      try {
+        const [tickets, draws] = await Promise.all([loadTickets(), drawStore.load()]);
+        if (isActive) {
+          setSections(
+            toSections(tickets, draws, currentRound(), (round) =>
+              navigation.navigate(Route.CURRENT_TICKETS, { round }),
+            ),
+          );
+        }
+      } catch {
+        if (isActive) {
+          setHasLoadFailed(true);
+        }
       }
     })();
     return () => {
       isActive = false;
     };
-  }, [navigation]);
+  }, [navigation, drawStore]);
 
   const shown = filter === HistoryFilter.ALL ? sections : onlyWithTicket(sections);
   return {
-    state: toListState(shown),
+    state: hasLoadFailed ? { status: ListStatus.ERROR, message: HistoryMessages.LOAD_FAILED } : toListState(shown),
     filter,
     withTicketCount: countWithTicket(sections),
     onChangeFilter: setFilter,

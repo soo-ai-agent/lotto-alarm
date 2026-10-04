@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { useCameraPermissions } from 'expo-camera';
 import { useNavigation } from '@react-navigation/native';
 import { inspectQr, loadTickets, registerScanned } from '../services/ticketService';
 import { showInterstitialIfReady } from '../../ads/interstitial';
@@ -16,12 +17,13 @@ import { fillMessage } from '../../common/lib/fillMessage';
 
 export interface ScanView {
   sheet: ScanSheet;
+  /** 권한을 아직 묻지 않았을 때는 카메라를 그대로 띄운다 */
+  isPermissionDenied: boolean;
+  onAllowCamera: () => void;
   guideMessage: string;
   confirmTitle: string;
   confirmMeta: string;
   confirmGames: Game[];
-  /** 중복 시트에서 기존 용지로 이동할 때만 있다 */
-  duplicatedTicketId: string | null;
   duplicatedTitle: string;
   duplicatedMeta: string;
   /** 파싱에 실패한 QR 원문. 개발 빌드에서만 채운다 — 실물 용지 형식을 확인하는 용도 */
@@ -37,6 +39,7 @@ export interface ScanView {
 
 export function useScan(): ScanView {
   const navigation = useNavigation<StackNavigation>();
+  const [permission, requestPermission] = useCameraPermissions();
   const [sheet, setSheet] = useState<ScanSheet>(ScanSheet.NONE);
   /** 확인 시트에 띄운 인식 결과. 저장 전까지는 기기에 쓰지 않는다 */
   const [scanned, setScanned] = useState<ParsedTicket | null>(null);
@@ -87,12 +90,13 @@ export function useScan(): ScanView {
 
   return {
     sheet,
+    isPermissionDenied: permission !== null && !permission.granted,
+    onAllowCamera: () => void requestPermission(),
     confirmTitle: scanned === null
       ? ''
       : fillMessage(ScanSheetMessages.CONFIRM_TITLE, { round: scanned.round }),
     confirmMeta: scanned === null ? '' : toConfirmMeta(scanned),
     confirmGames: scanned?.games ?? [],
-    duplicatedTicketId: duplicated?.id ?? null,
     duplicatedTitle: TicketResultMessages.DUPLICATED,
     duplicatedMeta: duplicated === null ? '' : toDuplicatedMeta(duplicated),
     guideMessage,

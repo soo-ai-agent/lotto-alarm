@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { celebration, palette, space } from '../../common/design/tokens';
+import { celebration, palette } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 import { CelebrationLevel } from '../../common/enums/lotto';
 
@@ -106,7 +106,6 @@ export const celebrationStyles = (theme: Theme, level: CelebrationLevel) => {
     glowColor: level === CelebrationLevel.GRAND ? celebration.grandGlow : celebration.bigGlow,
     confettiCount: level === CelebrationLevel.GRAND ? 22 : 12,
     floatingBallCount: 6,
-    space,
   };
 };
 

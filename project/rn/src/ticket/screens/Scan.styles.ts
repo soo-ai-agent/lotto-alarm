@@ -1,4 +1,4 @@
-import { ballSize, palette, radius, space, type as typeScale } from '../../common/design/tokens';
+import { radius, space } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 const CAMERA_BG = '#131519';
@@ -6,9 +6,6 @@ const OVERLAY = 'rgba(0,0,0,.45)';
 const ON_CAMERA = '#FFFFFF';
 const FRAME_SIZE = 236;
 const CORNER = 30;
-const SCAN_LINE_TOP = 14;
-
-export const SCAN_LINE_TRAVEL = FRAME_SIZE - SCAN_LINE_TOP - 16;
 
 export const scanStyles = (theme: Theme) => ({
   screen: { flex: 1, backgroundColor: CAMERA_BG },
@@ -37,15 +34,6 @@ export const scanStyles = (theme: Theme) => ({
     borderLeftWidth: horizontal === 'left' ? 3 : 0,
     borderRightWidth: horizontal === 'right' ? 3 : 0,
   }),
-  scanLine: {
-    position: 'absolute' as const,
-    top: SCAN_LINE_TOP,
-    left: 12,
-    right: 12,
-    height: 2,
-    borderRadius: 1,
-    backgroundColor: palette.brand,
-  },
   guide: { color: ON_CAMERA, fontSize: 18, fontWeight: '600' as const, marginTop: space.xxl - 4 },
   guideSub: { color: 'rgba(255,255,255,.55)', fontSize: 14.5, marginTop: 6 },
   rawCodeBox: {
@@ -69,10 +57,6 @@ export const scanStyles = (theme: Theme) => ({
     borderRadius: radius.pill,
     overflow: 'hidden' as const,
   },
-  permissionBox: { flex: 1, alignItems: 'center' as const, justifyContent: 'center' as const, gap: space.lg },
-  permissionText: { color: ON_CAMERA, fontSize: 18, fontWeight: '600' as const },
-  permissionButton: { backgroundColor: palette.brand, paddingHorizontal: space.xl, paddingVertical: space.md, borderRadius: radius.sm },
-  permissionButtonLabel: { color: palette.onBrand, fontWeight: '700' as const },
   overlay: { flex: 1, backgroundColor: OVERLAY, justifyContent: 'flex-end' as const },
   sheet: {
     backgroundColor: theme.bg,
@@ -83,48 +67,4 @@ export const scanStyles = (theme: Theme) => ({
   },
   sheetTitle: { fontSize: 24, fontWeight: '700' as const, letterSpacing: -0.4, color: theme.ink },
   sheetBody: { fontSize: 16, color: theme.sub, marginTop: 6, marginBottom: space.xl - 4 },
-  sheetGameList: {
-    backgroundColor: theme.fill,
-    borderRadius: radius.lg,
-    marginTop: space.lg,
-    marginBottom: space.xl - 4,
-    paddingHorizontal: space.md + 2,
-    paddingVertical: space.xs,
-  },
-  sheetGameRow: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    gap: space.sm + 2,
-    paddingVertical: 9,
-  },
-  sheetGameLabel: { width: 36, fontSize: 15.5, fontWeight: '700' as const, color: theme.ink },
-  sheetGameMode: { fontSize: 14, fontWeight: '400' as const, color: theme.sub },
-  sheetActions: { flexDirection: 'row' as const, gap: space.sm + 2 },
-  sheetRescan: {
-    flex: 1,
-    alignItems: 'center' as const,
-    backgroundColor: theme.secondaryBg,
-    paddingVertical: space.lg - 1,
-    borderRadius: radius.md,
-  },
-  sheetRescanLabel: { color: theme.secondaryInk, fontSize: 18, fontWeight: '700' as const },
-  sheetSave: {
-    flex: 1.6,
-    alignItems: 'center' as const,
-    backgroundColor: palette.brand,
-    paddingVertical: space.lg - 1,
-    borderRadius: radius.md,
-  },
-  sheetSaveLabel: { color: palette.onBrand, fontSize: 18, fontWeight: '700' as const },
-  sheetBallSize: ballSize.sheet,
-  sheetPrimary: {
-    alignItems: 'center' as const,
-    backgroundColor: theme.ink,
-    paddingVertical: space.lg - 2,
-    borderRadius: radius.md,
-  },
-  sheetPrimaryLabel: { color: theme.bg, fontSize: 17.5, fontWeight: '700' as const },
-  sheetSecondary: { alignItems: 'center' as const, paddingVertical: space.md },
-  sheetSecondaryLabel: { color: theme.sub, fontSize: 16, fontWeight: '600' as const },
-  caption: { ...typeScale.caption, color: theme.faint },
 });

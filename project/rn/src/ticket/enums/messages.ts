@@ -30,6 +30,7 @@ export enum HistoryMessages {
   TITLE = '이전 회차',
   EMPTY = '지난 회차 기록이 없어요',
   EMPTY_WITH_TICKET = '용지를 등록한 지난 회차가 없어요',
+  LOAD_FAILED = '회차 기록을 불러오지 못했어요',
   ROW_META = '{drawDate} · {gameCount}게임',
   ROW_META_WITH_TICKET_COUNT = '{drawDate} · {ticketCount}장 · {gameCount}게임',
 }

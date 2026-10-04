@@ -111,7 +111,7 @@ export function useHome(): HomeView {
     moreGamesLabel: toMoreGamesLabel(currentTickets),
     onOpenCurrentTickets: () => navigation.navigate(Route.CURRENT_TICKETS),
     currentDraw,
-    inlineErrorMessage: drawCheck.failedRounds.length > 0 ? DrawResultMessages.FETCH_FAILED : null,
+    inlineErrorMessage: drawCheck.inlineErrorMessage,
     celebration: drawCheck.celebration,
     drawAlert,
     isRefreshing,

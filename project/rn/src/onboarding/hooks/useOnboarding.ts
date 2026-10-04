@@ -1,17 +1,17 @@
 import { useCallback, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { ONBOARDING_STEPS, OnboardingStep } from '../enums/onboarding';
-import { ONBOARDING_BODY, ONBOARDING_TITLE, OnboardingMessages } from '../enums/onboardingMessages';
+import { ONBOARDING_BODY, ONBOARDING_TITLE, OnboardingMessages, OnboardingStepMessages } from '../enums/onboardingMessages';
 import { completeOnboarding } from '../services/onboardingService';
 import { Route } from '../../common/enums/routes';
 import type { StackNavigation } from '../../common/types/navigation';
+import { fillMessage } from '../../common/lib/fillMessage';
 
 export interface OnboardingView {
   step: OnboardingStep;
   stepLabel: string;
   title: string;
   body: string;
-  isLastStep: boolean;
   ctaLabel: string;
   skipLabel: string;
   dots: { isActive: boolean }[];
@@ -33,10 +33,12 @@ export function useOnboarding(): OnboardingView {
 
   return {
     step,
-    stepLabel: `STEP ${index + 1} / ${ONBOARDING_STEPS.length}`,
+    stepLabel: fillMessage(OnboardingStepMessages.PROGRESS, {
+      current: String(index + 1),
+      total: String(ONBOARDING_STEPS.length),
+    }),
     title: ONBOARDING_TITLE[step],
     body: ONBOARDING_BODY[step],
-    isLastStep,
     ctaLabel: isLastStep ? OnboardingMessages.START : OnboardingMessages.NEXT,
     skipLabel: OnboardingMessages.SKIP,
     dots: ONBOARDING_STEPS.map((_, dotIndex) => ({ isActive: dotIndex === index })),
