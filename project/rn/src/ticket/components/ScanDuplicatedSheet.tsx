@@ -1,38 +1,25 @@
 import React from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Pressable } from 'react-native';
+import { AppText } from '../../common/components/AppText';
 import { useStyles } from '../../common/design/useStyles';
-import { scanStyles } from '../screens/Scan.styles';
+import { BottomSheet } from './BottomSheet';
+import type { DuplicatedSheetView } from '../hooks/useScan';
 import { scanDuplicatedSheetStyles } from './ScanDuplicatedSheet.styles';
 import { ScanSheetMessages } from '../enums/messages';
 
-interface ScanDuplicatedSheetProps {
-  isVisible: boolean;
-  title: string;
-  meta: string;
-  onOpenExisting: () => void;
-  onClose: () => void;
-}
-
 export function ScanDuplicatedSheet({
   isVisible, title, meta, onOpenExisting, onClose,
-}: ScanDuplicatedSheetProps): React.ReactElement {
-  const styles = useStyles(scanStyles);
-  const sheetStyles = useStyles(scanDuplicatedSheetStyles);
+}: DuplicatedSheetView): React.ReactElement {
+  const styles = useStyles(scanDuplicatedSheetStyles);
 
   return (
-    <Modal visible={isVisible} transparent animationType="slide">
-      <View style={styles.overlay}>
-        <View style={styles.sheet}>
-          <Text style={styles.sheetTitle}>{title}</Text>
-          <Text style={styles.sheetBody}>{meta}</Text>
-          <Pressable onPress={onOpenExisting} style={sheetStyles.sheetPrimary}>
-            <Text style={sheetStyles.sheetPrimaryLabel}>{ScanSheetMessages.OPEN_EXISTING}</Text>
-          </Pressable>
-          <Pressable onPress={onClose} style={sheetStyles.sheetSecondary}>
-            <Text style={sheetStyles.sheetSecondaryLabel}>{ScanSheetMessages.CLOSE}</Text>
-          </Pressable>
-        </View>
-      </View>
-    </Modal>
+    <BottomSheet isVisible={isVisible} title={title} body={meta}>
+      <Pressable onPress={onOpenExisting} style={styles.openExistingButton}>
+        <AppText style={styles.openExistingLabel}>{ScanSheetMessages.OPEN_EXISTING}</AppText>
+      </Pressable>
+      <Pressable onPress={onClose} style={styles.closeButton}>
+        <AppText style={styles.closeLabel}>{ScanSheetMessages.CLOSE}</AppText>
+      </Pressable>
+    </BottomSheet>
   );
 }

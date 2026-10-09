@@ -1,5 +1,3 @@
-import { TextSize } from '../enums/appearance';
-
 export const palette = {
   brand: '#3182F6',
   onBrand: '#FFFFFF',
@@ -18,13 +16,19 @@ export const celebration = {
   ringColors: ['rgba(255,214,102,.7)', 'rgba(232,89,12,.6)', 'rgba(255,255,255,.35)'],
 } as const;
 
+/** 카메라 화면은 다크 모드 설정과 상관없이 늘 어둡다 */
+export const camera = {
+  bg: '#131519',
+  ink: '#FFFFFF',
+  sub: 'rgba(255,255,255,.55)',
+} as const;
+
 export const lightTheme = {
   bg: '#FFFFFF',
   band: '#F2F4F6',
-  fill: '#F9FAFB',
+  fill: '#F2F4F6',
   ink: '#191F28',
   sub: '#5F6B7A',
-  faint: '#6B7684',
   chevron: '#9AA3AD',
   secondaryBg: '#F2F4F6',
   secondaryInk: '#4E5968',
@@ -42,7 +46,6 @@ export const darkTheme: Theme = {
   fill: '#212328',
   ink: '#ECEDEF',
   sub: '#A8AEB7',
-  faint: '#949AA3',
   chevron: '#6B7078',
   secondaryBg: '#2A2D33',
   secondaryInk: '#C4C9D0',
@@ -54,52 +57,31 @@ export const darkTheme: Theme = {
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 export const radius = { sm: 12, md: 14, lg: 16, pill: 999 } as const;
-export const ballSize = { row: 44, detail: 40, hero: 42, sheet: 38, key: 40 } as const;
+export const ballSize = { row: 44, hero: 42, sheet: 38 } as const;
 
-/** 로고 마크 그림(assets/logo-mark*.png)의 가로세로 — 크기를 바꿔도 이 비율을 지킨다 */
 export const logoMarkRatio = { width: 40, height: 36 } as const;
 
-/**
- * 앱 이름 표기에만 쓰는 서체. 아직 번들에 넣지 않아 시스템 서체로 대체된다.
- * // ponytail: 폰트 파일을 넣는 시점에 expo-font 로 올린다
- */
-export const fontFamily = { display: 'DoHyeon-Regular' } as const;
+/** App.tsx 의 useFonts 가 이 이름으로 서체를 올린다 */
+export const fontFamily = { display: 'Dongle-Bold' } as const;
 
-export const type = {
-  display: { fontFamily: fontFamily.display, fontSize: 31.5, letterSpacing: 0.3 },
-  headline: { fontSize: 29, fontWeight: '700', lineHeight: 40, letterSpacing: -0.4 },
-  section: { fontSize: 18, fontWeight: '700' },
-  body: { fontSize: 17, fontWeight: '400' },
-  caption: { fontSize: 14.5, fontWeight: '400' },
-  label: { fontSize: 17, fontWeight: '700', letterSpacing: 0.5 },
-  micro: { fontSize: 14, fontWeight: '400' },
-} as const;
+/** RN 이 자동으로 잡던 줄 높이(iOS 약 1.19배)와 거의 같게 둔다 — 글자마다 줄 높이를 정해 두어 배율을 함께 곱한다 */
+const LINE_HEIGHT_RATIO: number = 1.2;
 
-/** 한 단계마다 디자인 원본의 15% 씩 줄여, 버튼을 바꾸면 차이가 눈에 띄게 한다 */
-export const textScale: Record<TextSize, number> = {
-  [TextSize.SMALL]: 0.6,
-  [TextSize.NORMAL]: 0.75,
-  [TextSize.LARGE]: 0.9,
-};
-
-export const DEFAULT_TEXT_SIZE = TextSize.LARGE;
-
-const BALL_RANGE_SIZE = 10;
-
-export function ballColor(value: number): string {
-  const { first, second, third, fourth, fifth } = palette.ball;
-  const bucket = Math.ceil(value / BALL_RANGE_SIZE);
-  if (bucket <= 1) {
-    return first;
-  }
-  if (bucket === 2) {
-    return second;
-  }
-  if (bucket === 3) {
-    return third;
-  }
-  if (bucket === 4) {
-    return fourth;
-  }
-  return fifth;
+interface FontSizeWithLineHeight {
+  fontSize: number;
+  lineHeight: number;
 }
+
+export function fontSizeWithLineHeight(fontSize: number): FontSizeWithLineHeight {
+  return { fontSize, lineHeight: Math.round(fontSize * LINE_HEIGHT_RATIO) };
+}
+
+export const typeScale = {
+  display: { fontFamily: fontFamily.display, ...fontSizeWithLineHeight(54) },
+  headline: { fontSize: 29, fontWeight: '700', lineHeight: 40, letterSpacing: -0.4 },
+  section: { ...fontSizeWithLineHeight(18), fontWeight: '700' },
+  body: { ...fontSizeWithLineHeight(17), fontWeight: '400' },
+  caption: { ...fontSizeWithLineHeight(14.5), fontWeight: '400' },
+  label: { ...fontSizeWithLineHeight(17), fontWeight: '700', letterSpacing: 0.5 },
+  micro: { ...fontSizeWithLineHeight(14), fontWeight: '400' },
+} as const;

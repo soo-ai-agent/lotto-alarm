@@ -1,20 +1,37 @@
 import { Platform } from 'react-native';
 import { TestIds } from 'react-native-google-mobile-ads';
 
-const PRODUCTION_UNITS = {
-  banner: Platform.select({
-    ios: 'ca-app-pub-0000000000000000/0000000001',
-    android: 'ca-app-pub-0000000000000000/0000000002',
-    default: '',
-  }),
-  interstitial: Platform.select({
-    ios: 'ca-app-pub-0000000000000000/0000000003',
-    android: 'ca-app-pub-0000000000000000/0000000004',
-    default: '',
-  }),
-} as const;
+interface AdUnitIds {
+  banner: string;
+  interstitial: string;
+}
 
-export const adUnits = {
-  banner: __DEV__ ? TestIds.ADAPTIVE_BANNER : PRODUCTION_UNITS.banner,
-  interstitial: __DEV__ ? TestIds.INTERSTITIAL : PRODUCTION_UNITS.interstitial,
-} as const;
+const TEST_AD_UNITS: AdUnitIds = {
+  banner: TestIds.ADAPTIVE_BANNER,
+  interstitial: TestIds.INTERSTITIAL
+};
+
+const IOS_AD_UNITS: AdUnitIds = {
+  banner: process.env.EXPO_PUBLIC_ADMOB_IOS_BANNER_ID,
+  interstitial: process.env.EXPO_PUBLIC_ADMOB_IOS_INTERSTITIAL_ID
+};
+
+const ANDROID_AD_UNITS: AdUnitIds = {
+  banner: process.env.EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID,
+  interstitial: process.env.EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL_ID
+};
+
+function selectAdUnits(): AdUnitIds {
+  if (__DEV__) {
+    return TEST_AD_UNITS;
+  }
+  if (Platform.OS === 'ios') {
+    return IOS_AD_UNITS;
+  }
+  if (Platform.OS === 'android') {
+    return ANDROID_AD_UNITS;
+  }
+  return { banner: '', interstitial: '' };
+}
+
+export const adUnits: AdUnitIds = selectAdUnits();

@@ -23,8 +23,3 @@ export enum ListStatus {
   EMPTY = 'EMPTY',
   ERROR = 'ERROR',
 }
-
-export enum ErrorLevel {
-  INLINE = 'INLINE',
-  NOTIFY = 'NOTIFY',
-}

@@ -1,4 +1,4 @@
-import type { GameLabel, PickMode, Rank, TicketSource } from '../enums/lotto';
+import type { DrawStatus, GameLabel, PickMode, Rank, TicketSource } from '../enums/lotto';
 
 export interface Game {
   label: GameLabel;
@@ -21,7 +21,12 @@ export interface Draw {
   drawDate: string;
 }
 
-export type DrawByRound = Record<number, Draw>;
+export type DrawByRound = Partial<Record<number, Draw>>;
+
+export type DrawState =
+  | { status: DrawStatus.WAITING }
+  | { status: DrawStatus.CHECKING }
+  | { status: DrawStatus.DRAWN; draw: Draw };
 
 export interface GameVerdict {
   rank: Rank;
@@ -39,3 +44,5 @@ export interface Celebration {
   rank: Rank;
   fixedTotal: number;
 }
+
+export type CelebrationState = { isShown: false } | { isShown: true; celebration: Celebration };

@@ -3,46 +3,46 @@ import { useNavigation, useRoute, type RouteProp } from '@react-navigation/nativ
 import { loadTickets } from '../services/ticketService';
 import { useDraws } from '../../draw/hooks/useDraws';
 import { currentRound, formatDrawDateTime } from '../../common/lib/round';
-import { RoundCheckStatus } from '../../common/enums/lotto';
 import { CurrentTicketsMessages } from '../enums/messages';
+import { toTicketCards, type TicketCardView } from '../lib/ticketCards';
+import { toDrawState } from '../../common/lib/lottoRules';
 import { Route } from '../../common/enums/routes';
 import type { RootStackParamList, StackNavigation } from '../../common/types/navigation';
-import type { Draw, Ticket } from '../../common/types/lotto';
+import type { DrawByRound, DrawState, Ticket } from '../../common/types/lotto';
 import { fillMessage } from '../../common/lib/fillMessage';
 import { LottoMessages } from '../../common/enums/messages';
 
 export interface CurrentTicketsView {
-  isReady: boolean;
   title: string;
   roundLabel: string;
   drawLine: string;
-  tickets: Ticket[];
-  /** 아직 추첨 전이거나 조회에 실패하면 없다 */
-  draw: Draw | null;
-  status: RoundCheckStatus;
-  /** 당첨번호 조회에 실패했을 때만 있다 — 화면이 인라인으로 그린다 */
-  errorMessage: string | null;
+  cards: TicketCardView[];
+  /** 불러온 뒤 이 회차에 용지가 없을 때 */
+  isEmpty: boolean;
+  drawState: DrawState;
+  /** 당첨번호 조회에 실패하지 않았으면 빈 문자열 */
+  errorMessage: string;
   onBack: () => void;
   onOpenTicket: (id: string) => void;
 }
 
 export function useCurrentTickets(): CurrentTicketsView {
-  const navigation = useNavigation<StackNavigation>();
+  const navigation: StackNavigation = useNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, Route.CURRENT_TICKETS>>();
-  const round = params?.round ?? currentRound();
+  const round: number = params?.round ?? currentRound();
   const [isReady, setIsReady] = useState(false);
   const [tickets, setTickets] = useState<Ticket[]>([]);
-  const [draw, setDraw] = useState<Draw | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const drawStore = useDraws();
+  const [draws, setDraws] = useState<DrawByRound>({});
+  const [errorMessage, setErrorMessage] = useState('');
+  const { loadOrFetchDraws } = useDraws();
 
   useEffect(() => {
-    let isActive = true;
+    let isActive: boolean = true;
     void (async () => {
-      const [loadedTickets, collected] = await Promise.all([loadTickets(), drawStore.loadOrFetch([round])]);
+      const [loadedTickets, collected] = await Promise.all([loadTickets(), loadOrFetchDraws([round])]);
       if (isActive) {
         setTickets(loadedTickets.filter((ticket) => ticket.round === round));
-        setDraw(collected.draws[round] ?? null);
+        setDraws(collected.draws);
         setErrorMessage(collected.errorMessage);
         setIsReady(true);
       }
@@ -50,17 +50,21 @@ export function useCurrentTickets(): CurrentTicketsView {
     return () => {
       isActive = false;
     };
-  }, [round, drawStore]);
+  }, [round, loadOrFetchDraws]);
 
-  const roundLabel = fillMessage(LottoMessages.ROUND, { round });
+  const roundLabel: string = fillMessage(LottoMessages.ROUND, { round });
+  const drawState: DrawState = toDrawState(draws, round, false);
+  let title: string = roundLabel;
+  if (round === currentRound()) {
+    title = CurrentTicketsMessages.TITLE;
+  }
   return {
-    isReady,
-    title: round === currentRound() ? CurrentTicketsMessages.TITLE : roundLabel,
+    title,
     roundLabel,
     drawLine: formatDrawDateTime(round),
-    tickets,
-    draw,
-    status: draw === null ? RoundCheckStatus.WAITING_DRAW : RoundCheckStatus.DONE,
+    cards: toTicketCards(tickets, drawState),
+    isEmpty: isReady && tickets.length === 0,
+    drawState,
     errorMessage,
     onBack: () => navigation.goBack(),
     onOpenTicket: (id: string) => navigation.navigate(Route.TICKET, { id }),

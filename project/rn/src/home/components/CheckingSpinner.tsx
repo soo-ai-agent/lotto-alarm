@@ -6,7 +6,7 @@ import { checkingSpinnerStyles } from './CheckingSpinner.styles';
 
 export function CheckingSpinner(): React.ReactElement {
   const styles = useStyles(checkingSpinnerStyles);
-  const rotate = useSpin();
+  const rotate: Animated.AnimatedInterpolation<string> = useSpin();
 
-  return <Animated.View style={[styles.spinner, { transform: [{ rotate }] }]} />;
+  return <Animated.View style={styles.spinner(rotate)} />;
 }

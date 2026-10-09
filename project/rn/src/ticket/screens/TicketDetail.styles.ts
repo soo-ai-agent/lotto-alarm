@@ -1,39 +1,13 @@
-import { palette, radius, space, ballSize, type as typeScale } from '../../common/design/tokens';
+import { radius, space, typeScale, fontSizeWithLineHeight } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
-
-const OVERLAY = 'rgba(0,0,0,.45)';
 
 export const ticketDetailStyles = (theme: Theme) => ({
   screen: { flex: 1, backgroundColor: theme.bg },
-  navBar: { height: 48, flexDirection: 'row' as const, alignItems: 'center' as const, paddingHorizontal: space.md },
-  backButton: { width: 32, height: 32, alignItems: 'center' as const, justifyContent: 'center' as const },
-  backLabel: { fontSize: 27, color: theme.ink },
   scroll: { paddingBottom: 60 },
   header: { paddingHorizontal: space.xl, paddingTop: space.sm },
-  roundLine: { fontSize: 17, color: theme.sub, marginBottom: 6 },
+  roundLine: { ...fontSizeWithLineHeight(17), color: theme.sub, marginBottom: 6 },
   headline: { ...typeScale.headline, color: theme.ink },
-  drawCard: {
-    marginHorizontal: space.lg,
-    marginVertical: space.lg,
-    padding: space.md,
-    backgroundColor: theme.fill,
-    borderRadius: radius.lg,
-  },
-  drawCardLabel: { fontSize: 14.5, fontWeight: '600' as const, color: theme.sub, marginBottom: space.md },
-  drawBallRow: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 3 },
-  bonusMark: { color: theme.chevron, fontSize: 17 },
-  sectionLabel: { ...typeScale.section, color: theme.ink, paddingHorizontal: space.xl, paddingTop: space.sm },
-  gameList: { paddingHorizontal: space.xl },
-  gameRow: { paddingVertical: space.md + 2 },
-  gameHeader: {
-    flexDirection: 'row' as const,
-    alignItems: 'baseline' as const,
-    justifyContent: 'space-between' as const,
-    marginBottom: 9,
-  },
-  gameLabel: { fontSize: 17, fontWeight: '700' as const, color: theme.ink },
-  gameMode: { fontSize: 14, fontWeight: '400' as const, color: theme.sub },
-  registeredLine: { ...typeScale.caption, color: theme.faint, paddingHorizontal: space.xl, paddingTop: space.sm },
+  drawCardSpacing: { marginVertical: space.lg },
   deleteWrap: { alignItems: 'center' as const, marginTop: space.lg },
   deleteButton: {
     paddingHorizontal: space.xl - 4,
@@ -41,34 +15,5 @@ export const ticketDetailStyles = (theme: Theme) => ({
     backgroundColor: theme.secondaryBg,
     borderRadius: radius.sm,
   },
-  deleteLabel: { fontSize: 17, fontWeight: '600' as const, color: theme.sub },
-  overlay: { flex: 1, backgroundColor: OVERLAY, justifyContent: 'flex-end' as const },
-  sheet: {
-    backgroundColor: theme.bg,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: space.xl,
-    paddingBottom: 40,
-  },
-  sheetTitle: { fontSize: 24, fontWeight: '700' as const, letterSpacing: -0.4, color: theme.ink },
-  sheetBody: { fontSize: 16, color: theme.sub, marginTop: 6, marginBottom: space.xl - 4 },
-  sheetActions: { flexDirection: 'row' as const, gap: space.sm + 2 },
-  sheetCancel: {
-    flex: 1,
-    alignItems: 'center' as const,
-    backgroundColor: theme.secondaryBg,
-    paddingVertical: space.lg - 1,
-    borderRadius: radius.md,
-  },
-  sheetCancelLabel: { color: theme.secondaryInk, fontSize: 18, fontWeight: '700' as const },
-  sheetConfirm: {
-    flex: 1,
-    alignItems: 'center' as const,
-    backgroundColor: palette.highlight,
-    paddingVertical: space.lg - 1,
-    borderRadius: radius.md,
-  },
-  sheetConfirmLabel: { color: palette.onBrand, fontSize: 18, fontWeight: '700' as const },
-  heroBallSize: ballSize.hero,
-  detailBallSize: ballSize.detail,
+  deleteLabel: { ...fontSizeWithLineHeight(17), fontWeight: '600' as const, color: theme.sub },
 });

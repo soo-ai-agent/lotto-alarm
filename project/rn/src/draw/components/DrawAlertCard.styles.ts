@@ -1,4 +1,4 @@
-import { palette, radius, space, type as typeScale } from '../../common/design/tokens';
+import { palette, radius, space, typeScale, fontSizeWithLineHeight } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 export const drawAlertCardStyles = (theme: Theme) => ({
@@ -33,5 +33,5 @@ export const drawAlertCardStyles = (theme: Theme) => ({
     backgroundColor: theme.fill,
   },
   deniedText: { ...typeScale.caption, color: theme.sub },
-  chevron: { fontSize: 17, color: theme.chevron },
+  chevron: { ...fontSizeWithLineHeight(17), color: theme.chevron },
 });

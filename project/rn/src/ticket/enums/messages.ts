@@ -21,7 +21,6 @@ export enum CameraResultMessages {
 
 export enum CurrentTicketsMessages {
   TITLE = '이번 회차 구매 용지',
-  /** 홈에서 접힌 게임을 펼치는 버튼 */
   OPEN = '구매 용지 전체 보기 ({gameCount}게임)',
   NO_TICKET = '이 회차에 등록한 용지가 없어요',
 }
@@ -37,7 +36,7 @@ export enum HistoryMessages {
 
 export enum HistoryFilterMessages {
   ALL = '전체',
-  WITH_TICKET = '내 용지 {count}',
+  WITH_TICKET = '내가 구매한 회차 {count}',
 }
 
 export enum ScanSheetMessages {
@@ -52,7 +51,9 @@ export enum ScanSheetMessages {
 
 export enum ManualEntryMessages {
   TITLE = '번호 직접 입력',
-  HEADLINE = '{round}회\n번호를 입력해 주세요',
+  HEADLINE = '번호를 입력해 주세요',
+  ROUND_PICKER_TITLE = '회차 선택',
+  DELETE_GAME = '게임 삭제',
   SUBLINE = '{drawDate} (토) 추첨 · 게임당 번호 {numberCount}개',
   SAVE = '{gameCount}게임 저장하기',
   NEED_MORE_NUMBERS = '번호 {remaining}개 더 선택해 주세요',
@@ -65,8 +66,6 @@ export enum TicketSourceMessages {
 }
 
 export enum TicketDetailMessages {
-  DRAW_NUMBERS = '당첨번호',
-  MY_GAMES = '내 게임 {count}개',
   DELETE = '이 용지 삭제',
   DELETE_TITLE = '이 용지를 삭제할까요?',
   DELETE_BODY = '삭제하면 되돌릴 수 없어요',
@@ -77,5 +76,13 @@ export enum TicketDetailMessages {
   ROUND_LINE = '{round}회 · {drawDate} 추첨',
   WON_PRIZE = '{prize} 당첨됐어요',
   WON_RANK = '{rank}등 당첨됐어요',
-  REGISTERED_LINE = '{registeredDate} 등록 · {source}',
+}
+
+export enum TicketCardMessages {
+  ORDER = '용지 {order}',
+  META = '{source} · {registeredDate} 등록',
+  GAME_COUNT = '{count}게임',
+  MATCH_COUNT = '{count}개 일치',
+  MATCH_WITH_BONUS = '{count}개 + 보너스 일치',
+  PRIZE = '{rank}등 · {prize}',
 }

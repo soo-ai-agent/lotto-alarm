@@ -1,52 +1,60 @@
 import { useCallback, useState } from 'react';
 import * as Haptics from 'expo-haptics';
-import { loadDraws, loadOrFetchDraws } from '../services/drawService';
-import { judgeTicket } from '../../common/lib/lottoRules';
+import { loadDraws, loadOrFetchDraws, type CollectDrawsOutcome } from '../services/drawService';
+import { judgeTickets, toDrawState } from '../../common/lib/lottoRules';
 import { latestDrawnRound } from '../../common/lib/round';
 import { CheckPendingResult } from '../../common/enums/results';
-import { Rank } from '../../common/enums/lotto';
-import type { Celebration, DrawByRound, Ticket } from '../../common/types/lotto';
+import { DrawStatus, Rank } from '../../common/enums/lotto';
+import type { CelebrationState, DrawByRound, DrawState, Ticket, TicketVerdict } from '../../common/types/lotto';
 
-export function useDrawCheck() {
+export interface DrawCheck {
+  draws: DrawByRound;
+  checkingRounds: number[];
+  /** 조회 실패가 없으면 빈 문자열 */
+  inlineErrorMessage: string;
+  /** 방금 판정한 회차에서 당첨이 나온 경우에만 띄운다 */
+  celebrationState: CelebrationState;
+  load: () => Promise<DrawByRound>;
+  checkPending: (tickets: Ticket[], known: DrawByRound) => Promise<CheckPendingResult>;
+  dismissCelebration: () => void;
+}
+
+export function useDrawCheck(): DrawCheck {
   const [draws, setDraws] = useState<DrawByRound>({});
   const [checkingRounds, setCheckingRounds] = useState<number[]>([]);
-  const [failedRounds, setFailedRounds] = useState<number[]>([]);
-  /** 조회 실패가 있을 때만 있다 — 문장은 서비스가 만든다 */
-  const [inlineErrorMessage, setInlineErrorMessage] = useState<string | null>(null);
-  /** 방금 판정한 회차에서 당첨이 나온 경우에만 있다 */
-  const [celebration, setCelebration] = useState<Celebration | null>(null);
+  const [inlineErrorMessage, setInlineErrorMessage] = useState('');
+  const [celebrationState, setCelebrationState] = useState<CelebrationState>({ isShown: false });
 
   const load = useCallback(async (): Promise<DrawByRound> => {
-    const loaded = await loadDraws();
+    const loaded: DrawByRound = await loadDraws();
     setDraws(loaded);
     return loaded;
   }, []);
 
   const checkPending = useCallback(
     async (tickets: Ticket[], known: DrawByRound): Promise<CheckPendingResult> => {
-      const wanted = new Set([...tickets.map((ticket) => ticket.round), latestDrawnRound()]);
-      const pending = [...wanted].filter((round) => known[round] === undefined);
+      const wanted: Set<number> = new Set([...tickets.map((ticket) => ticket.round), latestDrawnRound()]);
+      const pending: number[] = [...wanted].filter((round) => known[round] === undefined);
       if (pending.length === 0) {
         return CheckPendingResult.NOTHING_TO_CHECK;
       }
       setCheckingRounds(pending);
-      setFailedRounds([]);
-      setInlineErrorMessage(null);
+      setInlineErrorMessage('');
 
-      const collected = await loadOrFetchDraws([...wanted]);
+      const collected: CollectDrawsOutcome = await loadOrFetchDraws([...wanted]);
       setDraws(collected.draws);
       setCheckingRounds([]);
-      setFailedRounds(collected.failedRounds);
       setInlineErrorMessage(collected.errorMessage);
 
-      const won = toCelebration(tickets, collected.draws, pending);
-      if (won !== null) {
-        setCelebration(won);
+      const celebration: CelebrationState = toCelebrationState(tickets, collected.draws, pending);
+      if (celebration.isShown) {
+        setCelebrationState(celebration);
         await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
-      return collected.failedRounds.length === pending.length
-        ? CheckPendingResult.ALL_FAILED
-        : CheckPendingResult.OK;
+      if (collected.failedRounds.length === pending.length) {
+        return CheckPendingResult.ALL_FAILED;
+      }
+      return CheckPendingResult.OK;
     },
     [],
   );
@@ -54,42 +62,29 @@ export function useDrawCheck() {
   return {
     draws,
     checkingRounds,
-    failedRounds,
     inlineErrorMessage,
-    celebration,
+    celebrationState,
     load,
     checkPending,
-    dismissCelebration: () => setCelebration(null),
+    dismissCelebration: () => setCelebrationState({ isShown: false }),
   };
 }
 
-function toCelebration(
-  tickets: Ticket[],
-  draws: DrawByRound,
-  checkedRounds: number[],
-): Celebration | null {
-  let best: Celebration | null = null;
+function toCelebrationState(tickets: Ticket[], draws: DrawByRound, checkedRounds: number[]): CelebrationState {
+  let best: CelebrationState = { isShown: false };
   for (const round of [...checkedRounds].sort((left, right) => right - left)) {
-    const draw = draws[round];
-    if (draw === undefined) {
+    const drawState: DrawState = toDrawState(draws, round, false);
+    if (drawState.status !== DrawStatus.DRAWN) {
       continue;
     }
-    let bestRank = Rank.NONE;
-    let fixedTotal = 0;
-    for (const ticket of tickets.filter((candidate) => candidate.round === round)) {
-      const verdict = judgeTicket(ticket, draw);
-      if (verdict.bestRank !== Rank.NONE && (bestRank === Rank.NONE || verdict.bestRank < bestRank)) {
-        bestRank = verdict.bestRank;
-      }
-      fixedTotal += verdict.fixedTotal;
-    }
-
-    if (bestRank === Rank.NONE) {
-
+    const roundTickets: Ticket[] = tickets.filter((ticket) => ticket.round === round);
+    const verdict: TicketVerdict = judgeTickets(roundTickets, drawState.draw);
+    if (verdict.bestRank === Rank.NONE) {
       continue;
-
     }
-    if (best === null || bestRank < best.rank) best = { round, rank: bestRank, fixedTotal };
+    if (!best.isShown || verdict.bestRank < best.celebration.rank) {
+      best = { isShown: true, celebration: { round, rank: verdict.bestRank, fixedTotal: verdict.fixedTotal } };
+    }
   }
   return best;
 }

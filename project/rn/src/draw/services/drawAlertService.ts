@@ -3,19 +3,14 @@ import {
   hasScheduledAlert,
   readPermission,
   requestPermission,
+  scheduleAlertInSeconds,
   scheduleWeeklyAlert,
 } from '../api/drawAlert';
 import { DRAW_ALERT_TIME } from '../../common/lib/round';
 import { AlertPermission } from '../enums/alert';
 import { DrawAlertMessages } from '../enums/messages';
 
-/**
- * 추첨 결과 알림 규칙.
- *
- * 서버가 없으므로 알림 문구에 당첨 여부를 담을 수 없다 — OS 가 정해진 시각에 띄우는
- * 로컬 알림은 예약 시점에 문구가 확정되기 때문이다. 알림은 "결과가 나왔다"까지만
- * 알리고, 판정은 사용자가 앱을 열었을 때 useDrawCheck 가 한다.
- */
+// 로컬 알림은 예약할 때 문구가 정해져 당첨 여부를 담을 수 없다 — 판정은 앱을 열 때 useDrawCheck 가 한다
 
 interface PermissionResponse {
   granted: boolean;
@@ -26,16 +21,18 @@ function toPermission(response: PermissionResponse): AlertPermission {
   if (response.granted) {
     return AlertPermission.GRANTED;
   }
-  return response.canAskAgain ? AlertPermission.UNDETERMINED : AlertPermission.DENIED;
+  if (response.canAskAgain) {
+    return AlertPermission.UNDETERMINED;
+  }
+  return AlertPermission.DENIED;
 }
 
 export async function loadAlertPermission(): Promise<AlertPermission> {
   return toPermission(await readPermission());
 }
 
-/** 허용되면 곧바로 주간 예약까지 건다 — 허용만 하고 알림이 안 오는 상태를 만들지 않는다 */
 export async function enableDrawAlert(): Promise<AlertPermission> {
-  const permission = toPermission(await requestPermission());
+  const permission: AlertPermission = toPermission(await requestPermission());
   if (permission === AlertPermission.GRANTED) {
     await scheduleWeeklyAlert({
       title: DrawAlertMessages.NOTIFICATION_TITLE,
@@ -46,6 +43,22 @@ export async function enableDrawAlert(): Promise<AlertPermission> {
     });
   }
   return permission;
+}
+
+/** 개발 도구에서만 쓴다 — 앱을 내린 뒤 배너를 보려면 몇 초의 여유가 필요하다 */
+const PREVIEW_DELAY_SECONDS: number = 5;
+
+/** 토요일을 기다리지 않고 추첨 알림을 한 번 보낸다 */
+export async function previewDrawAlert(): Promise<void> {
+  const permission: AlertPermission = toPermission(await requestPermission());
+  if (permission !== AlertPermission.GRANTED) {
+    return;
+  }
+  await scheduleAlertInSeconds(
+    DrawAlertMessages.NOTIFICATION_TITLE,
+    DrawAlertMessages.NOTIFICATION_BODY,
+    PREVIEW_DELAY_SECONDS,
+  );
 }
 
 export function isDrawAlertScheduled(): Promise<boolean> {

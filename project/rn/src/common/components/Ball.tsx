@@ -1,41 +1,37 @@
 import React from 'react';
-import { Text, View } from 'react-native';
-import { ballColor } from '../design/tokens';
+import { View } from 'react-native';
+import { AppText } from './AppText';
 import { useStyles } from '../design/useStyles';
 import { ballStyles } from './Ball.styles';
 
 interface BallProps {
   value: number;
-  size?: number;
-  /** 결과가 확정된 화면에서 틀린 번호는 색을 뺀다 */
-  isMuted?: boolean;
+  size: number;
+  isMuted: boolean;
 }
 
-export function Ball({ value, size, isMuted = false }: BallProps): React.ReactElement {
+export function Ball({ value, size, isMuted }: BallProps): React.ReactElement {
   const styles = useStyles(ballStyles);
-  const diameter = size ?? styles.defaultSize;
   return (
-    <View style={[styles.base(diameter, isMuted), isMuted ? null : { backgroundColor: ballColor(value) }]}>
-      <Text style={styles.label(diameter, isMuted)}>{value}</Text>
+    <View style={styles.base(size, isMuted, value)}>
+      <AppText style={styles.label(size, isMuted)}>{value}</AppText>
     </View>
   );
 }
 
 interface BallRowProps {
   numbers: number[];
-  /** 결과 확정 화면에서만 넘긴다 */
-  matched?: number[];
-  size?: number;
-  /** 볼이 큰 화면에서 줄이 넘치지 않게 좁힌다 */
-  gap?: number;
+  mutedNumbers: number[];
+  size: number;
+  gap: number;
 }
 
-export function BallRow({ numbers, matched, size, gap }: BallRowProps): React.ReactElement {
+export function BallRow({ numbers, mutedNumbers, size, gap }: BallRowProps): React.ReactElement {
   const styles = useStyles(ballStyles);
   return (
-    <View style={[styles.row, gap === undefined ? null : { gap }]}>
+    <View style={styles.row(gap)}>
       {numbers.map((number) => (
-        <Ball key={number} value={number} size={size} isMuted={matched ? !matched.includes(number) : false} />
+        <Ball key={number} value={number} size={size} isMuted={mutedNumbers.includes(number)} />
       ))}
     </View>
   );

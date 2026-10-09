@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable } from 'react-native';
+import { AppText } from '../../common/components/AppText';
 import { useStyles } from '../../common/design/useStyles';
 import { HomeMessages } from '../enums/messages';
 import { settingsButtonStyles } from './SettingsButton.styles';
@@ -19,7 +20,7 @@ export function SettingsButton({ onPress }: SettingsButtonProps): React.ReactEle
       hitSlop={styles.settingsHitSlop}
       style={styles.settingsButton}
     >
-      <Text style={styles.settingsIcon}>⚙︎</Text>
+      <AppText style={styles.settingsIcon}>⚙︎</AppText>
     </Pressable>
   );
 }

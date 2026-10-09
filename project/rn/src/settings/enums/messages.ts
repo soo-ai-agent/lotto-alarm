@@ -7,12 +7,19 @@ export enum SettingsMessages {
   LICENSES = '오픈소스 라이선스',
 }
 
-export enum LicensesMessages {
-  TITLE = '오픈소스 라이선스',
-  BODY = '이 앱은 아래 오픈소스 라이브러리를 사용합니다. 누르면 출처로 이동합니다.',
+export enum DevToolsMessages {
+  TITLE = '개발 도구',
+  CELEBRATION = '당첨 연출 보기',
+  ALERT = '추첨 알림 보내기',
+  ALERT_BODY = '누르고 앱을 내리면 5초 뒤 배너가 뜹니다',
+  ONBOARDING = '온보딩 다시 보기',
 }
 
-/** 멤버 이름이 TextSize 와 같아 `TextSizeMessages[size]` 로 찾는다 */
+export enum LicensesMessages {
+  TITLE = '오픈소스 라이선스',
+  BODY = '이 앱은 아래 오픈소스 라이브러리를 사용합니다.',
+}
+
 export enum TextSizeMessages {
   SMALL = '작게',
   NORMAL = '보통',

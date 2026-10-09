@@ -1,7 +1,9 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { ONBOARDING_STEPS, OnboardingStep } from '../enums/onboarding';
-import { ONBOARDING_BODY, ONBOARDING_TITLE, OnboardingMessages, OnboardingStepMessages } from '../enums/onboardingMessages';
+import {
+  ONBOARDING_BODY, ONBOARDING_TITLE, OnboardingMessages, OnboardingStepMessages
+} from '../enums/onboardingMessages';
 import { completeOnboarding } from '../services/onboardingService';
 import { Route } from '../../common/enums/routes';
 import type { StackNavigation } from '../../common/types/navigation';
@@ -14,37 +16,46 @@ export interface OnboardingView {
   body: string;
   ctaLabel: string;
   skipLabel: string;
-  dots: { isActive: boolean }[];
+  dots: { step: OnboardingStep; isActive: boolean }[];
   onNext: () => void;
   onSkip: () => void;
 }
 
 export function useOnboarding(): OnboardingView {
-  const navigation = useNavigation<StackNavigation>();
-  const [index, setIndex] = useState(0);
+  const navigation: StackNavigation = useNavigation();
+  const [stepIndex, setStepIndex] = useState(0);
 
-  const finish = useCallback(async (): Promise<void> => {
+  const finish = async (): Promise<void> => {
     await completeOnboarding();
     navigation.replace(Route.HOME);
-  }, [navigation]);
+  };
 
-  const step = ONBOARDING_STEPS[index];
-  const isLastStep = index === ONBOARDING_STEPS.length - 1;
+  const step: OnboardingStep = ONBOARDING_STEPS[stepIndex];
+  const isLastStep: boolean = stepIndex === ONBOARDING_STEPS.length - 1;
+
+  let ctaLabel: OnboardingMessages;
+  if (isLastStep) {
+    ctaLabel = OnboardingMessages.START;
+  } else {
+    ctaLabel = OnboardingMessages.NEXT;
+  }
 
   return {
     step,
     stepLabel: fillMessage(OnboardingStepMessages.PROGRESS, {
-      current: String(index + 1),
-      total: String(ONBOARDING_STEPS.length),
+      current: stepIndex + 1, total: ONBOARDING_STEPS.length,
     }),
     title: ONBOARDING_TITLE[step],
     body: ONBOARDING_BODY[step],
-    ctaLabel: isLastStep ? OnboardingMessages.START : OnboardingMessages.NEXT,
+    ctaLabel,
     skipLabel: OnboardingMessages.SKIP,
-    dots: ONBOARDING_STEPS.map((_, dotIndex) => ({ isActive: dotIndex === index })),
+    dots: ONBOARDING_STEPS.map((dotStep) => ({ step: dotStep, isActive: dotStep === step })),
     onNext: () => {
-      if (isLastStep) void finish();
-      else setIndex(index + 1);
+      if (isLastStep) {
+        void finish();
+      } else {
+        setStepIndex(stepIndex + 1);
+      }
     },
     onSkip: () => void finish(),
   };

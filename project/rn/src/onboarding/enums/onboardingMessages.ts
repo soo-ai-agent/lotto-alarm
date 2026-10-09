@@ -1,6 +1,9 @@
 import { OnboardingStep } from './onboarding';
 
-/** 진행 표시 — `{…}` 는 fillMessage 가 채운다 */
+export enum SplashMessages {
+  VERSION = 'v{version}',
+}
+
 export enum OnboardingStepMessages {
   PROGRESS = 'STEP {current} / {total}',
 }

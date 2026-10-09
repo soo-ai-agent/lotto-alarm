@@ -284,14 +284,28 @@ async function main() {
 
   // 2. 빈 상태 — 조회를 전부 막아도 전에 저장해 둔 최근 회차가 있으면 연결 불가로 가지 않는다
   await scenario(browser, '홈 빈 상태 (조회 차단)', { draws: [1236], offlineRounds: 'all' }, async (page, capture) => {
-    await expectVisible(page, ['로또 알리미', '등록된 용지가', '데이터는 이 기기에만 저장됩니다', '첫 용지 스캔하기']);
+    await expectVisible(page, ['행운의 로또 알리미', '등록된 용지가', '데이터는 이 기기에만 저장됩니다', '첫 용지 스캔하기']);
     if (!page.url().endsWith('/home')) throw new Error('저장된 회차가 있으면 연결 불가 화면으로 가면 안 된다');
     await capture('home-empty');
   });
 
   await scenario(browser, '홈 빈 상태 (다크)', { dark: true, draws: [1236], offlineRounds: 'all' }, async (page, capture) => {
-    await expectVisible(page, ['로또 알리미', '등록된 용지가']);
+    await expectVisible(page, ['행운의 로또 알리미', '등록된 용지가']);
     await capture('home-empty-dark');
+  });
+
+  // 2-1. 홈 로고를 누르면 스플래시처럼 종이 한 번 흔들리고 제자리로 돌아온다
+  await scenario(browser, '홈 로고 누르면 종 울림', { draws: [1236], offlineRounds: 'all' }, async (page) => {
+    await expectVisible(page, ['행운의 로또 알리미']);
+    const mark = page.getByLabel('행운의 로또 알리미').locator('xpath=./div[1]');
+    const angleOf = () => mark.evaluate((node) => getComputedStyle(node).transform);
+    const resting = await angleOf();
+    await page.getByLabel('행운의 로또 알리미').click();
+    await page.clock.runFor(200);
+    const swinging = await angleOf();
+    if (swinging === resting) throw new Error(`눌러도 종이 흔들리지 않는다: ${swinging}`);
+    await settle(page, 1200);
+    if ((await angleOf()) !== resting) throw new Error('흔들린 뒤 제자리로 돌아오지 않는다');
   });
 
   // 3. QR 스캔 → 저장 확인 시트 → 저장 → 홈
@@ -322,7 +336,7 @@ async function main() {
     '중복 용지 안내',
     { tickets: [ticket(1237, [DRAWS[1237].numbers, [1, 2, 3, 4, 5, 6]])], draws: [1236] },
     async (page, capture) => {
-      await tap(page, 'QR 스캔');
+      await tapExact(page, 'QR 스캔');
       await page.evaluate((raw) => window.__scanQr(raw), QR_TWO_GAMES);
       await expectVisible(page, ['이미 등록된 용지예요', '1237회 · 8월 10일에 등록했습니다', '기존 용지 보기']);
       await capture('scan-duplicate');
@@ -349,6 +363,37 @@ async function main() {
     await capture('home-after-manual');
   });
 
+  // 5-1. 번호 직접 입력 — 지난 회차를 골라 저장하면 그 회차 화면으로 간다
+  await scenario(browser, '번호 직접 입력 (지난 회차)', { draws: [1236] }, async (page, capture) => {
+    await tap(page, '첫 용지 스캔하기');
+    await tap(page, '번호 직접 입력');
+    await tapExact(page, '1237회');
+    await expectVisible(page, ['회차 선택', '1236회', '8월 8일']);
+    await capture('manual-round-picker');
+
+    await tapExact(page, '1235회');
+    await expectVisible(page, ['1235회', '8월 1일 (토) 추첨']);
+    for (const number of [1, 2, 3, 4, 5, 6]) await tapExact(page, number);
+    await tap(page, '1게임 저장하기');
+    await settle(page, 1200);
+    await expectVisible(page, ['1235회', '당첨번호', 'A']);
+    if ((await visible(page, '이 회차에 등록한 용지가 없어요').count()) > 0) throw new Error('지난 회차에 저장되지 않았다');
+  });
+
+  // 5-2. 번호 직접 입력 — 6개를 고르면 다음 게임으로 넘어가고, 늘린 게임은 지울 수 있다
+  await scenario(browser, '번호 직접 입력 (게임 이동·삭제)', {}, async (page) => {
+    await tap(page, '첫 용지 스캔하기');
+    await tap(page, '번호 직접 입력');
+    await tap(page, '+');
+    await tapExact(page, 'A');
+    for (const number of [1, 2, 3, 4, 5, 6]) await tapExact(page, number);
+    // B 로 넘어왔으면 아직 비어 있어 저장할 수 없다
+    await expectVisible(page, ['번호 6개 더 선택해 주세요']);
+
+    await tap(page, '게임 삭제');
+    await expectVisible(page, ['1게임 저장하기']);
+  });
+
   // 6. 용지 상세 — 추첨 전
   await scenario(
     browser,
@@ -356,7 +401,7 @@ async function main() {
     { tickets: [ticket(1237, [DRAWS[1237].numbers, NUMBERS.none])], draws: [1236] },
     async (page, capture) => {
       await tap(page, '자동');
-      await expectVisible(page, ['1237회 · 8월 15일 추첨', '추첨을 기다리고 있어요', '내 게임 2개', '이 용지 삭제']);
+      await expectVisible(page, ['1237회 · 8월 15일 추첨', '추첨을 기다리고 있어요', '용지 QR 스캔 · 8월 10일 등록', '2게임', '이 용지 삭제']);
       await capture('detail-waiting');
 
       await tap(page, '이 용지 삭제');
@@ -440,7 +485,7 @@ async function main() {
       await capture('home-judged');
 
       await tap(page, '자동');
-      await expectVisible(page, ['당첨번호', '내 게임 2개', '5등', '5,000원', '낙첨']);
+      await expectVisible(page, ['당첨번호', '2게임', '5등 · 5,000원', '3개 일치', '낙첨']);
       await capture('detail-judged');
 
       await page.goBack();
@@ -449,10 +494,10 @@ async function main() {
       await capture('history');
 
       // 용지를 등록한 회차만 거른다 — 칩을 누르면 등록 없는 회차가 목록에서 빠진다
-      await tap(page, '내 용지 1');
+      await tap(page, '내가 구매한 회차 1');
       await expectVisible(page, ['1236회']);
       if ((await page.getByText('1235회', { exact: true }).count()) > 0) {
-        throw new Error('내 용지 필터에 용지 없는 회차가 남아 있으면 안 된다');
+        throw new Error('내가 구매한 회차 필터에 용지 없는 회차가 남아 있으면 안 된다');
       }
       await capture('history-filtered');
       await tap(page, '전체');
@@ -523,6 +568,22 @@ async function main() {
       await page.getByText(String(number), { exact: true }).locator('visible=true').first().waitFor({ timeout: 8000 });
     }
     await capture('history-round-without-ticket');
+  });
+
+  // 13-1. 이전 회차 무한 스크롤 — 처음엔 20회차만 싣고, 목록 끝에 닿으면 더 오래된 회차가 붙는다
+  await scenario(browser, '이전 회차 무한 스크롤', { draws: [1236] }, async (page) => {
+    await tap(page, '이전 회차 보기');
+    await expectVisible(page, ['1236회']);
+    const oldest = page.getByText('1216회', { exact: true });
+    if ((await oldest.count()) > 0) throw new Error('처음부터 21번째 회차가 실려 있다');
+
+    for (let attempt = 0; attempt < 20 && (await oldest.count()) === 0; attempt += 1) {
+      await page.mouse.move(187, 400);
+      await page.mouse.wheel(0, 1500);
+      await settle(page, 300);
+    }
+    await oldest.first().scrollIntoViewIfNeeded();
+    await oldest.first().waitFor({ state: 'visible', timeout: 8000 });
   });
 
   // 14. 설정 — 다크 모드·글자 크기는 기기에 저장돼 다시 열어도 유지된다
@@ -617,7 +678,7 @@ async function main() {
     },
   );
 
-  // 17. 오픈소스 라이선스 — 설정 맨 아래에서 들어가고, 누르면 출처가 열린다
+  // 17. 오픈소스 라이선스 — 설정 맨 아래에서 들어가고, 누르면 그 자리에 라이선스 전문이 펼쳐진다
   await scenario(cameraBrowser, '오픈소스 라이선스', { draws: [1236] }, async (page, capture) => {
     const settingsButton = page.getByRole('button', { name: '설정' }).locator('visible=true').first();
     await settingsButton.click({ timeout: 8000 });
@@ -627,17 +688,8 @@ async function main() {
     await expectVisible(page, ['react-native', 'react-native-google-mobile-ads', 'Apache-2.0']);
     await capture('licenses');
 
-    // 외부 사이트에 실제로 접속하지 않고, 열려고 한 주소만 확인한다
-    await page.evaluate(() => {
-      window.__openedUrls = [];
-      window.open = (url) => {
-        window.__openedUrls.push(String(url));
-        return null;
-      };
-    });
-    await page.getByRole('link', { name: 'expo-sqlite' }).click();
-    const opened = await page.evaluate(() => window.__openedUrls);
-    if (opened[0] !== 'https://github.com/expo/expo') throw new Error(`출처가 아닌 곳이 열렸다: ${opened}`);
+    await page.getByRole('button', { name: /^expo-sqlite/ }).click();
+    await expectVisible(page, ['650 Industries', 'Permission is hereby granted']);
   });
 
   await cameraBrowser.close();

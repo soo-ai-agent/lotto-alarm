@@ -7,6 +7,7 @@ export enum DrawResultMessages {
   DONE = '결과 확인됨',
   NOT_REGISTERED = '미등록',
   NO_MATCH = '낙첨',
+  DRAW_NUMBERS = '당첨번호',
 }
 
 export enum DrawAlertMessages {
@@ -15,7 +16,7 @@ export enum DrawAlertMessages {
   ALLOW = '알림 받기',
   LATER = '나중에',
   DENIED_GUIDE = '기기 설정에서 알림을 켜주세요',
-  NOTIFICATION_TITLE = '추첨이 끝났어요',
+  NOTIFICATION_TITLE = '동행복권 로또 추첨이 끝났어요',
   NOTIFICATION_BODY = '눌러서 이번 회차 결과를 확인하세요',
 }
 

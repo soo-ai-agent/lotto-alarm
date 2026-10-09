@@ -1,5 +1,5 @@
-import { CelebrationLevel, GameLabel, PickMode, Rank } from '../enums/lotto';
-import type { Draw, Game, GameVerdict, Ticket, TicketVerdict } from '../types/lotto';
+import { CelebrationLevel, DrawStatus, GameLabel, PickMode, Rank } from '../enums/lotto';
+import type { Draw, DrawByRound, DrawState, Game, GameVerdict, Ticket, TicketVerdict } from '../types/lotto';
 
 export const GAME_LABELS: readonly GameLabel[] = Object.values(GameLabel);
 export const MAX_GAMES = 5;
@@ -8,6 +8,7 @@ export const PRICE_PER_GAME = 1000;
 export const MIN_NUMBER = 1;
 export const MAX_NUMBER = 45;
 
+/** 1~3등은 회차마다 당첨금이 달라 0 이다 */
 const FIXED_PRIZE: Record<Rank, number> = {
   [Rank.NONE]: 0,
   [Rank.FIRST]: 0,
@@ -18,14 +19,14 @@ const FIXED_PRIZE: Record<Rank, number> = {
 };
 
 export function judgeGame(numbers: number[], draw: Draw): GameVerdict {
-  const matched = numbers.filter((number) => draw.numbers.includes(number));
-  const hasBonus = numbers.includes(draw.bonus);
-  const rank = toRank(matched.length, hasBonus);
-  return {
-    rank,
-    matched: rank === Rank.SECOND ? [...matched, draw.bonus] : matched,
-    fixedPrize: FIXED_PRIZE[rank],
-  };
+  const matched: number[] = numbers.filter((number) => draw.numbers.includes(number));
+  const hasBonus: boolean = numbers.includes(draw.bonus);
+  const rank: Rank = toRank(matched.length, hasBonus);
+  let matchedNumbers: number[] = matched;
+  if (rank === Rank.SECOND) {
+    matchedNumbers = [...matched, draw.bonus];
+  }
+  return { rank, matched: matchedNumbers, fixedPrize: FIXED_PRIZE[rank] };
 }
 
 function toRank(matchedCount: number, hasBonus: boolean): Rank {
@@ -48,11 +49,11 @@ function toRank(matchedCount: number, hasBonus: boolean): Rank {
 }
 
 export function judgeTicket(ticket: Ticket, draw: Draw): TicketVerdict {
-  let bestRank = Rank.NONE;
-  let fixedTotal = 0;
+  let bestRank: Rank = Rank.NONE;
+  let fixedTotal: number = 0;
   for (const game of ticket.games) {
-    const verdict = judgeGame(game.numbers, draw);
-    if (verdict.rank !== Rank.NONE && (bestRank === Rank.NONE || verdict.rank < bestRank)) {
+    const verdict: GameVerdict = judgeGame(game.numbers, draw);
+    if (isBetterRank(verdict.rank, bestRank)) {
       bestRank = verdict.rank;
     }
     fixedTotal += verdict.fixedPrize;
@@ -61,16 +62,35 @@ export function judgeTicket(ticket: Ticket, draw: Draw): TicketVerdict {
 }
 
 export function judgeTickets(tickets: Ticket[], draw: Draw): TicketVerdict {
-  let bestRank = Rank.NONE;
-  let fixedTotal = 0;
+  let bestRank: Rank = Rank.NONE;
+  let fixedTotal: number = 0;
   for (const ticket of tickets) {
-    const verdict = judgeTicket(ticket, draw);
-    if (verdict.bestRank !== Rank.NONE && (bestRank === Rank.NONE || verdict.bestRank < bestRank)) {
+    const verdict: TicketVerdict = judgeTicket(ticket, draw);
+    if (isBetterRank(verdict.bestRank, bestRank)) {
       bestRank = verdict.bestRank;
     }
     fixedTotal += verdict.fixedTotal;
   }
   return { bestRank, fixedTotal };
+}
+
+function isBetterRank(candidate: Rank, current: Rank): boolean {
+  if (candidate === Rank.NONE) {
+    return false;
+  }
+  return current === Rank.NONE || candidate < current;
+}
+
+export function countGames(tickets: Ticket[]): number {
+  let total: number = 0;
+  for (const ticket of tickets) {
+    total += ticket.games.length;
+  }
+  return total;
+}
+
+export function fixedPrizeOf(rank: Rank): number {
+  return FIXED_PRIZE[rank];
 }
 
 export function isHighlightRank(rank: Rank): boolean {
@@ -95,7 +115,7 @@ export function formatWon(amount: number): string {
 }
 
 export function isCompleteGame(game: Game): boolean {
-  const unique = new Set(game.numbers);
+  const unique: Set<number> = new Set(game.numbers);
   if (unique.size !== NUMBERS_PER_GAME) {
     return false;
   }
@@ -124,4 +144,15 @@ export function toPickMode(code: string): PickMode {
     return PickMode.SEMI_AUTO;
   }
   return PickMode.AUTO;
+}
+
+export function toDrawState(draws: DrawByRound, round: number, isChecking: boolean): DrawState {
+  if (isChecking) {
+    return { status: DrawStatus.CHECKING };
+  }
+  const draw: Draw | undefined = draws[round];
+  if (draw === undefined) {
+    return { status: DrawStatus.WAITING };
+  }
+  return { status: DrawStatus.DRAWN, draw };
 }

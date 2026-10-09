@@ -1,40 +1,40 @@
 import React from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { AppText } from '../../common/components/AppText';
+import { NavBar } from '../../common/components/NavBar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLicenses } from '../hooks/useLicenses';
+import type { LicensesView } from '../hooks/useLicenses';
 import { useStyles } from '../../common/design/useStyles';
 import { licensesStyles } from './Licenses.styles';
 import { LicensesMessages } from '../enums/messages';
 
 export default function LicensesScreen(): React.ReactElement {
-  const view = useLicenses();
+  const view: LicensesView = useLicenses();
   const styles = useStyles(licensesStyles);
 
   return (
     <SafeAreaView style={styles.screen}>
-      <View style={styles.navBar}>
-        <Pressable onPress={view.onBack} style={styles.backButton}>
-          <Text style={styles.backLabel}>‹</Text>
-        </Pressable>
-        <Text style={styles.navTitle}>{LicensesMessages.TITLE}</Text>
-      </View>
+      <NavBar title={LicensesMessages.TITLE} onBack={view.onBack} />
 
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={styles.intro}>{LicensesMessages.BODY}</Text>
+        <AppText style={styles.intro}>{LicensesMessages.BODY}</AppText>
         {view.rows.map((row) => (
-          <Pressable
-            key={row.name}
-            onPress={row.onOpen}
-            accessibilityRole="link"
-            accessibilityLabel={row.name}
-            style={styles.row}
-          >
-            <View style={styles.rowText}>
-              <Text style={styles.name}>{row.name}</Text>
-              <Text style={styles.license}>{row.license}</Text>
-            </View>
-            <Text style={styles.chevron}>›</Text>
-          </Pressable>
+          <View key={row.name}>
+            <Pressable
+              onPress={row.onToggle}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: row.isExpanded }}
+              style={styles.row}
+            >
+              <View style={styles.rowText}>
+                <AppText style={styles.name}>{row.name}</AppText>
+                <AppText style={styles.license}>{row.summary}</AppText>
+              </View>
+              <AppText style={styles.chevron}>{row.isExpanded ? '⌃' : '⌄'}</AppText>
+            </Pressable>
+            {row.isExpanded && <AppText style={styles.licenseText}>{row.text}</AppText>}
+          </View>
         ))}
       </ScrollView>
     </SafeAreaView>

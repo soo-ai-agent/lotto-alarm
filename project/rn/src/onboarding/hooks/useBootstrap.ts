@@ -1,32 +1,40 @@
 import { useEffect } from 'react';
 import { useNavigation } from '@react-navigation/native';
+import Constants from 'expo-constants';
 import * as SplashScreen from 'expo-splash-screen';
 import { isOnboardingRequired } from '../services/onboardingService';
+import { SplashMessages } from '../enums/onboardingMessages';
 import { Route } from '../../common/enums/routes';
+import { fillMessage } from '../../common/lib/fillMessage';
 import type { StackNavigation } from '../../common/types/navigation';
 
-/** 스플래시 애니메이션이 보이도록 판정이 빨라도 이 시간은 유지한다 */
-const MINIMUM_SPLASH_MS = 1200;
+/** 네이티브 스플래시를 걷은 뒤 로고 애니메이션 화면을 보여 주는 시간 */
+const SPLASH_MS: number = 2000;
 
-export function useBootstrap(): void {
-  const navigation = useNavigation<StackNavigation>();
+// expoConfig 는 앱 설정을 못 읽으면 null 이고, version 은 app.json 에서 선택 항목이다
+const APP_VERSION: string = Constants.expoConfig?.version ?? '';
+
+export function useBootstrap(): { versionLabel: string } {
+  const navigation: StackNavigation = useNavigation();
 
   useEffect(() => {
-    let isActive = true;
+    let isActive: boolean = true;
     void (async () => {
-      const shownAt = Date.now();
-      const required = await isOnboardingRequired();
+      const isRequired: boolean = await isOnboardingRequired();
       await SplashScreen.hideAsync();
-      const shownMs = Date.now() - shownAt;
-      if (shownMs < MINIMUM_SPLASH_MS) {
-        await new Promise((resolve) => setTimeout(resolve, MINIMUM_SPLASH_MS - shownMs));
-      }
+      await new Promise((resolve) => setTimeout(resolve, SPLASH_MS));
       if (isActive) {
-        navigation.replace(required ? Route.ONBOARDING : Route.HOME);
+        let firstScreen: Route.ONBOARDING | Route.HOME = Route.HOME;
+        if (isRequired) {
+          firstScreen = Route.ONBOARDING;
+        }
+        navigation.replace(firstScreen);
       }
     })();
     return () => {
       isActive = false;
     };
   }, [navigation]);
+
+  return { versionLabel: fillMessage(SplashMessages.VERSION, { version: APP_VERSION }) };
 }

@@ -1,4 +1,4 @@
-import { readOnboardingDone, writeOnboardingDone } from '../api/onboardingStorage';
+import { readOnboardingDone, writeOnboardingDone } from '../storage/onboardingStorage';
 
 export async function isOnboardingRequired(): Promise<boolean> {
   try {

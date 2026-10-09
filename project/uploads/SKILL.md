@@ -88,7 +88,7 @@ frontend/src/
 | `lib/apiClient.ts` | 단일 HTTP 클라이언트. 공통 응답 래퍼를 벗겨 `ApiResult<T>` 로 돌려준다 |
 | `lib/notify.ts` | 알림 단일 창구. 알림 UI 교체 시 **이 파일만** 고친다 |
 | `lib/listState.ts` | 3상태(`ListStatus.OK`/`EMPTY`/`ERROR`) 표현형 |
-| `services/ServiceError.ts` | 도메인 실패 + 표시 수준(`ErrorLevel`) |
+| `services/ServiceError.ts` | 도메인 실패(사용자에게 보일 메시지) |
 | `services/serviceErrorHandler.ts` | 에러 판정 전부(React 없음). 세션 만료는 콜백 주입 |
 | `hooks/useServiceErrorHandler.ts` | 위 함수의 얇은 React 래퍼 |
 | `utils/formatDate.ts` | 날짜 포맷 |

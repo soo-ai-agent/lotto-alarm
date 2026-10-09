@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable } from 'react-native';
+import { AppText } from '../../common/components/AppText';
 import { useStyles } from '../../common/design/useStyles';
 import { inlineRetryErrorStyles } from './InlineRetryError.styles';
 import { DrawResultMessages } from '../../draw/enums/messages';
@@ -14,8 +15,8 @@ export function InlineRetryError({ message, onRetry }: InlineRetryErrorProps): R
 
   return (
     <Pressable onPress={onRetry} style={styles.inlineError}>
-      <Text style={styles.inlineErrorText}>{message}</Text>
-      <Text style={styles.inlineErrorAction}>{DrawResultMessages.RETRY}</Text>
+      <AppText style={styles.inlineErrorText}>{message}</AppText>
+      <AppText style={styles.inlineErrorAction}>{DrawResultMessages.RETRY}</AppText>
     </Pressable>
   );
 }

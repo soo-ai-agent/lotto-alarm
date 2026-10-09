@@ -1,4 +1,4 @@
-import { deleteTicket, insertTicket, readTickets } from '../api/ticketStorage';
+import { deleteTicket, insertTicket, readTickets } from '../storage/ticketStorage';
 import { MAX_GAMES, hasSameGames, isCompleteGame } from '../../common/lib/lottoRules';
 import { isSellableRound } from '../../common/lib/round';
 import { parseTicketQr, type ParsedTicket } from '../lib/ticketQr';
@@ -10,46 +10,28 @@ export function loadTickets(): Promise<Ticket[]> {
   return readTickets();
 }
 
-export interface RegisterOutcome {
-  result: RegisterTicketResult;
-  /** OK 일 때만 있다 */
-  tickets: Ticket[] | null;
-}
-
-export interface InspectOutcome {
-  result: RegisterTicketResult;
-  /** OK 일 때만 있다 — 사용자가 확인한 뒤 저장한다 */
-  parsed: ParsedTicket | null;
-  /** DUPLICATED 일 때만 있다 */
-  duplicatedTicket: Ticket | null;
-}
-
-function findDuplicated(round: number, games: Game[], tickets: Ticket[]): Ticket | null {
-  for (const ticket of tickets) {
-    if (ticket.round === round && hasSameGames(ticket.games, games)) {
-      return ticket;
-    }
-  }
-  return null;
-}
+export type InspectOutcome =
+  | { result: RegisterTicketResult.OK; parsed: ParsedTicket }
+  | { result: RegisterTicketResult.DUPLICATED; duplicatedTicket: Ticket }
+  | { result: RegisterTicketResult.INVALID_QR | RegisterTicketResult.FUTURE_ROUND };
 
 export function inspectQr(raw: string, tickets: Ticket[]): InspectOutcome {
-  const parsed = parseTicketQr(raw);
+  const parsed: ParsedTicket | null = parseTicketQr(raw);
   if (parsed === null) {
-    return { result: RegisterTicketResult.INVALID_QR, parsed: null, duplicatedTicket: null };
+    return { result: RegisterTicketResult.INVALID_QR };
   }
   if (!isSellableRound(parsed.round)) {
-    return { result: RegisterTicketResult.FUTURE_ROUND, parsed: null, duplicatedTicket: null };
+    return { result: RegisterTicketResult.FUTURE_ROUND };
   }
 
-  const duplicated = findDuplicated(parsed.round, parsed.games, tickets);
-  if (duplicated !== null) {
-    return { result: RegisterTicketResult.DUPLICATED, parsed: null, duplicatedTicket: duplicated };
+  const duplicatedTicket: Ticket | null = findDuplicated(parsed.round, parsed.games, tickets);
+  if (duplicatedTicket !== null) {
+    return { result: RegisterTicketResult.DUPLICATED, duplicatedTicket };
   }
-  return { result: RegisterTicketResult.OK, parsed, duplicatedTicket: null };
+  return { result: RegisterTicketResult.OK, parsed };
 }
 
-export function registerScanned(parsed: ParsedTicket, tickets: Ticket[]): Promise<RegisterOutcome> {
+export function registerScanned(parsed: ParsedTicket, tickets: Ticket[]): Promise<RegisterTicketResult> {
   return register(parsed.round, parsed.games, TicketSource.QR, tickets);
 }
 
@@ -57,12 +39,15 @@ export async function registerManual(
   round: number,
   games: Game[],
   tickets: Ticket[],
-): Promise<RegisterOutcome> {
+): Promise<RegisterTicketResult> {
+  if (!isSellableRound(round)) {
+    return RegisterTicketResult.FUTURE_ROUND;
+  }
   if (games.length > MAX_GAMES) {
-    return { result: RegisterTicketResult.TOO_MANY_GAMES, tickets: null };
+    return RegisterTicketResult.TOO_MANY_GAMES;
   }
   if (!games.every(isCompleteGame)) {
-    return { result: RegisterTicketResult.INCOMPLETE_GAME, tickets: null };
+    return RegisterTicketResult.INCOMPLETE_GAME;
   }
   return register(round, games, TicketSource.MANUAL, tickets);
 }
@@ -72,13 +57,9 @@ async function register(
   games: Game[],
   source: TicketSource,
   tickets: Ticket[],
-): Promise<RegisterOutcome> {
-  const duplicated = findDuplicated(round, games, tickets);
-  if (duplicated !== null) {
-    return {
-      result: RegisterTicketResult.DUPLICATED,
-      tickets: null,
-    };
+): Promise<RegisterTicketResult> {
+  if (findDuplicated(round, games, tickets) !== null) {
+    return RegisterTicketResult.DUPLICATED;
   }
 
   const registered: Ticket = {
@@ -89,10 +70,18 @@ async function register(
     registeredAt: new Date().toISOString(),
   };
   await insertTicket(registered);
-  return { result: RegisterTicketResult.OK, tickets: [...tickets, registered] };
+  return RegisterTicketResult.OK;
 }
 
-export async function removeTicket(id: string, tickets: Ticket[]): Promise<Ticket[]> {
-  await deleteTicket(id);
-  return tickets.filter((ticket) => ticket.id !== id);
+export function removeTicket(id: string): Promise<void> {
+  return deleteTicket(id);
+}
+
+function findDuplicated(round: number, games: Game[], tickets: Ticket[]): Ticket | null {
+  for (const ticket of tickets) {
+    if (ticket.round === round && hasSameGames(ticket.games, games)) {
+      return ticket;
+    }
+  }
+  return null;
 }

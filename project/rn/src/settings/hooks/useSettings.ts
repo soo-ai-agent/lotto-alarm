@@ -1,9 +1,13 @@
 import { useContext } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { useDrawAlert } from '../../draw/hooks/useDrawAlert';
-import { AppearanceContext } from '../../common/design/appearanceContext';
+import type { DrawAlertView } from '../../draw/hooks/useDrawAlert';
+import { useDevTools } from './useDevTools';
+import type { DevToolsView } from './useDevTools';
+import { ViewSettingsContext } from '../../common/design/viewSettingsContext';
+import type { ViewSettings } from '../../common/design/viewSettingsContext';
 import { AlertPermission } from '../../draw/enums/alert';
-import { TextSize } from '../../common/enums/appearance';
+import { TextSize } from '../../common/enums/viewSettings';
 import { TextSizeMessages } from '../enums/messages';
 import { Route } from '../../common/enums/routes';
 import type { StackNavigation } from '../../common/types/navigation';
@@ -20,6 +24,8 @@ export interface SettingsView {
   isAlertDenied: boolean;
   isDarkMode: boolean;
   textSizeOptions: TextSizeOption[];
+  isDevBuild: boolean;
+  devTools: DevToolsView;
   onChangeAlert: (isOn: boolean) => void;
   onChangeDarkMode: (isOn: boolean) => void;
   onOpenDeviceSettings: () => void;
@@ -28,27 +34,30 @@ export interface SettingsView {
 }
 
 export function useSettings(): SettingsView {
-  const navigation = useNavigation<StackNavigation>();
-  const drawAlert = useDrawAlert();
-  const appearance = useContext(AppearanceContext);
+  const navigation: StackNavigation = useNavigation();
+  const drawAlert: DrawAlertView = useDrawAlert();
+  const viewSettings: ViewSettings = useContext(ViewSettingsContext);
+  const devTools: DevToolsView = useDevTools();
 
   const textSizeOptions: TextSizeOption[] = [];
   for (const size of Object.values(TextSize)) {
     textSizeOptions.push({
       size,
       label: TextSizeMessages[size],
-      isSelected: size === appearance.textSize,
-      onSelect: () => appearance.onChangeTextSize(size),
+      isSelected: size === viewSettings.textSize,
+      onSelect: () => viewSettings.onChangeTextSize(size),
     });
   }
 
   return {
     isAlertOn: drawAlert.isScheduled,
     isAlertDenied: drawAlert.permission === AlertPermission.DENIED,
-    isDarkMode: appearance.isDarkMode,
+    isDarkMode: viewSettings.isDarkMode,
     textSizeOptions,
+    isDevBuild: __DEV__,
+    devTools,
     onChangeAlert: drawAlert.onChangeAlert,
-    onChangeDarkMode: appearance.onChangeDarkMode,
+    onChangeDarkMode: viewSettings.onChangeDarkMode,
     onOpenDeviceSettings: drawAlert.onOpenSettings,
     onOpenLicenses: () => navigation.navigate(Route.LICENSES),
     onBack: () => navigation.goBack(),

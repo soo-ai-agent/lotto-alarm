@@ -1,4 +1,4 @@
-# 로또 알리미 (React Native)
+# 행운의 로또 알리미 (React Native)
 
 로또 용지 QR을 스캔해 두면 앱을 열 때 자동으로 당첨 여부를 확인해주는 개인용 기록 앱.
 서버·로그인·계정 없음. 데이터는 기기에만 저장.
@@ -53,7 +53,7 @@ avdmanager create avd -n lotto-pixel -k "system-images;android-35;google_apis;ar
 | `draws` | 조회해 둔 회차 당첨번호. 한 번 받아 두면 오프라인에서도 판정한다 |
 | `settings` | 온보딩 완료·다크 모드·글자 크기 같은 단일 값 |
 
-스키마는 `src/common/api/database.ts` 한 곳에만 있다. 회차 데이터를 앱에 심어 두지 않으므로
+스키마는 `src/common/storage/database.ts` 한 곳에만 있다. 회차 데이터를 앱에 심어 두지 않으므로
 설치 직후에는 조회가 되어야 판정할 수 있다.
 
 ## 문서
@@ -75,7 +75,7 @@ src/ticket/       티켓 등록·보관 — 스캔·번호입력·상세·이전
 src/draw/         회차 조회·당첨 판정 — 연결불가 화면, drawService, 동행복권 조회, 축하 연출
 src/home/         홈 화면 조립 — useHome, 홈 조각 컴포넌트 (ticket·draw 를 소비)
 src/onboarding/   진입 판정·온보딩 — Bootstrap·Onboarding 화면
-src/settings/     설정 화면 — 알림 켜기/끄기·다크 모드·글자 크기, 앱 전체 모양(AppearanceProvider)
+src/settings/     설정 화면 — 알림 켜기/끄기·다크 모드·글자 크기, 앱 전체 모양(ViewSettingsProvider)
 src/common/       여러 도메인이 쓰는 것 — 로또 규칙·회차 주기·HTTP·notify·listState·
                   ServiceError·Ball·디자인 토큰·내장 DB(SQLite)
 src/ads/          AdMob 배너·전면광고 (자기완결 선택 모듈)
@@ -85,6 +85,6 @@ plugins/          prebuild 가 네이티브 프로젝트를 만들 때 끼우는
 ```
 
 ## 채워야 할 값
-- `src/ads/adConfig.ts` — 프로덕션 광고 단위 ID
-- `app.json` — AdMob 앱 ID (iOS/Android), 번들 ID
+- `.env` — AdMob 앱 ID·광고 단위 ID 6개. `.env.example` 을 복사해 채운다. 저장소는 공개 전제라 커밋하지 않고, 비어 있으면 `app.config.ts` 가 빌드를 멈춘다. EAS 빌드는 같은 이름을 `eas env:create` 로 넣는다
+- `app.json` — 번들 ID
 - `assets/*.png` — 번호 볼 3개를 그린 자리표시 이미지다. 최종 아이콘·스플래시로 교체할 것

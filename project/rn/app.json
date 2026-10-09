@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "로또 알리미",
+    "name": "행운의 로또 알리미",
     "slug": "lotto-log",
     "scheme": "lottolog",
     "version": "1.0.0",
@@ -43,13 +43,6 @@
         "expo-camera",
         {
           "cameraPermission": "로또 용지의 QR 코드를 스캔해 용지를 등록합니다."
-        }
-      ],
-      [
-        "react-native-google-mobile-ads",
-        {
-          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
-          "iosAppId": "ca-app-pub-3940256099942544~1458002511"
         }
       ],
       "expo-notifications",

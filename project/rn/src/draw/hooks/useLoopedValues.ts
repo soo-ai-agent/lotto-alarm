@@ -1,13 +1,12 @@
 import { useEffect, useMemo } from 'react';
 import { Animated, Easing } from 'react-native';
 
-/** 되풀이하는 값 하나. id 는 묶음이 만들어질 때 정해져 다시 그려도 바뀌지 않는다 */
 export interface LoopedValue {
   id: string;
   value: Animated.Value;
 }
 
-function loopAfterDelay(value: Animated.Value, duration: number, delay: number) {
+function loopAfterDelay(value: Animated.Value, duration: number, delay: number): Animated.CompositeAnimation {
   return Animated.sequence([
     Animated.delay(delay),
     Animated.loop(
@@ -22,7 +21,7 @@ export function useLoopedValues(
   toDelay: (index: number) => number,
   idPrefix: string,
 ): LoopedValue[] {
-  const looped = useMemo(() => {
+  const looped: LoopedValue[] = useMemo(() => {
     const created: LoopedValue[] = [];
     for (let index = 0; index < count; index += 1) {
       created.push({ id: `${idPrefix}-${index}`, value: new Animated.Value(0) });

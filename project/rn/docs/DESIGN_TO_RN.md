@@ -54,7 +54,7 @@
 - 외부 호출은 각 도메인 `api/` 요청 함수로만. 화면·훅에서 `fetch` 금지
 - 응답 타입은 각 도메인 `types/` 에 서버 필드 이름 그대로 둔다
 - 상태코드 분기·도메인 변환은 각 도메인 `services/` 에서. 추첨 전 같은 예상 분기는 결과 enum,
-  통신 실패는 `ServiceError(ErrorLevel.INLINE)`
+  통신 실패는 `ServiceError`
 - BFF 도입 시 `src/draw/api/draw.ts` 의 URL 과 `drawService` 변환부만 바꾼다
 
 ### 회차 조회 엔드포인트 (2026-08 기준)
@@ -81,8 +81,8 @@ GET https://www.dhlottery.co.kr/lt645/selectPstLt645InfoNew.do?srchDir=center&sr
 npm run typecheck && npm test && npm run lint
 npx expo prebuild --clean
 ```
-- [ ] `adConfig.ts` 프로덕션 광고 단위 ID가 실제 값인가
-- [ ] `app.json` AdMob 앱 ID(iOS/Android)가 실제 값인가
+- [ ] EAS 환경변수에 AdMob id 6개(`.env.example` 의 이름)가 실제 값으로 들어 있는가
+- [ ] AdMob 콘솔에서 전면광고 단위의 빈도 제한(고급 설정 → Frequency capping)을 켰는가 — 앱 코드에는 노출 간격이 없다
 - [ ] iOS ATT 문구(`NSUserTrackingUsageDescription`)가 있는가
 - [ ] 개인정보처리방침에 광고 식별자 수집 고지가 있는가
 - [ ] 버전·빌드 번호를 올렸는가

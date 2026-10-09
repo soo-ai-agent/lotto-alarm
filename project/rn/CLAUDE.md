@@ -12,16 +12,18 @@ src/<도메인>/        ticket · draw · home · onboarding · settings — 도
 │   components/      이 도메인만 쓰는 표현 컴포넌트 + *.styles.ts
 │   hooks/           화면 상태 전부. 단일책임 훅 + 조립 훅
 │   services/        업무 규칙·상태코드 분기·결과 enum 번역. React 를 모른다
-│   api/             서버 통신·기기 저장소 요청 함수
+│   api/             서버 요청·OS 기능 호출 함수 (예: draw/api/draw.ts, draw/api/drawAlert.ts)
+│   storage/         기기 저장소(SQLite) 읽기·쓰기 — *Storage.ts
 │   lib/             이 도메인의 순수 로직 (예: ticket/lib/ticketQr)
 │   enums/           이 도메인의 enum·메시지
 │   types/           이 도메인의 DTO·타입
 src/common/          여러 도메인이 쓰는 것만. 같은 계층 구조
 │   lib/             로또 판정·회차(도메인 단어 예외 허용), apiClient, notify, listState, fillMessage
+│   storage/         database.ts(스키마·연결), settingsStorage.ts(설정 키 읽기·쓰기)
 │   design/          토큰·테마 훅
 src/ads/             광고 설정·컴포넌트 (자기완결 선택 모듈)
 ```
-참조는 `screens → hooks → services → api → lib` 한 방향. 역방향·건너뛰기 금지.
+참조는 `screens → hooks → services → api·storage → lib` 한 방향. 역방향·건너뛰기 금지.
 도메인끼리는 같은 계층만 가로지른다 (예: home 훅이 ticket 훅을 조합).
 새 최상위 폴더를 만들지 않는다. 들어갈 곳이 없으면 설계가 틀린 것이다.
 
@@ -37,7 +39,7 @@ src/ads/             광고 설정·컴포넌트 (자기완결 선택 모듈)
 - 서버 통신은 각 도메인 `api/` 의 요청 함수로만. 컴포넌트·훅·화면에서 `fetch` 직접 호출 금지
 - HTTP 상태코드 분기와 업무 규칙은 각 도메인 `services/` 에 둔다. 훅은 상태코드를 모른다
 - 예상된 비정상 분기는 결과 enum 반환(`RegisterTicketResult`·`CheckRoundResult`), 진짜 실패는 `ServiceError` throw. 불리언 반환 금지
-- 조회 실패는 `ErrorLevel.INLINE` — 화면이 인라인으로 그린다. 팝업 금지
+- 조회 실패는 화면이 인라인으로 그린다. 팝업 금지
 - 알림은 `notify.*` 한 창구로만. `Alert`·토스트 직접 호출 금지
 
 ## 문장·enum

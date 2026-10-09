@@ -1,21 +1,17 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { AppText } from '../../common/components/AppText';
 import { useStyles } from '../../common/design/useStyles';
 import { AlertPermission } from '../enums/alert';
 import { DrawAlertMessages } from '../enums/messages';
 import { drawAlertCardStyles } from './DrawAlertCard.styles';
+import type { DrawAlertView } from '../hooks/useDrawAlert';
 
-interface DrawAlertCardProps {
-  permission: AlertPermission;
-  isVisible: boolean;
-  onAllow: () => void;
-  onDismiss: () => void;
-  onOpenSettings: () => void;
-}
+type DrawAlertCardProps = Pick<DrawAlertView, 'permission' | 'isRequestVisible' | 'onAllow' | 'onDismiss' | 'onOpenSettings'>;
 
 export function DrawAlertCard({
   permission,
-  isVisible,
+  isRequestVisible,
   onAllow,
   onDismiss,
   onOpenSettings,
@@ -25,25 +21,25 @@ export function DrawAlertCard({
   if (permission === AlertPermission.DENIED) {
     return (
       <Pressable onPress={onOpenSettings} style={styles.deniedRow}>
-        <Text style={styles.deniedText}>{DrawAlertMessages.DENIED_GUIDE}</Text>
-        <Text style={styles.chevron}>›</Text>
+        <AppText style={styles.deniedText}>{DrawAlertMessages.DENIED_GUIDE}</AppText>
+        <AppText style={styles.chevron}>›</AppText>
       </Pressable>
     );
   }
-  if (!isVisible) {
+  if (!isRequestVisible) {
     return null;
   }
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>{DrawAlertMessages.TITLE}</Text>
-      <Text style={styles.body}>{DrawAlertMessages.BODY}</Text>
+      <AppText style={styles.title}>{DrawAlertMessages.TITLE}</AppText>
+      <AppText style={styles.body}>{DrawAlertMessages.BODY}</AppText>
       <View style={styles.actions}>
         <Pressable onPress={onDismiss} style={styles.laterButton}>
-          <Text style={styles.laterLabel}>{DrawAlertMessages.LATER}</Text>
+          <AppText style={styles.laterLabel}>{DrawAlertMessages.LATER}</AppText>
         </Pressable>
         <Pressable onPress={onAllow} style={styles.allowButton}>
-          <Text style={styles.allowLabel}>{DrawAlertMessages.ALLOW}</Text>
+          <AppText style={styles.allowLabel}>{DrawAlertMessages.ALLOW}</AppText>
         </Pressable>
       </View>
     </View>

@@ -1,12 +1,14 @@
-import { Linking } from 'react-native';
+import { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { OPEN_SOURCE_LIBRARIES } from '../lib/openSourceLibraries';
+import { OPEN_SOURCE_LICENSES } from '../lib/openSourceLicenses';
 import type { StackNavigation } from '../../common/types/navigation';
 
-export interface LicenseRow {
+interface LicenseRow {
   name: string;
-  license: string;
-  onOpen: () => void;
+  summary: string;
+  text: string;
+  isExpanded: boolean;
+  onToggle: () => void;
 }
 
 export interface LicensesView {
@@ -15,14 +17,27 @@ export interface LicensesView {
 }
 
 export function useLicenses(): LicensesView {
-  const navigation = useNavigation<StackNavigation>();
+  const navigation: StackNavigation = useNavigation();
+  /** 펼친 항목이 없으면 빈 문자열 */
+  const [expandedName, setExpandedName] = useState('');
 
-  return {
-    rows: OPEN_SOURCE_LIBRARIES.map((library) => ({
+  const rows: LicenseRow[] = [];
+  for (const library of OPEN_SOURCE_LICENSES) {
+    const isExpanded: boolean = library.name === expandedName;
+    rows.push({
       name: library.name,
-      license: library.license,
-      onOpen: () => void Linking.openURL(library.url),
-    })),
-    onBack: () => navigation.goBack(),
-  };
+      summary: `${library.version} · ${library.license}`,
+      text: library.text,
+      isExpanded,
+      onToggle: () => {
+        let nextExpandedName: string = library.name;
+        if (isExpanded) {
+          nextExpandedName = '';
+        }
+        setExpandedName(nextExpandedName);
+      },
+    });
+  }
+
+  return { rows, onBack: () => navigation.goBack() };
 }

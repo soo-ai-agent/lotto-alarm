@@ -1,4 +1,4 @@
-import { palette, radius, space, type as typeScale } from '../../common/design/tokens';
+import { palette, radius, space, typeScale, fontSizeWithLineHeight } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 export const inlineRetryErrorStyles = (theme: Theme) => ({
@@ -14,5 +14,5 @@ export const inlineRetryErrorStyles = (theme: Theme) => ({
     borderRadius: radius.sm - 2,
   },
   inlineErrorText: { ...typeScale.caption, color: theme.sub },
-  inlineErrorAction: { fontSize: 14.5, fontWeight: '700' as const, color: palette.highlight },
+  inlineErrorAction: { ...fontSizeWithLineHeight(14.5), fontWeight: '700' as const, color: palette.highlight },
 });

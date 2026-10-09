@@ -1,12 +1,12 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback } from 'react';
 import { useCameraPermissions } from 'expo-camera';
 import { useNavigation } from '@react-navigation/native';
-import { inspectQr, loadTickets, registerScanned } from '../services/ticketService';
+import { loadTickets, registerScanned } from '../services/ticketService';
 import { showInterstitialIfReady } from '../../ads/interstitial';
 import { formatWon, PRICE_PER_GAME } from '../../common/lib/lottoRules';
 import { formatDrawDate, formatRegisteredDate } from '../../common/lib/round';
 import { RegisterTicketResult } from '../../common/enums/results';
-import { CameraResultMessages, ScanSheetMessages, TicketResultMessages } from '../enums/messages';
+import { ScanSheetMessages, TicketResultMessages } from '../enums/messages';
 import { notify } from '../../common/lib/notify';
 import { ScanSheet } from '../enums/scan';
 import { Route } from '../../common/enums/routes';
@@ -14,70 +14,47 @@ import type { StackNavigation } from '../../common/types/navigation';
 import type { ParsedTicket } from '../lib/ticketQr';
 import type { Game, Ticket } from '../../common/types/lotto';
 import { fillMessage } from '../../common/lib/fillMessage';
+import { useScanResult, type ScanResult, type ScanSheetState } from './useScanResult';
+
+export interface ConfirmSheetView {
+  isVisible: boolean;
+  title: string;
+  meta: string;
+  games: Game[];
+  onRescan: () => void;
+  onSave: () => void;
+}
+
+export interface DuplicatedSheetView {
+  isVisible: boolean;
+  title: string;
+  meta: string;
+  onOpenExisting: () => void;
+  onClose: () => void;
+}
 
 export interface ScanView {
-  sheet: ScanSheet;
-  /** 권한을 아직 묻지 않았을 때는 카메라를 그대로 띄운다 */
   isPermissionDenied: boolean;
   onAllowCamera: () => void;
-  guideMessage: string;
-  confirmTitle: string;
-  confirmMeta: string;
-  confirmGames: Game[];
-  duplicatedTitle: string;
-  duplicatedMeta: string;
-  /** 파싱에 실패한 QR 원문. 개발 빌드에서만 채운다 — 실물 용지 형식을 확인하는 용도 */
-  unparsedCode: string;
+  frame: { guideMessage: string; unparsedCode: string };
+  confirmSheet: ConfirmSheetView;
+  duplicatedSheet: DuplicatedSheetView;
   onScanned: (raw: string) => void;
-  onSave: () => void;
-  onRescan: () => void;
-  onOpenDuplicated: () => void;
-  onCloseSheet: () => void;
   onOpenManual: () => void;
   onClose: () => void;
 }
 
 export function useScan(): ScanView {
-  const navigation = useNavigation<StackNavigation>();
+  const navigation: StackNavigation = useNavigation();
   const [permission, requestPermission] = useCameraPermissions();
-  const [sheet, setSheet] = useState<ScanSheet>(ScanSheet.NONE);
-  /** 확인 시트에 띄운 인식 결과. 저장 전까지는 기기에 쓰지 않는다 */
-  const [scanned, setScanned] = useState<ParsedTicket | null>(null);
-  const [duplicated, setDuplicated] = useState<Ticket | null>(null);
-  const [guideMessage, setGuideMessage] = useState<string>(CameraResultMessages.GUIDE_SUB);
-  const [unparsedCode, setUnparsedCode] = useState('');
-  const isBusy = useRef(false);
-
-  const inspect = useCallback(async (raw: string): Promise<void> => {
-    const outcome = inspectQr(raw, await loadTickets());
-
-    if (outcome.result === RegisterTicketResult.DUPLICATED) {
-      setDuplicated(outcome.duplicatedTicket);
-      setSheet(ScanSheet.CONFIRM_DUPLICATED);
-      return;
-    }
-    if (outcome.result === RegisterTicketResult.FUTURE_ROUND) {
-      setGuideMessage(CameraResultMessages.FUTURE_ROUND);
-      isBusy.current = false;
-      return;
-    }
-    if (outcome.result !== RegisterTicketResult.OK || outcome.parsed === null) {
-      setGuideMessage(CameraResultMessages.NOT_A_TICKET);
-      setUnparsedCode(__DEV__ ? raw : '');
-      isBusy.current = false;
-      return;
-    }
-
-    setGuideMessage(CameraResultMessages.GUIDE_SUB);
-    setUnparsedCode('');
-    setScanned(outcome.parsed);
-    setSheet(ScanSheet.CONFIRM_SAVE);
-  }, []);
+  const scanResult: ScanResult = useScanResult();
+  const sheetState: ScanSheetState = scanResult.sheetState;
 
   const save = useCallback(
     async (parsed: ParsedTicket): Promise<void> => {
-      const outcome = await registerScanned(parsed, await loadTickets());
-      if (outcome.result !== RegisterTicketResult.OK) {
+      const tickets: Ticket[] = await loadTickets();
+      const result: RegisterTicketResult = await registerScanned(parsed, tickets);
+      if (result !== RegisterTicketResult.OK) {
         notify.info(TicketResultMessages.DUPLICATED);
         return;
       }
@@ -88,49 +65,54 @@ export function useScan(): ScanView {
     [navigation],
   );
 
+  let confirmTitle: string = '';
+  let confirmMeta: string = '';
+  let confirmGames: Game[] = [];
+  if (sheetState.sheet === ScanSheet.CONFIRM_SAVE) {
+    confirmTitle = fillMessage(ScanSheetMessages.CONFIRM_TITLE, { round: sheetState.scanned.round });
+    confirmMeta = toConfirmMeta(sheetState.scanned);
+    confirmGames = sheetState.scanned.games;
+  }
+  let duplicatedMeta: string = '';
+  if (sheetState.sheet === ScanSheet.CONFIRM_DUPLICATED) {
+    duplicatedMeta = toDuplicatedMeta(sheetState.duplicated);
+  }
+
   return {
-    sheet,
     isPermissionDenied: permission !== null && !permission.granted,
     onAllowCamera: () => void requestPermission(),
-    confirmTitle: scanned === null
-      ? ''
-      : fillMessage(ScanSheetMessages.CONFIRM_TITLE, { round: scanned.round }),
-    confirmMeta: scanned === null ? '' : toConfirmMeta(scanned),
-    confirmGames: scanned?.games ?? [],
-    duplicatedTitle: TicketResultMessages.DUPLICATED,
-    duplicatedMeta: duplicated === null ? '' : toDuplicatedMeta(duplicated),
-    guideMessage,
-    unparsedCode,
-    onScanned: (raw: string) => {
-      if (isBusy.current) {
-        return;
-      }
-      isBusy.current = true;
-      void inspect(raw);
+    frame: { guideMessage: scanResult.guideMessage, unparsedCode: scanResult.unparsedCode },
+    confirmSheet: {
+      isVisible: sheetState.sheet === ScanSheet.CONFIRM_SAVE,
+      title: confirmTitle,
+      meta: confirmMeta,
+      games: confirmGames,
+      onRescan: scanResult.onCloseSheet,
+      onSave: () => {
+        if (sheetState.sheet === ScanSheet.CONFIRM_SAVE) {
+          void save(sheetState.scanned);
+        }
+      },
     },
-    onSave: () => {
-      if (scanned !== null) void save(scanned);
+    duplicatedSheet: {
+      isVisible: sheetState.sheet === ScanSheet.CONFIRM_DUPLICATED,
+      title: TicketResultMessages.DUPLICATED,
+      meta: duplicatedMeta,
+      onOpenExisting: () => {
+        if (sheetState.sheet === ScanSheet.CONFIRM_DUPLICATED) {
+          navigation.replace(Route.TICKET, { id: sheetState.duplicated.id });
+        }
+      },
+      onClose: scanResult.onCloseSheet,
     },
-    onRescan: () => {
-      setSheet(ScanSheet.NONE);
-      setScanned(null);
-      isBusy.current = false;
-    },
-    onOpenDuplicated: () => {
-      if (duplicated !== null) navigation.replace(Route.TICKET, { id: duplicated.id });
-    },
-    onCloseSheet: () => {
-      setSheet(ScanSheet.NONE);
-      setDuplicated(null);
-      isBusy.current = false;
-    },
+    onScanned: scanResult.onScanned,
     onOpenManual: () => navigation.navigate(Route.MANUAL),
     onClose: () => navigation.goBack(),
   };
 }
 
 function toConfirmMeta(parsed: ParsedTicket): string {
-  const price = formatWon(parsed.games.length * PRICE_PER_GAME);
+  const price: string = formatWon(parsed.games.length * PRICE_PER_GAME);
   return fillMessage(ScanSheetMessages.CONFIRM_META, {
     gameCount: parsed.games.length,
     price,

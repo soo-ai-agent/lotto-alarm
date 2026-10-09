@@ -2,9 +2,14 @@ import { radius, space } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 export const onboardingCardStyles = (theme: Theme) => ({
-  card: { marginTop: space.xxl, padding: space.lg + 4, backgroundColor: theme.fill, borderRadius: radius.lg },
   pointDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: theme.chevron },
-  pointList: { gap: space.md },
+  pointCard: {
+    marginTop: space.xxl,
+    padding: space.lg + 4,
+    gap: space.md,
+    backgroundColor: theme.fill,
+    borderRadius: radius.lg,
+  },
   pointRow: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space.sm + 2 },
   pointText: { fontSize: 16, lineHeight: 24, color: theme.secondaryInk },
   shot: { width: '100%' as const, height: '100%' as const },

@@ -6,4 +6,8 @@ module.exports = defineConfig([
   {
     ignores: ["e2e/**", "stubs/**"],
   },
+  {
+    files: ["scripts/**"],
+    languageOptions: { globals: { __dirname: "readonly" } },
+  },
 ]);

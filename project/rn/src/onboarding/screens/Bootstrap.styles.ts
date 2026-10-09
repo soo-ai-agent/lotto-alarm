@@ -1,4 +1,4 @@
-import { space, type as typeScale } from '../../common/design/tokens';
+import { space, typeScale } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 export const bootstrapStyles = (theme: Theme) => ({
@@ -10,10 +10,10 @@ export const bootstrapStyles = (theme: Theme) => ({
     gap: space.xl - 2,
   },
   appName: { ...typeScale.display, color: theme.ink },
-  note: {
+  version: {
     position: 'absolute' as const,
     bottom: space.xxl + space.xl,
     ...typeScale.micro,
-    color: theme.faint,
+    color: theme.sub,
   },
 });

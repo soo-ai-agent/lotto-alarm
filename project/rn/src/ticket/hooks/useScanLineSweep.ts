@@ -1,24 +1,24 @@
 import { useEffect, useMemo } from 'react';
 import { Animated, Easing } from 'react-native';
-import { SCAN_LINE_TRAVEL } from '../components/ScanLine.styles';
 
-const SWEEP_MS = 1300;
+const SWEEP_MS: number = 1300;
 
-export function useScanLineSweep(): Animated.AnimatedInterpolation<number> {
+export function useScanLineSweep(): Animated.Value {
   const progress = useMemo(() => new Animated.Value(0), []);
 
   useEffect(() => {
-    const sweep = (toValue: number) =>
-      Animated.timing(progress, {
+    function sweep(toValue: number): Animated.CompositeAnimation {
+      return Animated.timing(progress, {
         toValue,
         duration: SWEEP_MS,
         easing: Easing.inOut(Easing.ease),
         useNativeDriver: true,
       });
-    const animation = Animated.loop(Animated.sequence([sweep(1), sweep(0)]));
+    }
+    const animation: Animated.CompositeAnimation = Animated.loop(Animated.sequence([sweep(1), sweep(0)]));
     animation.start();
     return () => animation.stop();
   }, [progress]);
 
-  return progress.interpolate({ inputRange: [0, 1], outputRange: [0, SCAN_LINE_TRAVEL] });
+  return progress;
 }

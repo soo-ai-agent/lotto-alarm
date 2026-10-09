@@ -11,7 +11,7 @@ export function AdBanner(): React.ReactElement {
     <View style={styles.slot}>
       <BannerAd
         unitId={adUnits.banner}
-        size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
+        size={BannerAdSize.LARGE_ANCHORED_ADAPTIVE_BANNER}
         requestOptions={{ requestNonPersonalizedAdsOnly: true }}
       />
     </View>

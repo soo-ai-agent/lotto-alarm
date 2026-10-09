@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { AppText } from '../../common/components/AppText';
 import { useStyles } from '../../common/design/useStyles';
 import { HistoryFilter } from '../enums/history';
 import { HistoryFilterMessages } from '../enums/messages';
@@ -12,13 +13,18 @@ interface HistoryFilterChipsProps {
   onChange: (filter: HistoryFilter) => void;
 }
 
-export default function HistoryFilterChips({
+interface FilterChip {
+  value: HistoryFilter;
+  label: string;
+}
+
+export function HistoryFilterChips({
   filter,
   withTicketCount,
   onChange,
 }: HistoryFilterChipsProps): React.ReactElement {
   const styles = useStyles(historyFilterChipsStyles);
-  const chips = [
+  const chips: FilterChip[] = [
     { value: HistoryFilter.ALL, label: HistoryFilterMessages.ALL },
     {
       value: HistoryFilter.WITH_TICKET,
@@ -26,18 +32,20 @@ export default function HistoryFilterChips({
     },
   ];
 
-  return (
-    <View style={styles.bar}>
-      {chips.map((chip) => (
-        <Pressable
-          key={chip.value}
-          onPress={() => onChange(chip.value)}
-          style={styles.chip(chip.value === filter)}
-          aria-selected={chip.value === filter}
-        >
-          <Text style={styles.label(chip.value === filter)}>{chip.label}</Text>
-        </Pressable>
-      ))}
-    </View>
-  );
+  const chipButtons: React.ReactElement[] = [];
+  for (const chip of chips) {
+    const isSelected: boolean = chip.value === filter;
+    chipButtons.push(
+      <Pressable
+        key={chip.value}
+        onPress={() => onChange(chip.value)}
+        style={styles.chip(isSelected)}
+        aria-selected={isSelected}
+      >
+        <AppText style={styles.label(isSelected)}>{chip.label}</AppText>
+      </Pressable>,
+    );
+  }
+
+  return <View style={styles.bar}>{chipButtons}</View>;
 }

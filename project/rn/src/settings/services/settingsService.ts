@@ -1,19 +1,18 @@
-import { readSetting, writeSetting } from '../api/settingsStorage';
-import { ColorMode, TextSize } from '../../common/enums/appearance';
-import { DEFAULT_TEXT_SIZE } from '../../common/design/tokens';
+import { readSetting, writeSetting } from '../../common/storage/settingsStorage';
+import { ColorMode, DEFAULT_TEXT_SIZE, TextSize } from '../../common/enums/viewSettings';
 import { SettingKey } from '../../common/enums/storage';
 
-export interface SavedAppearance {
+interface SavedViewSettings {
   colorMode: ColorMode;
   textSize: TextSize;
 }
 
-export async function loadAppearance(): Promise<SavedAppearance> {
-  const [colorMode, textSize] = await Promise.all([
+export async function loadViewSettings(): Promise<SavedViewSettings> {
+  const [savedColorMode, savedTextSize] = await Promise.all([
     readSetting(SettingKey.COLOR_MODE),
     readSetting(SettingKey.TEXT_SIZE),
   ]);
-  return { colorMode: toColorMode(colorMode), textSize: toTextSize(textSize) };
+  return { colorMode: toColorMode(savedColorMode), textSize: toTextSize(savedTextSize) };
 }
 
 export function saveColorMode(mode: ColorMode): Promise<void> {
@@ -24,7 +23,7 @@ export function saveTextSize(size: TextSize): Promise<void> {
   return writeSetting(SettingKey.TEXT_SIZE, size);
 }
 
-function toColorMode(saved: string | null): ColorMode {
+function toColorMode(saved: string): ColorMode {
   for (const mode of Object.values(ColorMode)) {
     if (mode === saved) {
       return mode;
@@ -33,7 +32,7 @@ function toColorMode(saved: string | null): ColorMode {
   return ColorMode.SYSTEM;
 }
 
-function toTextSize(saved: string | null): TextSize {
+function toTextSize(saved: string): TextSize {
   for (const size of Object.values(TextSize)) {
     if (size === saved) {
       return size;

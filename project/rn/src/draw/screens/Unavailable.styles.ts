@@ -1,13 +1,10 @@
-import { palette, radius, space, type as typeScale } from '../../common/design/tokens';
+import { palette, radius, space, typeScale, fontSizeWithLineHeight } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
-const ICON_SIZE = 64;
+const ICON_SIZE: number = 64;
 
 export const unavailableStyles = (theme: Theme) => ({
   screen: { flex: 1, backgroundColor: theme.bg },
-  navBar: { height: 48, flexDirection: 'row' as const, alignItems: 'center' as const, paddingHorizontal: space.md },
-  backButton: { width: 32, height: 32, alignItems: 'center' as const, justifyContent: 'center' as const },
-  backLabel: { fontSize: 27, color: theme.ink },
   content: {
     flex: 1,
     alignItems: 'center' as const,
@@ -26,7 +23,7 @@ export const unavailableStyles = (theme: Theme) => ({
   },
   iconBar: { width: 22, height: 2, borderRadius: 1, backgroundColor: theme.chevron },
   title: {
-    fontSize: 23,
+    ...fontSizeWithLineHeight(23),
     fontWeight: '700' as const,
     letterSpacing: -0.2,
     color: theme.ink,
@@ -47,8 +44,8 @@ export const unavailableStyles = (theme: Theme) => ({
     paddingVertical: space.lg - 1,
     borderRadius: radius.md,
   },
-  retryLabel: { fontSize: 18, fontWeight: '700' as const, color: palette.onBrand },
+  retryLabel: { ...fontSizeWithLineHeight(18), fontWeight: '700' as const, color: palette.onBrand },
   secondaryButton: { alignItems: 'center' as const, paddingVertical: space.sm + 2 },
-  secondaryLabel: { fontSize: 16, fontWeight: '600' as const, color: theme.sub },
-  caption: { ...typeScale.caption, color: theme.faint, marginTop: 22, textAlign: 'center' as const },
+  secondaryLabel: { ...fontSizeWithLineHeight(16), fontWeight: '600' as const, color: theme.sub },
+  caption: { ...typeScale.caption, color: theme.sub, marginTop: 22, textAlign: 'center' as const },
 });

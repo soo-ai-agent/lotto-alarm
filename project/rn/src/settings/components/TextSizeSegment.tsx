@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { AppText } from '../../common/components/AppText';
 import { useStyles } from '../../common/design/useStyles';
 import { textSizeSegmentStyles } from './TextSizeSegment.styles';
 import { SettingsMessages } from '../enums/messages';
@@ -15,17 +16,17 @@ export function TextSizeSegment({ options }: { options: TextSizeOption[] }): Rea
         key={option.size}
         onPress={option.onSelect}
         accessibilityRole="button"
-        accessibilityState={{ selected: option.isSelected }}
+        aria-selected={option.isSelected}
         style={styles.segmentItem(option.isSelected)}
       >
-        <Text style={styles.segmentLabel(option.isSelected)}>{option.label}</Text>
+        <AppText style={styles.segmentLabel(option.isSelected)}>{option.label}</AppText>
       </Pressable>,
     );
   }
 
   return (
     <View style={styles.textSizeBlock}>
-      <Text style={styles.rowTitle}>{SettingsMessages.TEXT_SIZE}</Text>
+      <AppText style={styles.rowTitle}>{SettingsMessages.TEXT_SIZE}</AppText>
       <View style={styles.segment}>{items}</View>
     </View>
   );

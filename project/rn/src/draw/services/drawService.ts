@@ -1,44 +1,40 @@
 import { requestDraw } from '../api/draw';
-import { insertDraws, readDraws } from '../api/drawStorage';
+import { insertDraws, readDraws } from '../storage/drawStorage';
 import { isDrawn } from '../../common/lib/round';
-import { CheckRoundResult, ErrorLevel } from '../../common/enums/results';
+import { CheckRoundResult } from '../../common/enums/results';
 import { DrawResultMessages } from '../enums/messages';
 import { ServiceError } from '../../common/services/ServiceError';
+import type { ApiResult } from '../../common/lib/apiClient';
+import type { Lt645DrawItem, Lt645Response } from '../types/draw';
 import type { Draw, DrawByRound } from '../../common/types/lotto';
 
 export function loadDraws(): Promise<DrawByRound> {
   return readDraws();
 }
 
-export interface FetchDrawOutcome {
-  result: CheckRoundResult;
-  /** NOT_DRAWN_YET 이면 결과가 없다 */
-  draw: Draw | null;
-}
+export type FetchDrawOutcome =
+  | { result: CheckRoundResult.OK; draw: Draw }
+  | { result: CheckRoundResult.NOT_DRAWN_YET };
 
 export async function fetchDraw(round: number): Promise<FetchDrawOutcome> {
   if (!isDrawn(round)) {
-    return { result: CheckRoundResult.NOT_DRAWN_YET, draw: null };
+    return { result: CheckRoundResult.NOT_DRAWN_YET };
   }
 
-  let status: number;
-  let body: Awaited<ReturnType<typeof requestDraw>>['body'];
+  let response: ApiResult<Lt645Response>;
   try {
-    const response = await requestDraw(round);
-    status = response.status;
-    body = response.body;
-  } catch (cause) {
-    throw new ServiceError(DrawResultMessages.FETCH_FAILED, ErrorLevel.INLINE, cause);
+    response = await requestDraw(round);
+  } catch {
+    throw new ServiceError(DrawResultMessages.FETCH_FAILED);
   }
-
-  if (status !== 200 || body === null) {
-    throw new ServiceError(DrawResultMessages.FETCH_FAILED, ErrorLevel.INLINE);
+  if (!response.ok) {
+    throw new ServiceError(DrawResultMessages.FETCH_FAILED);
   }
 
   // 서버는 요청한 회차 하나가 아니라 그 주변 10회차를 최신순으로 준다
-  const item = body.data.list.find((candidate) => candidate.ltEpsd === round);
+  const item: Lt645DrawItem | undefined = response.body.data.list.find((candidate) => candidate.ltEpsd === round);
   if (item === undefined) {
-    return { result: CheckRoundResult.NOT_DRAWN_YET, draw: null };
+    return { result: CheckRoundResult.NOT_DRAWN_YET };
   }
 
   return {
@@ -54,23 +50,21 @@ export async function fetchDraw(round: number): Promise<FetchDrawOutcome> {
 
 export interface CollectDrawsOutcome {
   draws: DrawByRound;
-  /** 통신·응답 실패로 받지 못한 회차 */
   failedRounds: number[];
-  /** 실패가 있을 때만 채운다 — 화면이 인라인으로 그린다 */
-  errorMessage: string | null;
+  /** 실패가 없으면 빈 문자열 */
+  errorMessage: string;
 }
 
-/** 한 번 확정된 회차를 다시 조회하지 않는 규칙은 여기 한 곳에만 있다 */
 export async function loadOrFetchDraws(rounds: number[]): Promise<CollectDrawsOutcome> {
-  const known = await readDraws();
-  const pending = rounds.filter((round) => known[round] === undefined);
+  const known: DrawByRound = await readDraws();
+  const pending: number[] = rounds.filter((round) => known[round] === undefined);
   const fetched: Draw[] = [];
   const failedRounds: number[] = [];
 
   for (const round of pending) {
     try {
-      const outcome = await fetchDraw(round);
-      if (outcome.result === CheckRoundResult.OK && outcome.draw !== null) {
+      const outcome: FetchDrawOutcome = await fetchDraw(round);
+      if (outcome.result === CheckRoundResult.OK) {
         fetched.push(outcome.draw);
       }
     } catch {
@@ -86,14 +80,14 @@ export async function loadOrFetchDraws(rounds: number[]): Promise<CollectDrawsOu
   for (const draw of fetched) {
     draws[draw.round] = draw;
   }
-  return {
-    draws,
-    failedRounds,
-    errorMessage: failedRounds.length > 0 ? DrawResultMessages.FETCH_FAILED : null,
-  };
+  let errorMessage: string = '';
+  if (failedRounds.length > 0) {
+    errorMessage = DrawResultMessages.FETCH_FAILED;
+  }
+  return { draws, failedRounds, errorMessage };
 }
 
 function toDrawDate(ltRflYmd: number): string {
-  const digits = String(ltRflYmd);
+  const digits: string = String(ltRflYmd);
   return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}`;
 }

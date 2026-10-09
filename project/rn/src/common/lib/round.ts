@@ -1,22 +1,26 @@
-const FIRST_ROUND_DRAW_UTC = Date.UTC(2002, 11, 7, 11, 35);
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-const SALES_OPEN_OFFSET_MS = 9.5 * 60 * 60 * 1000;
-const DAY_MS = 24 * 60 * 60 * 1000;
-const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
-const TIME_ZONE = 'Asia/Seoul';
+const FIRST_ROUND_DRAW_UTC: number = Date.UTC(2002, 11, 7, 11, 35);
+const WEEK_MS: number = 7 * 24 * 60 * 60 * 1000;
+const SALES_OPEN_OFFSET_MS: number = 9.5 * 60 * 60 * 1000;
+const TIME_ZONE: string = 'Asia/Seoul';
+
+/** 추첨(토 20:35) 뒤 결과가 올라올 여유를 둔 KST 시각. weekday 는 1 = 일요일(expo-notifications 규약) */
+export const DRAW_ALERT_TIME = { weekday: 7, hour: 20, minute: 45 } as const;
 
 export function drawAt(round: number): Date {
   return new Date(FIRST_ROUND_DRAW_UTC + (round - 1) * WEEK_MS);
 }
 
 export function currentRound(now: Date = new Date()): number {
-  const elapsed = now.getTime() - FIRST_ROUND_DRAW_UTC;
-  const drawnRound = Math.floor(elapsed / WEEK_MS) + 1;
+  const elapsed: number = now.getTime() - FIRST_ROUND_DRAW_UTC;
+  const drawnRound: number = Math.floor(elapsed / WEEK_MS) + 1;
   if (drawnRound < 1) {
     return 1;
   }
-  const sinceDraw = elapsed - (drawnRound - 1) * WEEK_MS;
-  return sinceDraw < SALES_OPEN_OFFSET_MS ? drawnRound : drawnRound + 1;
+  const sinceDraw: number = elapsed - (drawnRound - 1) * WEEK_MS;
+  if (sinceDraw < SALES_OPEN_OFFSET_MS) {
+    return drawnRound;
+  }
+  return drawnRound + 1;
 }
 
 export function isDrawn(round: number, now: Date = new Date()): boolean {
@@ -27,30 +31,27 @@ export function isSellableRound(round: number, now: Date = new Date()): boolean 
   return round >= 1 && round <= currentRound(now);
 }
 
-/**
- * 추첨 결과 알림을 띄울 KST 시각. 추첨(토 20:35)이 끝나고 결과가 올라올 여유를 둔다.
- * weekday 는 1 = 일요일인 expo-notifications 규약을 따른다.
- */
-export const DRAW_ALERT_TIME = { weekday: 7, hour: 20, minute: 45 } as const;
-
 export function latestDrawnRound(now: Date = new Date()): number {
-  const round = currentRound(now);
-  return isDrawn(round, now) ? round : round - 1;
+  const round: number = currentRound(now);
+  if (isDrawn(round, now)) {
+    return round;
+  }
+  return round - 1;
 }
 
-export function daysUntilDraw(round: number, now: Date = new Date()): number {
-  return Math.max(0, toKstDayIndex(drawAt(round)) - toKstDayIndex(now));
+export interface TimeUntilDraw {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
 }
 
-export function timeUntilDraw(
-  round: number,
-  now: Date = new Date(),
-): { days: number; hours: number; minutes: number; seconds: number } {
-  const remaining = drawAt(round).getTime() - now.getTime();
+export function timeUntilDraw(round: number, now: Date = new Date()): TimeUntilDraw {
+  const remaining: number = drawAt(round).getTime() - now.getTime();
   if (remaining <= 0) {
     return { days: 0, hours: 0, minutes: 0, seconds: 0 };
   }
-  const totalSeconds = Math.floor(remaining / 1000);
+  const totalSeconds: number = Math.floor(remaining / 1000);
   return {
     days: Math.floor(totalSeconds / (24 * 60 * 60)),
     hours: Math.floor(totalSeconds / (60 * 60)) % 24,
@@ -59,35 +60,37 @@ export function timeUntilDraw(
   };
 }
 
-function toKstDayIndex(date: Date): number {
-  return Math.floor((date.getTime() + KST_OFFSET_MS) / DAY_MS);
-}
-
 export function formatDrawDate(round: number): string {
-  const parts = toKstParts(drawAt(round));
+  const parts: KstParts = toKstParts(drawAt(round));
   return `${parts.month}월 ${parts.day}일`;
 }
-
 
 export function formatDrawDateTime(round: number): string {
   return `${formatDrawDate(round)} 토요일 오후 8시 35분`;
 }
 
 export function formatRegisteredDate(registeredAt: string): string {
-  const parts = toKstParts(new Date(registeredAt));
+  const parts: KstParts = toKstParts(new Date(registeredAt));
   return `${parts.month}월 ${parts.day}일`;
 }
 
 export function formatMonthKey(round: number): string {
-  const parts = toKstParts(drawAt(round));
+  const parts: KstParts = toKstParts(drawAt(round));
   return `${parts.year}년 ${parts.month}월`;
 }
 
-function toKstParts(date: Date): { year: string; month: string; day: string } {
-  const read = (option: Intl.DateTimeFormatOptions): string =>
-    new Intl.DateTimeFormat('ko-KR', { timeZone: TIME_ZONE, ...option })
+interface KstParts {
+  year: string;
+  month: string;
+  day: string;
+}
+
+function toKstParts(date: Date): KstParts {
+  function read(option: Intl.DateTimeFormatOptions): string {
+    return new Intl.DateTimeFormat('ko-KR', { timeZone: TIME_ZONE, ...option })
       .format(date)
       .replace(/\D/g, '');
+  }
   return {
     year: read({ year: 'numeric' }),
     month: read({ month: 'numeric' }),

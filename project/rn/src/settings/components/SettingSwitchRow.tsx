@@ -1,12 +1,13 @@
 import React from 'react';
-import { Switch, Text, View } from 'react-native';
+import { Switch, View } from 'react-native';
+import { AppText } from '../../common/components/AppText';
 import { useStyles } from '../../common/design/useStyles';
 import { settingSwitchRowStyles } from './SettingSwitchRow.styles';
 
 interface SettingSwitchRowProps {
   title: string;
-  /** 제목만으로 뜻이 통하면 설명을 두지 않는다 */
-  body: string | null;
+  /** 제목만으로 뜻이 통하면 설명을 두지 않아 빈 문자열 */
+  body: string;
   isOn: boolean;
   onChange: (isOn: boolean) => void;
 }
@@ -14,16 +15,19 @@ interface SettingSwitchRowProps {
 export function SettingSwitchRow({ title, body, isOn, onChange }: SettingSwitchRowProps): React.ReactElement {
   const styles = useStyles(settingSwitchRowStyles);
 
+  let textArea: React.ReactElement = <AppText style={styles.rowTitle}>{title}</AppText>;
+  if (body !== '') {
+    textArea = (
+      <View style={styles.rowText}>
+        <AppText style={styles.rowTitle}>{title}</AppText>
+        <AppText style={styles.rowBody}>{body}</AppText>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.row}>
-      {body === null ? (
-        <Text style={styles.rowTitle}>{title}</Text>
-      ) : (
-        <View style={styles.rowText}>
-          <Text style={styles.rowTitle}>{title}</Text>
-          <Text style={styles.rowBody}>{body}</Text>
-        </View>
-      )}
+      {textArea}
       <Switch
         value={isOn}
         onValueChange={onChange}

@@ -6,7 +6,7 @@
 const React = require('react');
 const { Text, View } = require('react-native');
 
-const BannerAdSize = { ANCHORED_ADAPTIVE_BANNER: 'ANCHORED_ADAPTIVE_BANNER' };
+const BannerAdSize = { LARGE_ANCHORED_ADAPTIVE_BANNER: 'LARGE_ANCHORED_ADAPTIVE_BANNER' };
 const AdEventType = { LOADED: 'loaded', CLOSED: 'closed' };
 const TestIds = { ADAPTIVE_BANNER: 'test-banner', INTERSTITIAL: 'test-interstitial' };
 

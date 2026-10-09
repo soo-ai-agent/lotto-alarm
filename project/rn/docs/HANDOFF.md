@@ -1,4 +1,4 @@
-# 로또 알리미 — Claude Code 핸드오프
+# 행운의 로또 알리미 — Claude Code 핸드오프
 
 디자인 원본: 프로젝트 루트 `로또 기록 프로토타입.dc.html` (브라우저에서 열면 모든 화면·상태가 클릭으로 동작).
 `../CLAUDE.md`(코드 규칙)와 `DESIGN_TO_RN.md`(전환 규칙)를 먼저 읽는다.
@@ -14,14 +14,14 @@ BFF 도입 시 `src/draw/api/draw.ts` 와 `src/draw/services/drawService.ts` 의
 | 영역 | 상태 |
 |---|---|
 | 도메인 규칙·회차·QR (`src/common/lib`·`src/ticket/lib`) | 완료 + 테스트 |
-| 조회·저장소 (각 도메인 `api/`) | 완료 |
-| `src/common/api/database.ts` 내장 DB(SQLite) | 완료 — 티켓·게임·회차·설정 4개 테이블 |
+| 조회 (각 도메인 `api/`)·기기 저장소 (각 도메인 `storage/`) | 완료 |
+| `src/common/storage/database.ts` 내장 DB(SQLite) | 완료 — 티켓·게임·회차·설정 4개 테이블 |
 | 결과 enum·ServiceError (각 도메인 `services/`) | 완료 + drawService 테스트 |
 | 훅 useTicketStore·useDrawCheck·useHome (각 도메인 `hooks/`) | 완료 |
 | enum 도메인·결과·메시지 (각 도메인 `enums/`) | 완료 |
 | 컴포넌트 Ball·GameResult·홈 조각·축하 연출 (각 도메인 `components/`) | 완료 |
 | `src/common/design` 토큰·테마 | 완료 |
-| `src/ads` 배너·전면 | 완료 (실 광고 단위 ID만 채우면 됨) |
+| `src/ads` 배너·전면 | 완료 (AdMob id 는 저장소 밖 `.env` — `.env.example` 참고) |
 | `src/app/App.tsx`·Bootstrap·Onboarding 화면 | 완료 (스플래시 유지 → 첫 실행 판정 → 온보딩) |
 | `src/home/screens/Home.tsx` 홈 | 구현됨 (`useHome`) — 머리줄(앱 이름·설정)·이번 회차·빈 상태·인라인 재시도·축하 연출·배너 |
 | `src/ticket/screens/` Scan·Manual·TicketDetail·History | 구현됨 (`useScan`·`useManualEntry`·`useTicketDetail`·`useHistory`) |
@@ -37,7 +37,7 @@ BFF 도입 시 `src/draw/api/draw.ts` 와 `src/draw/services/drawService.ts` 의
 `src/onboarding/screens/Bootstrap.tsx` 가 `useBootstrap()` 으로 첫 실행을 판정한다. 스플래시는 `expo-splash-screen`
 네이티브 이미지(`assets/splash-icon.png` 필요)가 담당하고, 판정이 끝나면 숨긴 뒤
 `/onboarding` 또는 `/home` 으로 `replace` 한다. 온보딩 완료 여부는
-`src/api/onboardingStorage.ts` 에 저장된다.
+`src/onboarding/storage/onboardingStorage.ts` 에 저장된다.
 
 ### `src/home/screens/Home.tsx` — 홈 (`useHome`)
 - 맨 위 머리줄: 왼쪽 로고(`AppLogo` — 로고 원본 `logo.png` 에서 종 + 6번 공만 잘라 낸 `assets/logo-mark.png` + 앱 이름), 오른쪽 설정(⚙︎) 버튼

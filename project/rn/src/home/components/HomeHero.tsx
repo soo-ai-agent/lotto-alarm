@@ -1,41 +1,33 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { AppText } from '../../common/components/AppText';
 import { useStyles } from '../../common/design/useStyles';
 import { homeHeroStyles } from './HomeHero.styles';
 import { CheckingSpinner } from './CheckingSpinner';
-import { RoundCheckStatus } from '../../common/enums/lotto';
 import { HomeMessages } from '../enums/messages';
-
-interface HomeHeroProps {
-  isEmpty: boolean;
-  statusLabel: string;
-  headline: string;
-  subline: string;
-  currentStatus: RoundCheckStatus;
-  onOpenHistory: () => void;
-}
+import type { HomeHeroView } from '../hooks/useHome';
 
 export function HomeHero({
-  isEmpty, statusLabel, headline, subline, currentStatus, onOpenHistory,
-}: HomeHeroProps): React.ReactElement {
+  isEmpty, statusLabel, headline, subline, isChecking, onOpenHistory,
+}: HomeHeroView): React.ReactElement {
   const styles = useStyles(homeHeroStyles);
 
   return (
     <View style={styles.hero}>
       <View style={styles.currentHeader}>
         <View style={styles.currentHeaderLeft}>
-          <Text style={styles.currentLabel}>{HomeMessages.CURRENT_ROUND}</Text>
-          {!isEmpty && <Text style={styles.statusChip}>{statusLabel}</Text>}
+          <AppText style={styles.currentLabel}>{HomeMessages.CURRENT_ROUND}</AppText>
+          {!isEmpty && <AppText style={styles.statusChip}>{statusLabel}</AppText>}
         </View>
         <Pressable onPress={onOpenHistory} style={styles.historyChip}>
-          <Text style={styles.historyChipLabel}>{HomeMessages.OPEN_HISTORY}</Text>
-          <Text style={styles.chevron}>›</Text>
+          <AppText style={styles.historyChipLabel}>{HomeMessages.OPEN_HISTORY}</AppText>
+          <AppText style={styles.chevron}>›</AppText>
         </Pressable>
       </View>
-      <Text style={styles.headline}>{headline}</Text>
+      <AppText style={styles.headline}>{headline}</AppText>
       <View style={styles.sublineRow}>
-        <Text style={styles.subline}>{subline}</Text>
-        {currentStatus === RoundCheckStatus.CHECKING && <CheckingSpinner />}
+        <AppText style={styles.subline}>{subline}</AppText>
+        {isChecking && <CheckingSpinner />}
       </View>
     </View>
   );

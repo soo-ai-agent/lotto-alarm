@@ -1,12 +1,15 @@
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, type LinkingOptions } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import * as SplashScreen from 'expo-splash-screen';
 import * as Linking from 'expo-linking';
 import * as Notifications from 'expo-notifications';
+import { useFonts } from 'expo-font';
+import { Dongle_700Bold } from '@expo-google-fonts/dongle';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { preloadInterstitial } from '../ads/interstitial';
 import { Route } from '../common/enums/routes';
+import { fontFamily } from '../common/design/tokens';
 import type { RootStackParamList } from '../common/types/navigation';
 import Bootstrap from '../onboarding/screens/Bootstrap';
 import Onboarding from '../onboarding/screens/Onboarding';
@@ -19,13 +22,12 @@ import TicketDetail from '../ticket/screens/TicketDetail';
 import Unavailable from '../draw/screens/Unavailable';
 import Settings from '../settings/screens/Settings';
 import Licenses from '../settings/screens/Licenses';
-import { AppearanceProvider } from '../settings/components/AppearanceProvider';
+import { ViewSettingsProvider } from '../settings/components/ViewSettingsProvider';
 
 // 진입 판정이 끝날 때까지 스플래시를 유지한다 (useBootstrap 에서 숨긴다)
 void SplashScreen.preventAutoHideAsync();
 preloadInterstitial();
 
-// 앱을 보고 있는 중에 예약 알림이 와도 배너로 띄운다
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowBanner: true,
@@ -37,7 +39,7 @@ Notifications.setNotificationHandler({
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-const linking = {
+const linking: LinkingOptions<RootStackParamList> = {
   prefixes: [Linking.createURL('/')],
   config: {
     screens: {
@@ -56,10 +58,16 @@ const linking = {
   },
 };
 
-export default function App(): React.ReactElement {
+export default function App(): React.ReactElement | null {
+  const [isFontLoaded] = useFonts({ [fontFamily.display]: Dongle_700Bold });
+  // 서체가 올라오기 전에는 네이티브 스플래시가 화면을 덮고 있다
+  if (!isFontLoaded) {
+    return null;
+  }
+
   return (
     <SafeAreaProvider>
-      <AppearanceProvider>
+      <ViewSettingsProvider>
         <NavigationContainer linking={linking}>
           <Stack.Navigator
             initialRouteName={Route.BOOTSTRAP}
@@ -78,7 +86,7 @@ export default function App(): React.ReactElement {
             <Stack.Screen name={Route.LICENSES} component={Licenses} />
           </Stack.Navigator>
         </NavigationContainer>
-      </AppearanceProvider>
+      </ViewSettingsProvider>
     </SafeAreaProvider>
   );
 }

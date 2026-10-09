@@ -1,4 +1,4 @@
-import { palette, space, type as typeScale } from '../../common/design/tokens';
+import { palette, space, typeScale } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 export const settingSwitchRowStyles = (theme: Theme) => ({

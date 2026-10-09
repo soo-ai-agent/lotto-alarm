@@ -1,6 +1,9 @@
 node_modules/
 .expo/
 
+# AdMob 계정 id — 저장소는 공개 전제다. 키 목록은 .env.example
+.env
+
 # prebuild 로 언제든 다시 만든다 (app.json 이 원본이다)
 ios/
 android/

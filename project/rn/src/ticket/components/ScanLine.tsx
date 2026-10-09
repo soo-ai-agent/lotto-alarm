@@ -6,7 +6,7 @@ import { useStyles } from '../../common/design/useStyles';
 
 export function ScanLine(): React.ReactElement {
   const styles = useStyles(scanLineStyles);
-  const translateY = useScanLineSweep();
+  const progress: Animated.Value = useScanLineSweep();
 
-  return <Animated.View style={[styles.line, { transform: [{ translateY }] }]} />;
+  return <Animated.View style={styles.line(progress)} />;
 }

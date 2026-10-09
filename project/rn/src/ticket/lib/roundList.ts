@@ -1,18 +1,13 @@
-/** 목록에 까는 최근 회차 수. 이보다 오래된 회차는 용지를 등록한 회차만 더한다 */
-export const LISTED_ROUND_COUNT = 20;
+/** 번호 직접 입력에서 고를 수 있는 회차 수 — 당첨금 지급 기한이 추첨일로부터 1년이라 그보다 오래된 용지는 확인할 일이 없다 */
+export const PICKABLE_ROUND_COUNT = 52;
 
-/**
- * 이전 회차 목록에 올릴 회차. 최신 추첨 회차부터 거슬러 올라가고(1회차 아래로는 내려가지 않는다),
- * 그보다 오래됐어도 용지를 등록한 회차는 넣는다. 최신순, 중복 없음.
- */
-export function listHistoryRounds(
-  latest: number,
-  ticketRounds: number[],
-  count: number = LISTED_ROUND_COUNT,
-): number[] {
-  const rounds = new Set<number>();
+/** 처음에 싣는 회차 수이자, 목록 끝에 닿을 때마다 더 싣는 회차 수 */
+export const ROUND_PAGE_SIZE = 20;
+
+export function listHistoryRounds(latest: number, ticketRounds: number[], count: number): number[] {
+  const rounds: Set<number> = new Set();
   for (let index = 0; index < count; index += 1) {
-    const round = latest - index;
+    const round: number = latest - index;
     if (round < 1) {
       break;
     }

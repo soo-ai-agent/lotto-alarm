@@ -1,10 +1,12 @@
 import { useContext } from 'react';
-import { AppearanceContext } from './appearanceContext';
-import { scaleText } from './scaleText';
-import { darkTheme, lightTheme, textScale, type Theme } from './tokens';
+import { ViewSettingsContext } from './viewSettingsContext';
+import { darkTheme, lightTheme, type Theme } from './tokens';
 
 export function useStyles<T>(createStyles: (theme: Theme) => T): T {
-  const { isDarkMode, textSize } = useContext(AppearanceContext);
-  const theme = isDarkMode ? darkTheme : lightTheme;
-  return scaleText(createStyles(theme), textScale[textSize]);
+  const { isDarkMode } = useContext(ViewSettingsContext);
+  let theme: Theme = lightTheme;
+  if (isDarkMode) {
+    theme = darkTheme;
+  }
+  return createStyles(theme);
 }

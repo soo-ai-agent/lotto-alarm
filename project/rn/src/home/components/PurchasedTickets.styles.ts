@@ -1,4 +1,4 @@
-import { radius, space, type as typeScale } from '../../common/design/tokens';
+import { radius, space, typeScale, fontSizeWithLineHeight } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 export const purchasedTicketsStyles = (theme: Theme) => ({
@@ -23,5 +23,5 @@ export const purchasedTicketsStyles = (theme: Theme) => ({
     backgroundColor: theme.band,
   },
   moreGamesLabel: { ...typeScale.body, fontWeight: '700' as const, color: theme.secondaryInk },
-  moreGamesChevron: { fontSize: 18, color: theme.sub },
+  moreGamesChevron: { ...fontSizeWithLineHeight(18), color: theme.sub },
 });

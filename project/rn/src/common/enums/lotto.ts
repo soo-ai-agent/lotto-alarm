@@ -33,9 +33,8 @@ export enum CelebrationLevel {
   PLAIN = 'PLAIN',
 }
 
-export enum RoundCheckStatus {
-  WAITING_DRAW = 'WAITING_DRAW',
+export enum DrawStatus {
+  WAITING = 'WAITING',
   CHECKING = 'CHECKING',
-  DONE = 'DONE',
-  FAILED = 'FAILED',
+  DRAWN = 'DRAWN',
 }

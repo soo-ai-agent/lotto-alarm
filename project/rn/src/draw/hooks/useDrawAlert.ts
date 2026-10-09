@@ -27,7 +27,7 @@ export function useDrawAlert(): DrawAlertView {
   // 설정 화면에서 켜고 끈 결과가 홈 카드에도 맞게, 화면에 돌아올 때마다 다시 읽는다
   useFocusEffect(
     useCallback(() => {
-      let isActive = true;
+      let isActive: boolean = true;
       void (async () => {
         const [loaded, scheduled] = await Promise.all([loadAlertPermission(), isDrawAlertScheduled()]);
         if (isActive) {
@@ -42,7 +42,7 @@ export function useDrawAlert(): DrawAlertView {
   );
 
   const allow = useCallback(async (): Promise<void> => {
-    const result = await enableDrawAlert();
+    const result: AlertPermission = await enableDrawAlert();
     setPermission(result);
     setIsScheduled(result === AlertPermission.GRANTED);
   }, []);
@@ -58,7 +58,13 @@ export function useDrawAlert(): DrawAlertView {
     isRequestVisible: permission === AlertPermission.UNDETERMINED && !isDismissed,
     onAllow: () => void allow(),
     onDismiss: () => setIsDismissed(true),
-    onChangeAlert: (isOn: boolean) => void (isOn ? allow() : turnOff()),
+    onChangeAlert: (isOn: boolean) => {
+      if (isOn) {
+        void allow();
+      } else {
+        void turnOff();
+      }
+    },
     onOpenSettings: () => void Linking.openSettings(),
   };
 }
