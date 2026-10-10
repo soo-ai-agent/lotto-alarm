@@ -2,6 +2,8 @@ const FIRST_ROUND_DRAW_UTC: number = Date.UTC(2002, 11, 7, 11, 35);
 const WEEK_MS: number = 7 * 24 * 60 * 60 * 1000;
 const SALES_OPEN_OFFSET_MS: number = 9.5 * 60 * 60 * 1000;
 const TIME_ZONE: string = 'Asia/Seoul';
+/** 판매는 추첨(토 20:35) 35분 전인 토 20:00 에 마감한다 — 동행복권 이용안내 */
+const SALES_CLOSE_BEFORE_DRAW_MS: number = 35 * 60 * 1000;
 
 /** 추첨(토 20:35) 뒤 결과가 올라올 여유를 둔 KST 시각. weekday 는 1 = 일요일(expo-notifications 규약) */
 export const DRAW_ALERT_TIME = { weekday: 7, hour: 20, minute: 45 } as const;
@@ -27,6 +29,14 @@ export function isDrawn(round: number, now: Date = new Date()): boolean {
   return now.getTime() >= drawAt(round).getTime();
 }
 
+export function salesCloseAt(round: number): Date {
+  return new Date(drawAt(round).getTime() - SALES_CLOSE_BEFORE_DRAW_MS);
+}
+
+export function isSalesClosed(round: number, now: Date = new Date()): boolean {
+  return now.getTime() >= salesCloseAt(round).getTime();
+}
+
 export function isSellableRound(round: number, now: Date = new Date()): boolean {
   return round >= 1 && round <= currentRound(now);
 }
@@ -39,15 +49,15 @@ export function latestDrawnRound(now: Date = new Date()): number {
   return round - 1;
 }
 
-export interface TimeUntilDraw {
+export interface TimeLeft {
   days: number;
   hours: number;
   minutes: number;
   seconds: number;
 }
 
-export function timeUntilDraw(round: number, now: Date = new Date()): TimeUntilDraw {
-  const remaining: number = drawAt(round).getTime() - now.getTime();
+export function timeLeftUntil(moment: Date, now: Date = new Date()): TimeLeft {
+  const remaining: number = moment.getTime() - now.getTime();
   if (remaining <= 0) {
     return { days: 0, hours: 0, minutes: 0, seconds: 0 };
   }

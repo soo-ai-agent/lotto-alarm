@@ -319,7 +319,7 @@ async function main() {
     await capture('scan-confirm');
 
     await tap(page, '저장하기');
-    await expectVisible(page, ['이번 회차', '추첨 대기', '1237회 추첨까지', '남았어요', '구매 용지', 'QR 스캔']);
+    await expectVisible(page, ['이번 회차', '1237회 추첨까지', '구매 용지', 'QR 스캔']);
     await capture('home-waiting');
 
     // 내장 DB — 앱을 다시 열어도 남아 있어야 한다
@@ -434,7 +434,7 @@ async function main() {
         const haptics = await page.evaluate(() => window.__hapticCalls || []);
         if (haptics.length !== 1) throw new Error(`햅틱은 당첨 확인 순간 한 번만 — ${haptics.length}회`);
         await tap(page, '화면을 눌러 닫기');
-        await expectVisible(page, ['이번 회차', '결과 확인됨', '구매 용지']);
+        await expectVisible(page, ['이번 회차', '구매 용지']);
         await capture(`home-judged-${item.key}`);
       },
     );
@@ -481,7 +481,7 @@ async function main() {
       time: AFTER_DRAW,
     },
     async (page, capture) => {
-      await expectVisible(page, ['이번 회차', '결과 확인됨', '5,000원 당첨됐어요']);
+      await expectVisible(page, ['이번 회차', '5,000원 당첨됐어요']);
       await capture('home-judged');
 
       await tap(page, '자동');
@@ -599,31 +599,31 @@ async function main() {
         return { fontSize: parseFloat(style.fontSize), color: style.color };
       });
 
-    // 처음 설치하면 글자는 크게다 — 크게가 선택된 채로 시작해야 한다
+    // 처음 설치하면 글자는 보통(디자인 원본)이다 — 보통이 선택된 채로 시작해야 한다
     await openSettings();
     const before = await titleStyle();
-    const isLargeSelected = await page.getByRole('button', { name: '크게' }).getAttribute('aria-selected');
-    if (isLargeSelected !== 'true') throw new Error('처음 설치했는데 크게가 선택돼 있지 않다');
+    const isNormalSelected = await page.getByRole('button', { name: '보통' }).getAttribute('aria-selected');
+    if (isNormalSelected !== 'true') throw new Error('처음 설치했는데 보통이 선택돼 있지 않다');
     await capture('settings');
 
     await page.getByRole('switch', { name: '추첨 결과 알림' }).click();
     await page.getByRole('switch', { name: '다크 모드' }).click();
-    await tapExact(page, '보통');
+    await tapExact(page, '작게');
     const after = await titleStyle();
-    if (!(after.fontSize < before.fontSize)) throw new Error(`보통을 골랐는데 글자가 그대로다 (${before.fontSize} → ${after.fontSize})`);
+    if (!(after.fontSize < before.fontSize)) throw new Error(`작게를 골랐는데 글자가 그대로다 (${before.fontSize} → ${after.fontSize})`);
     if (after.color === before.color) throw new Error('다크 모드를 켰는데 글자색이 그대로다');
     if (!(await page.getByRole('switch', { name: '추첨 결과 알림' }).isChecked())) throw new Error('알림 스위치가 켜지지 않았다');
-    await capture('settings-dark-normal');
+    await capture('settings-dark-small');
 
     const saved = await page.evaluate(() => window.__queryDatabase('SELECT key, value FROM settings ORDER BY key'));
     const values = Object.fromEntries(saved.map((row) => [row.key, row.value]));
-    if (values['color-mode'] !== 'DARK' || values['text-size'] !== 'NORMAL') {
+    if (values['color-mode'] !== 'DARK' || values['text-size'] !== 'SMALL') {
       throw new Error(`설정이 기기에 저장되지 않았다: ${JSON.stringify(values)}`);
     }
 
     await page.goto(BASE_URL, { waitUntil: 'networkidle' }); // 앱을 껐다 켠 것과 같다
     await expectVisible(page, ['이번 회차']);
-    await capture('home-dark-normal');
+    await capture('home-dark-small');
     await openSettings();
     const restarted = await titleStyle();
     if (restarted.fontSize !== after.fontSize || restarted.color !== after.color) {

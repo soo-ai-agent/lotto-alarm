@@ -3,22 +3,33 @@ import { Pressable, View } from 'react-native';
 import { AppText } from '../../common/components/AppText';
 import { useStyles } from '../../common/design/useStyles';
 import { purchasedTicketsStyles } from './PurchasedTickets.styles';
-import { TicketCardList } from '../../ticket/components/TicketCardList';
+import { PurchasedTicketGroup } from './PurchasedTicketGroup';
 import { HomeMessages } from '../enums/messages';
 import type { PurchasedTicketsView } from '../hooks/useHome';
 
 export function PurchasedTickets({
-  cards, countLabel, moreGamesLabel, onOpenTicket, onOpenAll,
+  summary, summaryDetail, groups, moreGamesLabel, onOpenTicket, onOpenAll,
 }: PurchasedTicketsView): React.ReactElement {
   const styles = useStyles(purchasedTicketsStyles);
 
+  const groupViews: React.ReactElement[] = [];
+  for (const group of groups) {
+    groupViews.push(<PurchasedTicketGroup key={group.id} group={group} onOpen={() => onOpenTicket(group.id)} />);
+  }
+
   return (
     <>
-      <View style={styles.purchasedTicketsHeader}>
-        <AppText style={styles.purchasedTicketsLabel}>{HomeMessages.PURCHASED_TICKETS}</AppText>
-        {countLabel !== '' && <AppText style={styles.ticketCount}>{countLabel}</AppText>}
+      <AppText style={styles.purchasedTicketsLabel}>{HomeMessages.PURCHASED_TICKETS}</AppText>
+      <View style={styles.card}>
+        <Pressable onPress={onOpenAll} style={styles.summary}>
+          <View style={styles.summaryText}>
+            <AppText style={styles.summaryMain}>{summary}</AppText>
+            <AppText style={styles.summaryDetail}>{summaryDetail}</AppText>
+          </View>
+          <AppText style={styles.chevron}>›</AppText>
+        </Pressable>
+        {groupViews}
       </View>
-      <TicketCardList cards={cards} onOpenTicket={onOpenTicket} />
       {moreGamesLabel !== '' && (
         <Pressable onPress={onOpenAll} style={styles.moreGamesButton}>
           <AppText style={styles.moreGamesLabel}>{moreGamesLabel}</AppText>

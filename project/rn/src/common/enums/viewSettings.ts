@@ -10,4 +10,4 @@ export enum TextSize {
   LARGE = 'LARGE',
 }
 
-export const DEFAULT_TEXT_SIZE = TextSize.LARGE;
+export const DEFAULT_TEXT_SIZE = TextSize.NORMAL;

@@ -1,45 +1,62 @@
-import { timeUntilDraw, type TimeUntilDraw } from '../../common/lib/round';
-import { countGames, formatWon, judgeTickets } from '../../common/lib/lottoRules';
+import {
+  drawAt, formatDrawDate, formatDrawDateTime, isDrawn, isSalesClosed, salesCloseAt, timeLeftUntil, type TimeLeft
+} from '../../common/lib/round';
+import { formatWon, judgeTickets } from '../../common/lib/lottoRules';
 import { fillMessage } from '../../common/lib/fillMessage';
-import { HOME_GAME_LIMIT, toHomeTickets } from './homeTickets';
-import { toTicketCards, type TicketCardView } from '../../ticket/lib/ticketCards';
 import { DrawStatus, Rank } from '../../common/enums/lotto';
-import { DrawResultMessages } from '../../draw/enums/messages';
 import { HomeHeadlineMessages, HomeMessages } from '../enums/messages';
-import { CurrentTicketsMessages } from '../../ticket/enums/messages';
-import type { DrawState, Ticket, TicketVerdict } from '../../common/types/lotto';
+import type { Draw, DrawState, Ticket, TicketVerdict } from '../../common/types/lotto';
 
-export function toStatusLabel(drawState: DrawState, ticketCount: number): string {
-  if (ticketCount === 0) {
-    return DrawResultMessages.NOT_REGISTERED;
-  }
-  if (drawState.status === DrawStatus.CHECKING) {
-    return DrawResultMessages.CHECKING;
-  }
-  if (drawState.status === DrawStatus.WAITING) {
-    return DrawResultMessages.WAITING_DRAW;
-  }
-  return DrawResultMessages.DONE;
-}
-
-interface HeadlineSource {
+interface HeroSource {
   round: number;
   now: Date;
   tickets: Ticket[];
   drawState: DrawState;
 }
 
-export function toHeadline({ round, now, tickets, drawState }: HeadlineSource): string {
+export interface HeroLabels {
+  /** 남은 시간을 셀 때만 무엇까지인지 적는 작은 줄, 아니면 빈 문자열 */
+  lead: string;
+  headline: string;
+  subline: string;
+}
+
+export function toHeroLabels({ round, now, tickets, drawState }: HeroSource): HeroLabels {
   if (tickets.length === 0) {
-    return fillMessage(HomeHeadlineMessages.NO_TICKET_IN_ROUND, { round });
+    return toNotBoughtLabels(round, now);
   }
+  const subline: string = formatDrawDateTime(round);
   if (drawState.status === DrawStatus.CHECKING) {
-    return fillMessage(HomeHeadlineMessages.CHECKING, { round });
+    return { lead: '', headline: fillMessage(HomeHeadlineMessages.CHECKING, { round }), subline };
   }
   if (drawState.status === DrawStatus.WAITING) {
-    return toCountdownHeadline(round, now);
+    const lead: string = fillMessage(HomeHeadlineMessages.DRAW_LEAD, { round });
+    return { lead, headline: toRemaining(drawAt(round), now), subline };
   }
-  const verdict: TicketVerdict = judgeTickets(tickets, drawState.draw);
+  return { lead: '', headline: toResultHeadline(round, tickets, drawState.draw), subline };
+}
+
+function toNotBoughtLabels(round: number, now: Date): HeroLabels {
+  if (!isSalesClosed(round, now)) {
+    return {
+      lead: fillMessage(HomeHeadlineMessages.SALES_CLOSE_LEAD, { round }),
+      headline: toRemaining(salesCloseAt(round), now),
+      subline: fillMessage(HomeMessages.SALES_CLOSE_LINE, { drawDate: formatDrawDate(round) }),
+    };
+  }
+  if (!isDrawn(round, now)) {
+    return {
+      lead: '',
+      headline: fillMessage(HomeHeadlineMessages.SALES_CLOSED, { round }),
+      subline: fillMessage(HomeMessages.DRAW_AT_LINE, { drawDateTime: formatDrawDateTime(round) }),
+    };
+  }
+  const headline: string = fillMessage(HomeHeadlineMessages.NO_TICKET_IN_ROUND, { round });
+  return { lead: '', headline, subline: formatDrawDateTime(round) };
+}
+
+function toResultHeadline(round: number, tickets: Ticket[], draw: Draw): string {
+  const verdict: TicketVerdict = judgeTickets(tickets, draw);
   if (verdict.bestRank === Rank.NONE) {
     return fillMessage(HomeHeadlineMessages.NOT_WON, { round });
   }
@@ -50,34 +67,13 @@ export function toHeadline({ round, now, tickets, drawState }: HeadlineSource): 
   return fillMessage(HomeHeadlineMessages.WON_RANK, { round, rank: verdict.bestRank });
 }
 
-function toCountdownHeadline(round: number, now: Date): string {
-  const remaining: TimeUntilDraw = timeUntilDraw(round, now);
+function toRemaining(moment: Date, now: Date): string {
+  const remaining: TimeLeft = timeLeftUntil(moment, now);
   if (remaining.days === 0 && remaining.hours === 0) {
-    return fillMessage(HomeHeadlineMessages.COUNTDOWN_MINUTES, { round, ...remaining });
+    return fillMessage(HomeHeadlineMessages.REMAINING_MINUTES, { ...remaining });
   }
   if (remaining.days === 0) {
-    return fillMessage(HomeHeadlineMessages.COUNTDOWN_HOURS, { round, ...remaining });
+    return fillMessage(HomeHeadlineMessages.REMAINING_HOURS, { ...remaining });
   }
-  return fillMessage(HomeHeadlineMessages.COUNTDOWN_DAYS, { round, ...remaining });
-}
-
-export interface PurchasedTicketsLabels {
-  cards: TicketCardView[];
-  /** 용지가 2장 이상일 때만 장수를 보여주고, 아니면 빈 문자열 */
-  countLabel: string;
-  /** 홈에 다 담기지 않아 접은 게임이 있을 때만 있고, 아니면 빈 문자열 */
-  moreGamesLabel: string;
-}
-
-export function toPurchasedTicketsLabels(tickets: Ticket[], drawState: DrawState): PurchasedTicketsLabels {
-  let countLabel: string = '';
-  if (tickets.length > 1) {
-    countLabel = fillMessage(HomeMessages.TICKET_COUNT, { count: tickets.length });
-  }
-  let moreGamesLabel: string = '';
-  const gameCount: number = countGames(tickets);
-  if (gameCount > HOME_GAME_LIMIT) {
-    moreGamesLabel = fillMessage(CurrentTicketsMessages.OPEN, { gameCount });
-  }
-  return { cards: toTicketCards(toHomeTickets(tickets), drawState), countLabel, moreGamesLabel };
+  return fillMessage(HomeHeadlineMessages.REMAINING_DAYS, { ...remaining });
 }

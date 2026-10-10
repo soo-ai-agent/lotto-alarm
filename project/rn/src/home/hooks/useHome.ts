@@ -5,9 +5,10 @@ import { useDrawCheck, type DrawCheck } from '../../draw/hooks/useDrawCheck';
 import { useDrawAlert, type DrawAlertView } from '../../draw/hooks/useDrawAlert';
 import { useNow } from './useNow';
 import { usePullToRefresh, type PullToRefresh } from './usePullToRefresh';
-import { currentRound, formatDrawDateTime, latestDrawnRound } from '../../common/lib/round';
+import { currentRound, latestDrawnRound } from '../../common/lib/round';
 import { toDrawState } from '../../common/lib/lottoRules';
-import { toHeadline, toPurchasedTicketsLabels, toStatusLabel, type PurchasedTicketsLabels } from '../lib/homeLabels';
+import { toHeroLabels, type HeroLabels } from '../lib/homeLabels';
+import { toPurchasedTicketsLabels, type PurchasedTicketsLabels } from '../lib/homeTickets';
 import { CheckPendingResult } from '../../common/enums/results';
 import { EmptyStateMessages, HomeMessages } from '../enums/messages';
 import { Route } from '../../common/enums/routes';
@@ -19,11 +20,7 @@ export interface PurchasedTicketsView extends PurchasedTicketsLabels {
   onOpenAll: () => void;
 }
 
-export interface HomeHeroView {
-  isEmpty: boolean;
-  statusLabel: string;
-  headline: string;
-  subline: string;
+export interface HomeHeroView extends HeroLabels {
   isChecking: boolean;
   onOpenHistory: () => void;
 }
@@ -76,27 +73,26 @@ export function useHome(): HomeView {
   const isChecking: boolean = drawCheck.checkingRounds.includes(round);
   const drawState: DrawState = toDrawState(drawCheck.draws, round, isChecking);
 
-  let headline: string;
-  let subline: string;
+  let heroLabels: HeroLabels;
   let scanCtaLabel: string;
   if (isEmpty) {
-    headline = EmptyStateMessages.NO_TICKET_TITLE;
-    subline = EmptyStateMessages.NO_TICKET_BODY;
+    heroLabels = {
+      lead: '', headline: EmptyStateMessages.NO_TICKET_TITLE, subline: EmptyStateMessages.NO_TICKET_BODY
+    };
     scanCtaLabel = HomeMessages.FIRST_SCAN_CTA;
   } else {
-    headline = toHeadline({ round, now, tickets: currentTickets, drawState });
-    subline = formatDrawDateTime(round);
+    heroLabels = toHeroLabels({ round, now, tickets: currentTickets, drawState });
     scanCtaLabel = HomeMessages.SCAN_CTA;
+    if (currentTickets.length === 0) {
+      scanCtaLabel = HomeMessages.REGISTER_CTA;
+    }
   }
 
   return {
     isReady,
     isEmpty,
     hero: {
-      isEmpty,
-      statusLabel: toStatusLabel(drawState, currentTickets.length),
-      headline,
-      subline,
+      ...heroLabels,
       isChecking,
       onOpenHistory: () => navigation.navigate(Route.HISTORY),
     },

@@ -65,19 +65,31 @@ function toCardGame(game: Game, drawState: DrawState): TicketCardGame {
   const verdict: GameVerdict = judgeGame(game.numbers, drawState.draw);
   return {
     ...game,
-    mutedNumbers: game.numbers.filter((number) => !verdict.matched.includes(number)),
+    mutedNumbers: toMutedNumbers(game.numbers, verdict),
     badge: toBadge(verdict),
     matchLabel: toMatchLabel(verdict),
   };
 }
 
-function toBadge(verdict: GameVerdict): GameBadge {
-  if (verdict.rank === Rank.NONE) {
-    return { kind: GameBadgeKind.NO_MATCH, text: DrawResultMessages.NO_MATCH };
+/** 맞힌 볼은 낙첨 게임에서도 제 색을 남긴다 — 못 맞힌 번호만 회색으로 칠한다 */
+export function toMutedNumbers(numbers: number[], verdict: GameVerdict): number[] {
+  return numbers.filter((number) => !verdict.matched.includes(number));
+}
+
+export function toBadgeKind(rank: Rank): GameBadgeKind {
+  if (rank === Rank.NONE) {
+    return GameBadgeKind.NO_MATCH;
   }
-  let kind: GameBadgeKind = GameBadgeKind.PRIZE;
-  if (isHighlightRank(verdict.rank)) {
-    kind = GameBadgeKind.TOP_PRIZE;
+  if (isHighlightRank(rank)) {
+    return GameBadgeKind.TOP_PRIZE;
+  }
+  return GameBadgeKind.PRIZE;
+}
+
+function toBadge(verdict: GameVerdict): GameBadge {
+  const kind: GameBadgeKind = toBadgeKind(verdict.rank);
+  if (verdict.rank === Rank.NONE) {
+    return { kind, text: DrawResultMessages.NO_MATCH };
   }
   if (verdict.fixedPrize > 0) {
     const prize: string = formatWon(verdict.fixedPrize);

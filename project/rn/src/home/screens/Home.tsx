@@ -37,7 +37,7 @@ export default function HomeScreen(): React.ReactElement {
 
           {view.isReady && <DrawAlertCard {...view.drawAlert} />}
 
-          {view.purchasedTickets.cards.length > 0 && <PurchasedTickets {...view.purchasedTickets} />}
+          {view.purchasedTickets.groups.length > 0 && <PurchasedTickets {...view.purchasedTickets} />}
         </ScrollView>
 
         <Pressable onPress={view.onOpenScan} style={styles.ctaWrap}>

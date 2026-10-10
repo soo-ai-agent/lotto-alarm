@@ -1,4 +1,4 @@
-import { radius, space, fontSizeWithLineHeight } from '../../common/design/tokens';
+import { palette, radius, space, fontSizeWithLineHeight } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 const TAB_SIZE: number = 40;
@@ -47,6 +47,6 @@ export const gameTabsStyles = (theme: Theme) => ({
   addTabLabel: { ...fontSizeWithLineHeight(22), fontWeight: '600' as const, color: theme.sub },
   deleteGame: { marginLeft: 'auto' as const, justifyContent: 'center' as const },
   deleteGameLabel: {
-    marginLeft: 'auto' as const, ...fontSizeWithLineHeight(15), fontWeight: '600' as const, color: theme.sub
+    marginLeft: 'auto' as const, ...fontSizeWithLineHeight(15), fontWeight: '600' as const, color: palette.danger
   },
 });

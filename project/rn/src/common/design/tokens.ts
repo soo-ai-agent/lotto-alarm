@@ -2,6 +2,8 @@ export const palette = {
   brand: '#3182F6',
   onBrand: '#FFFFFF',
   highlight: '#E8590C',
+  /** 삭제 버튼 전용 — 낙첨·조회 실패에는 쓰지 않는다 */
+  danger: '#F04452',
   ball: { first: '#FBC400', second: '#69C8F2', third: '#FF7272', fourth: '#AAAAAA', fifth: '#B0D840' },
 } as const;
 
@@ -57,7 +59,7 @@ export const darkTheme: Theme = {
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 export const radius = { sm: 12, md: 14, lg: 16, pill: 999 } as const;
-export const ballSize = { row: 44, hero: 42, sheet: 38 } as const;
+export const ballSize = { row: 44, hero: 42, sheet: 38, compact: 28 } as const;
 
 export const logoMarkRatio = { width: 40, height: 36 } as const;
 

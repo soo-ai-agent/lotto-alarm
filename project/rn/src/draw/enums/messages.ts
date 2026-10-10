@@ -2,10 +2,7 @@ export enum DrawResultMessages {
   FETCH_FAILED = '결과를 확인하지 못했어요',
   RETRY = '다시 시도',
   WAITING_DRAW = '추첨 대기',
-  CHECKING = '확인 중',
   CHECKING_ROW = '···',
-  DONE = '결과 확인됨',
-  NOT_REGISTERED = '미등록',
   NO_MATCH = '낙첨',
   DRAW_NUMBERS = '당첨번호',
 }

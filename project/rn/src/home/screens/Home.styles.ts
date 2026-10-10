@@ -5,7 +5,8 @@ export const homeStyles = (theme: Theme) => ({
   screen: { flex: 1, backgroundColor: theme.bg },
   scroll: { paddingBottom: space.xl },
   scrollEmpty: { flexGrow: 1, paddingBottom: space.xl },
-  ctaWrap: { paddingHorizontal: space.xl, paddingVertical: space.md },
+  /** 아래 광고 배너와 붙으면 버튼을 누르려다 광고를 누른다 — AdMob 실수 클릭 정책 */
+  ctaWrap: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.xl },
   cta: {
     alignItems: 'center' as const,
     justifyContent: 'center' as const,

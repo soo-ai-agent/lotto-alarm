@@ -9,9 +9,7 @@ export const homeHeroStyles = (theme: Theme) => ({
     justifyContent: 'space-between' as const,
     marginBottom: space.sm,
   },
-  currentHeaderLeft: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space.sm },
   currentLabel: { ...typeScale.label, color: palette.brand },
-  statusChip: { ...fontSizeWithLineHeight(14), fontWeight: '600' as const, color: theme.sub },
   historyChip: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
@@ -23,7 +21,19 @@ export const homeHeroStyles = (theme: Theme) => ({
   },
   historyChipLabel: { ...fontSizeWithLineHeight(15), fontWeight: '600' as const, color: theme.sub },
   chevron: { color: theme.chevron, ...fontSizeWithLineHeight(17) },
-  headline: { ...typeScale.headline, color: theme.ink },
+  lead: { ...fontSizeWithLineHeight(17), fontWeight: '600' as const, color: theme.secondaryInk },
+  headline: (isCountdown: boolean) => {
+    if (isCountdown) {
+      return {
+        ...fontSizeWithLineHeight(36),
+        fontWeight: '700' as const,
+        letterSpacing: -0.6,
+        fontVariant: ['tabular-nums' as const],
+        color: theme.ink,
+      };
+    }
+    return { ...typeScale.headline, color: theme.ink };
+  },
   sublineRow: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space.sm },
   subline: { ...fontSizeWithLineHeight(17), color: theme.sub, marginTop: space.sm },
 });

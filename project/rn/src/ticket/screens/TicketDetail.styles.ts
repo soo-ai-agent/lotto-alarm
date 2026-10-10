@@ -1,4 +1,4 @@
-import { radius, space, typeScale, fontSizeWithLineHeight } from '../../common/design/tokens';
+import { palette, radius, space, typeScale, fontSizeWithLineHeight } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 export const ticketDetailStyles = (theme: Theme) => ({
@@ -15,5 +15,5 @@ export const ticketDetailStyles = (theme: Theme) => ({
     backgroundColor: theme.secondaryBg,
     borderRadius: radius.sm,
   },
-  deleteLabel: { ...fontSizeWithLineHeight(17), fontWeight: '600' as const, color: theme.sub },
+  deleteLabel: { ...fontSizeWithLineHeight(17), fontWeight: '600' as const, color: palette.danger },
 });

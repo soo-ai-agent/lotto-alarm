@@ -14,7 +14,7 @@ export const ticketDeleteSheetStyles = (theme: Theme) => ({
   confirmButton: {
     flex: 1,
     alignItems: 'center' as const,
-    backgroundColor: palette.highlight,
+    backgroundColor: palette.danger,
     paddingVertical: space.lg - 1,
     borderRadius: radius.md,
   },

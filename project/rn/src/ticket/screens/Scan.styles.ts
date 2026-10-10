@@ -8,7 +8,7 @@ export const scanStyles = () => ({
   cameraOverlay: { flex: 1 },
   header: {
     height: 48,
-    alignItems: 'flex-end' as const,
+    alignItems: 'flex-start' as const,
     justifyContent: 'center' as const,
     paddingHorizontal: space.lg,
     zIndex: 5,

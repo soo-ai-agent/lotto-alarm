@@ -2,15 +2,33 @@ import { radius, space, typeScale, fontSizeWithLineHeight } from '../../common/d
 import type { Theme } from '../../common/design/tokens';
 
 export const purchasedTicketsStyles = (theme: Theme) => ({
-  purchasedTicketsHeader: {
-    flexDirection: 'row' as const,
-    alignItems: 'baseline' as const,
-    gap: space.sm,
+  purchasedTicketsLabel: {
+    ...typeScale.section,
+    color: theme.ink,
     paddingHorizontal: space.xl,
     paddingTop: space.xl - 2,
+    paddingBottom: space.md,
   },
-  purchasedTicketsLabel: { ...typeScale.section, color: theme.ink },
-  ticketCount: { ...typeScale.caption, color: theme.sub },
+  card: {
+    marginHorizontal: space.lg,
+    paddingHorizontal: space.md + 2,
+    paddingBottom: space.xs,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: theme.band,
+    backgroundColor: theme.bg,
+  },
+  summary: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    paddingVertical: space.md + 2,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.band,
+  },
+  summaryText: { flex: 1, gap: 2 },
+  summaryMain: { ...typeScale.body, fontWeight: '700' as const, color: theme.ink },
+  summaryDetail: { ...typeScale.caption, color: theme.sub },
+  chevron: { ...fontSizeWithLineHeight(20), color: theme.chevron },
   moreGamesButton: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,

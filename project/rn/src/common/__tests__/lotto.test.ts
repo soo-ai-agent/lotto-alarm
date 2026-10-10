@@ -1,6 +1,6 @@
 import { judgeGame, judgeTicket, judgeTickets, hasSameGames, toCelebrationLevel, toDrawState } from '../lib/lottoRules';
 import {
-  currentRound, drawAt, formatRegisteredDate, isDrawn, isSellableRound, latestDrawnRound, timeUntilDraw
+  currentRound, drawAt, formatRegisteredDate, isDrawn, isSellableRound, latestDrawnRound, timeLeftUntil, isSalesClosed
 } from '../lib/round';
 import { CelebrationLevel, DrawStatus, GameLabel, PickMode, Rank, TicketSource } from '../enums/lotto';
 import type { Draw, Game, Ticket } from '../types/lotto';
@@ -110,26 +110,26 @@ describe('latestDrawnRound', () => {
   });
 });
 
-describe('timeUntilDraw', () => {
+describe('timeLeftUntil', () => {
   it('추첨까지 남은 일·시·분·초를 쪼개 준다', () => {
     const round: number = 1237;
     const target: number = drawAt(round).getTime();
     const now = new Date(
       target - (3 * 24 * 60 * 60 * 1000 + 5 * 60 * 60 * 1000 + 20 * 60 * 1000 + 9 * 1000),
     );
-    expect(timeUntilDraw(round, now)).toEqual({ days: 3, hours: 5, minutes: 20, seconds: 9 });
+    expect(timeLeftUntil(drawAt(round), now)).toEqual({ days: 3, hours: 5, minutes: 20, seconds: 9 });
   });
 
   it('추첨 시각이 지났으면 전부 0', () => {
     const round: number = 1237;
     const afterDraw = new Date(drawAt(round).getTime() + 60 * 1000);
-    expect(timeUntilDraw(round, afterDraw)).toEqual({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+    expect(timeLeftUntil(drawAt(round), afterDraw)).toEqual({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   });
 
   it('한 시간 미만이면 분·초만 남는다', () => {
     const round: number = 1237;
     const soon = new Date(drawAt(round).getTime() - (25 * 60 * 1000 + 30 * 1000));
-    expect(timeUntilDraw(round, soon)).toEqual({ days: 0, hours: 0, minutes: 25, seconds: 30 });
+    expect(timeLeftUntil(drawAt(round), soon)).toEqual({ days: 0, hours: 0, minutes: 25, seconds: 30 });
   });
 });
 
@@ -156,5 +156,13 @@ describe('toDrawState', () => {
   });
   it('저장된 번호가 없으면 WAITING', () => {
     expect(toDrawState({}, draw.round, false)).toEqual({ status: DrawStatus.WAITING });
+  });
+});
+
+describe('isSalesClosed', () => {
+  it('추첨 35분 전(토 20:00)에 판매가 마감된다', () => {
+    const closeAt: number = drawAt(1237).getTime() - 35 * 60 * 1000;
+    expect(isSalesClosed(1237, new Date(closeAt - 1000))).toBe(false);
+    expect(isSalesClosed(1237, new Date(closeAt))).toBe(true);
   });
 });

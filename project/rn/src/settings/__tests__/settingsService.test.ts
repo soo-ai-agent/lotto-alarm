@@ -12,8 +12,8 @@ beforeEach(async () => {
 });
 
 describe('loadViewSettings', () => {
-  it('저장한 적 없으면 기기 설정을 따르고 글자는 크게', async () => {
-    expect(await loadViewSettings()).toEqual({ colorMode: ColorMode.SYSTEM, textSize: TextSize.LARGE });
+  it('저장한 적 없으면 기기 설정을 따르고 글자는 보통', async () => {
+    expect(await loadViewSettings()).toEqual({ colorMode: ColorMode.SYSTEM, textSize: TextSize.NORMAL });
   });
 
   it('저장한 값을 되읽는다', async () => {
@@ -25,6 +25,6 @@ describe('loadViewSettings', () => {
   it('모르는 값이 저장돼 있으면 기본값으로 읽는다', async () => {
     await writeSetting(SettingKey.COLOR_MODE, 'SEPIA');
     await writeSetting(SettingKey.TEXT_SIZE, 'HUGE');
-    expect(await loadViewSettings()).toEqual({ colorMode: ColorMode.SYSTEM, textSize: TextSize.LARGE });
+    expect(await loadViewSettings()).toEqual({ colorMode: ColorMode.SYSTEM, textSize: TextSize.NORMAL });
   });
 });
