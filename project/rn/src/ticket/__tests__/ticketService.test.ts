@@ -54,13 +54,13 @@ describe('registerManual', () => {
 
   it('지난 회차 용지도 그 회차로 저장한다', async () => {
     const pastRound: number = currentRound() - 3;
-    expect(await registerManual(pastRound, games, [])).toBe(RegisterTicketResult.OK);
+    expect((await registerManual(pastRound, games, [])).result).toBe(RegisterTicketResult.OK);
     const [registered] = await readTickets();
     expect(registered.round).toBe(pastRound);
   });
 
   it('아직 판매되지 않은 미래 회차는 FUTURE_ROUND', async () => {
-    expect(await registerManual(currentRound() + 1, games, [])).toBe(RegisterTicketResult.FUTURE_ROUND);
+    expect((await registerManual(currentRound() + 1, games, [])).result).toBe(RegisterTicketResult.FUTURE_ROUND);
     expect(await readTickets()).toEqual([]);
   });
 });

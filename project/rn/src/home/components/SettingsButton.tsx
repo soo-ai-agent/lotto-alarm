@@ -13,14 +13,8 @@ export function SettingsButton({ onPress }: SettingsButtonProps): React.ReactEle
   const styles = useStyles(settingsButtonStyles);
 
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={HomeMessages.OPEN_SETTINGS}
-      hitSlop={styles.settingsHitSlop}
-      style={styles.settingsButton}
-    >
-      <AppText style={styles.settingsIcon}>⚙︎</AppText>
+    <Pressable onPress={onPress} accessibilityRole="button" hitSlop={styles.hitSlop} style={styles.button}>
+      <AppText style={styles.label}>{HomeMessages.OPEN_SETTINGS}</AppText>
     </Pressable>
   );
 }

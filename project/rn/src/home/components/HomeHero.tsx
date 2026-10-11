@@ -8,23 +8,26 @@ import { HomeMessages } from '../enums/messages';
 import type { HomeHeroView } from '../hooks/useHome';
 
 export function HomeHero({
-  lead, headline, subline, isChecking, onOpenHistory,
+  label, date, headline, subline, isUrgent, isChecking, roundSelectLabel, onOpenRoundSelect,
 }: HomeHeroView): React.ReactElement {
   const styles = useStyles(homeHeroStyles);
 
   return (
     <View style={styles.hero}>
-      <View style={styles.currentHeader}>
-        <AppText style={styles.currentLabel}>{HomeMessages.CURRENT_ROUND}</AppText>
-        <Pressable onPress={onOpenHistory} style={styles.historyChip}>
-          <AppText style={styles.historyChipLabel}>{HomeMessages.OPEN_HISTORY}</AppText>
-          <AppText style={styles.chevron}>›</AppText>
-        </Pressable>
-      </View>
-      {lead !== '' && <AppText style={styles.lead}>{lead}</AppText>}
-      <AppText style={styles.headline(lead !== '')}>{headline}</AppText>
+      <Pressable
+        onPress={onOpenRoundSelect}
+        accessibilityRole="button"
+        accessibilityHint={HomeMessages.ROUND_SELECT_HINT}
+        style={styles.roundSelect}
+      >
+        <AppText style={styles.roundSelectLabel}>{roundSelectLabel}</AppText>
+        <AppText style={styles.roundSelectArrow}>▾</AppText>
+      </Pressable>
+      {label !== '' && <AppText style={styles.label}>{label}</AppText>}
+      {date !== '' && <AppText style={styles.date}>{date}</AppText>}
+      <AppText style={styles.headline(isUrgent)}>{headline}</AppText>
       <View style={styles.sublineRow}>
-        <AppText style={styles.subline}>{subline}</AppText>
+        {subline !== '' && <AppText style={styles.subline}>{subline}</AppText>}
         {isChecking && <CheckingSpinner />}
       </View>
     </View>

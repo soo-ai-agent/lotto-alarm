@@ -19,6 +19,8 @@ export interface Draw {
   numbers: number[];
   bonus: number;
   drawDate: string;
+  /** 등수별 1인당 당첨금. 추첨 직후 집계 전이면 0 이다(isPrizeAnnounced) */
+  prizeByRank: Record<Rank, number>;
 }
 
 export type DrawByRound = Partial<Record<number, Draw>>;
@@ -31,18 +33,20 @@ export type DrawState =
 export interface GameVerdict {
   rank: Rank;
   matched: number[];
-  fixedPrize: number;
+  /** 집계 전이면 0 */
+  prize: number;
 }
 
 export interface TicketVerdict {
   bestRank: Rank;
-  fixedTotal: number;
+  /** 당첨 게임 중 하나라도 금액이 집계 전이면 0 — 화면은 금액 대신 등수를 보여 준다 */
+  prizeTotal: number;
 }
 
 export interface Celebration {
   round: number;
   rank: Rank;
-  fixedTotal: number;
+  prizeTotal: number;
 }
 
 export type CelebrationState = { isShown: false } | { isShown: true; celebration: Celebration };

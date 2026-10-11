@@ -11,7 +11,7 @@ import { SettingSwitchRow } from '../components/SettingSwitchRow';
 import { TextSizeSegment } from '../components/TextSizeSegment';
 import { DevTools } from '../components/DevTools';
 import { Celebration } from '../../draw/components/Celebration';
-import { DrawAlertMessages } from '../../draw/enums/messages';
+import { DrawAlertMessages } from '../../alert/enums/messages';
 import { SettingsMessages } from '../enums/messages';
 import type { CelebrationState } from '../../common/types/lotto';
 

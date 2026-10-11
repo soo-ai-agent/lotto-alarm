@@ -26,7 +26,7 @@ export function judgeGame(numbers: number[], draw: Draw): GameVerdict {
   if (rank === Rank.SECOND) {
     matchedNumbers = [...matched, draw.bonus];
   }
-  return { rank, matched: matchedNumbers, fixedPrize: FIXED_PRIZE[rank] };
+  return { rank, matched: matchedNumbers, prize: draw.prizeByRank[rank] };
 }
 
 function toRank(matchedCount: number, hasBonus: boolean): Rank {
@@ -49,29 +49,40 @@ function toRank(matchedCount: number, hasBonus: boolean): Rank {
 }
 
 export function judgeTicket(ticket: Ticket, draw: Draw): TicketVerdict {
+  return judgeGames(ticket.games, draw);
+}
+
+export function judgeTickets(tickets: Ticket[], draw: Draw): TicketVerdict {
+  const games: Game[] = [];
+  for (const ticket of tickets) {
+    games.push(...ticket.games);
+  }
+  return judgeGames(games, draw);
+}
+
+function judgeGames(games: Game[], draw: Draw): TicketVerdict {
   let bestRank: Rank = Rank.NONE;
-  let fixedTotal: number = 0;
-  for (const game of ticket.games) {
+  let prizeTotal: number = 0;
+  let hasUnannouncedPrize: boolean = false;
+  for (const game of games) {
     const verdict: GameVerdict = judgeGame(game.numbers, draw);
     if (isBetterRank(verdict.rank, bestRank)) {
       bestRank = verdict.rank;
     }
-    fixedTotal += verdict.fixedPrize;
+    if (verdict.rank !== Rank.NONE && verdict.prize === 0) {
+      hasUnannouncedPrize = true;
+    }
+    prizeTotal += verdict.prize;
   }
-  return { bestRank, fixedTotal };
+  if (hasUnannouncedPrize) {
+    prizeTotal = 0;
+  }
+  return { bestRank, prizeTotal };
 }
 
-export function judgeTickets(tickets: Ticket[], draw: Draw): TicketVerdict {
-  let bestRank: Rank = Rank.NONE;
-  let fixedTotal: number = 0;
-  for (const ticket of tickets) {
-    const verdict: TicketVerdict = judgeTicket(ticket, draw);
-    if (isBetterRank(verdict.bestRank, bestRank)) {
-      bestRank = verdict.bestRank;
-    }
-    fixedTotal += verdict.fixedTotal;
-  }
-  return { bestRank, fixedTotal };
+/** 5등은 매 회차 당첨자가 있다 — 5등 금액이 0 이면 아직 집계 전이다 */
+export function isPrizeAnnounced(draw: Draw): boolean {
+  return draw.prizeByRank[Rank.FIFTH] > 0;
 }
 
 function isBetterRank(candidate: Rank, current: Rank): boolean {
@@ -110,8 +121,25 @@ export function toCelebrationLevel(rank: Rank): CelebrationLevel {
   return CelebrationLevel.PLAIN;
 }
 
+const HUNDRED_MILLION: number = 100000000;
+const TEN_THOUSAND: number = 10000;
+
+/** 1억 이상은 '25억 9,252만 5,282원' 처럼 끊어 적는다 — 자릿수 쉼표만으로는 한눈에 안 읽힌다 */
 export function formatWon(amount: number): string {
-  return `${amount.toLocaleString('ko-KR')}원`;
+  if (amount < HUNDRED_MILLION) {
+    return `${amount.toLocaleString('ko-KR')}원`;
+  }
+  const hundredMillions: number = Math.floor(amount / HUNDRED_MILLION);
+  const tenThousands: number = Math.floor((amount % HUNDRED_MILLION) / TEN_THOUSAND);
+  const rest: number = amount % TEN_THOUSAND;
+  const parts: string[] = [`${hundredMillions.toLocaleString('ko-KR')}억`];
+  if (tenThousands > 0) {
+    parts.push(`${tenThousands.toLocaleString('ko-KR')}만`);
+  }
+  if (rest > 0) {
+    parts.push(rest.toLocaleString('ko-KR'));
+  }
+  return `${parts.join(' ')}원`;
 }
 
 export function isCompleteGame(game: Game): boolean {

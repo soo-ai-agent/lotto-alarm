@@ -1,11 +1,19 @@
-import { judgeGame, judgeTicket, judgeTickets, hasSameGames, toCelebrationLevel, toDrawState } from '../lib/lottoRules';
+import {
+  formatWon, judgeGame, judgeTicket, judgeTickets, countGames, hasSameGames, toCelebrationLevel, toDrawState
+} from '../lib/lottoRules';
 import {
   currentRound, drawAt, formatRegisteredDate, isDrawn, isSellableRound, latestDrawnRound, timeLeftUntil, isSalesClosed
 } from '../lib/round';
 import { CelebrationLevel, DrawStatus, GameLabel, PickMode, Rank, TicketSource } from '../enums/lotto';
 import type { Draw, Game, Ticket } from '../types/lotto';
 
-const draw: Draw = { round: 1156, numbers: [8, 13, 21, 29, 35, 42], bonus: 4, drawDate: '2026-08-01' };
+const draw: Draw = {
+  round: 1156, numbers: [8, 13, 21, 29, 35, 42], bonus: 4, drawDate: '2026-08-01',
+  prizeByRank: {
+    [Rank.NONE]: 0, [Rank.FIRST]: 2592525282, [Rank.SECOND]: 45087397, [Rank.THIRD]: 1443902, [Rank.FOURTH]: 50000,
+    [Rank.FIFTH]: 5000,
+  },
+};
 
 describe('judgeGame', () => {
   it('6개 일치는 1등', () => expect(judgeGame([8, 13, 21, 29, 35, 42], draw).rank).toBe(Rank.FIRST));
@@ -14,35 +22,40 @@ describe('judgeGame', () => {
   it('4개는 4등', () => expect(judgeGame([8, 13, 21, 29, 44, 45], draw).rank).toBe(Rank.FOURTH));
   it('3개는 5등', () => expect(judgeGame([8, 13, 21, 43, 44, 45], draw).rank).toBe(Rank.FIFTH));
   it('2개는 낙첨', () => expect(judgeGame([8, 13, 41, 43, 44, 45], draw).rank).toBe(Rank.NONE));
-  it('4등 고정 당첨금은 5만원', () => expect(judgeGame([8, 13, 21, 29, 44, 45], draw).fixedPrize).toBe(50000));
+  it('당첨금은 그 회차의 등수별 금액이다', () => expect(judgeGame([8, 13, 21, 29, 35, 42], draw).prize).toBe(2592525282));
 });
 
 describe('judgeTicket', () => {
-  it('최고 등수와 고정 당첨금 합계를 낸다', () => {
-    const ticket: Ticket = {
-      id: 'ticket-1',
-      round: 1156,
-      registeredAt: '2026-07-30T00:00:00.000Z',
-      source: TicketSource.QR,
-      games: [
-        { label: GameLabel.A, mode: PickMode.AUTO, numbers: [8, 13, 21, 43, 44, 45] },
-        { label: GameLabel.B, mode: PickMode.AUTO, numbers: [1, 2, 3, 4, 5, 6] },
-      ],
-    };
-    expect(judgeTicket(ticket, draw)).toEqual({ bestRank: Rank.FIFTH, fixedTotal: 5000 });
+  it('최고 등수와 당첨금 합계를 낸다', () => {
+    const ticket: Ticket = ticketWith('ticket-1', [[8, 13, 21, 43, 44, 45], [1, 2, 3, 4, 5, 6]]);
+    expect(judgeTicket(ticket, draw)).toEqual({ bestRank: Rank.FIFTH, prizeTotal: 5000 });
   });
 
   it('당첨 게임이 여럿이면 가장 높은 등수를 고른다', () => {
     const ticket: Ticket = ticketWith('ticket-1', [[8, 13, 21, 43, 44, 45], [8, 13, 21, 29, 44, 45]]);
-    expect(judgeTicket(ticket, draw)).toEqual({ bestRank: Rank.FOURTH, fixedTotal: 55000 });
+    expect(judgeTicket(ticket, draw)).toEqual({ bestRank: Rank.FOURTH, prizeTotal: 55000 });
+  });
+});
+
+describe('countGames', () => {
+  it('용지에 걸친 게임 수를 모두 센다', () => {
+    const two: Ticket = ticketWith('ticket-1', [[1, 2, 4, 5, 6, 8], [1, 2, 4, 5, 6, 8]]);
+    const one: Ticket = ticketWith('ticket-2', [[1, 2, 4, 5, 6, 8]]);
+    expect(countGames([two, one])).toBe(3);
   });
 });
 
 describe('judgeTickets', () => {
+  it('당첨 게임의 금액이 아직 집계 전이면 합계를 0 으로 둔다', () => {
+    const unannounced: Draw = { ...draw, prizeByRank: { ...draw.prizeByRank, [Rank.FIRST]: 0 } };
+    const tickets: Ticket[] = [ticketWith('ticket-1', [[8, 13, 21, 29, 35, 42], [8, 13, 21, 43, 44, 45]])];
+    expect(judgeTickets(tickets, unannounced)).toEqual({ bestRank: Rank.FIRST, prizeTotal: 0 });
+  });
+
   it('용지 여러 장의 최고 등수와 당첨금 합계를 낸다', () => {
     const fourth: Ticket = ticketWith('ticket-1', [[8, 13, 21, 29, 44, 45]]);
     const fifth: Ticket = ticketWith('ticket-2', [[8, 13, 21, 43, 44, 45]]);
-    expect(judgeTickets([fifth, fourth], draw)).toEqual({ bestRank: Rank.FOURTH, fixedTotal: 55000 });
+    expect(judgeTickets([fifth, fourth], draw)).toEqual({ bestRank: Rank.FOURTH, prizeTotal: 55000 });
   });
 });
 
@@ -165,4 +178,9 @@ describe('isSalesClosed', () => {
     expect(isSalesClosed(1237, new Date(closeAt - 1000))).toBe(false);
     expect(isSalesClosed(1237, new Date(closeAt))).toBe(true);
   });
+});
+
+describe('formatWon', () => {
+  it('1억 미만은 쉼표로 끊는다', () => expect(formatWon(45087397)).toBe('45,087,397원'));
+  it('1억 이상은 억·만 단위로 끊는다', () => expect(formatWon(2592525282)).toBe('25억 9,252만 5,282원'));
 });

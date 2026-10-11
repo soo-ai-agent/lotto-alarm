@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { previewDrawAlert } from '../../draw/services/drawAlertService';
+import { previewDrawAlert } from '../../alert/services/drawAlertService';
 import { fixedPrizeOf } from '../../common/lib/lottoRules';
 import { currentRound } from '../../common/lib/round';
 import { fillMessage } from '../../common/lib/fillMessage';
@@ -36,7 +36,7 @@ export function useDevTools(): DevToolsView {
 
   const rankButtons: RankPreviewButton[] = [];
   for (const rank of PREVIEW_RANKS) {
-    const celebration: Celebration = { round, rank, fixedTotal: fixedPrizeOf(rank) };
+    const celebration: Celebration = { round, rank, prizeTotal: fixedPrizeOf(rank) };
     rankButtons.push({
       rank,
       label: fillMessage(LottoMessages.RANK, { rank }),

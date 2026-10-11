@@ -84,6 +84,10 @@ export function formatRegisteredDate(registeredAt: string): string {
   return `${parts.month}월 ${parts.day}일`;
 }
 
+export function formatDrawYear(round: number): string {
+  return toKstParts(drawAt(round)).year;
+}
+
 export function formatMonthKey(round: number): string {
   const parts: KstParts = toKstParts(drawAt(round));
   return `${parts.year}년 ${parts.month}월`;

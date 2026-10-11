@@ -60,6 +60,10 @@ function ticket(round, games, id = 'seed-1', registeredAt = '2026-08-10T03:00:00
   };
 }
 
+/** 1~5등 1인당 당첨금 — 실제 1243회 응답 값 */
+const PRIZE_FIELDS = { rnk1WnAmt: 2592525282, rnk2WnAmt: 45087397, rnk3WnAmt: 1443902, rnk4WnAmt: 50000, rnk5WnAmt: 5000 };
+const PRIZE_COLUMN = Object.values(PRIZE_FIELDS).join(',');
+
 function quote(text) {
   return `'${String(text).replace(/'/g, "''")}'`;
 }
@@ -85,8 +89,9 @@ function seedSql(tickets, drawRounds, onboarded) {
   for (const round of drawRounds) {
     const draw = DRAWS[round];
     lines.push(
-      `INSERT INTO draws (round, draw_date, numbers, bonus) VALUES ` +
-        `(${round}, ${quote(draw.date)}, ${quote(draw.numbers.join(','))}, ${draw.bonus});`,
+      `INSERT INTO draws (round, draw_date, numbers, bonus, prizes) VALUES ` +
+        `(${round}, ${quote(draw.date)}, ${quote(draw.numbers.join(','))}, ${draw.bonus}, ` +
+        `${quote(PRIZE_COLUMN)});`,
     );
   }
   if (onboarded) {
@@ -114,6 +119,7 @@ function drawBody(round) {
           tm5WnNo: draw.numbers[4],
           tm6WnNo: draw.numbers[5],
           bnsWnNo: draw.bonus,
+          ...PRIZE_FIELDS,
         },
       ],
     },
@@ -207,6 +213,11 @@ async function tap(page, text) {
 }
 
 /** 글자가 정확히 일치하는 것만 누른다 (번호 3 vs 13, 시트의 "삭제" vs "이 용지 삭제") */
+/** 홈 용지 카드 머리줄의 삭제 버튼 — 글자는 '삭제' 지만 읽어 주는 이름은 '이 용지 삭제' 다 */
+function deleteButton(page) {
+  return page.getByRole('button', { name: '이 용지 삭제' }).locator('visible=true').first();
+}
+
 async function tapExact(page, text) {
   await page.getByText(String(text), { exact: true }).locator('visible=true').first().click({ timeout: 8000 });
   await settle(page, 300);
@@ -265,26 +276,23 @@ async function main() {
   const server = await serve();
   const browser = await chromium.launch({ executablePath: CHROMIUM });
 
-  // 1. 첫 실행 — 온보딩 4장을 거쳐 홈으로. 단계 수는 ONBOARDING_STEPS 에서 파생되므로 STEP 표시로 확인한다
+  // 1. 첫 실행 — 온보딩 3장을 거쳐 홈으로. 단계 수는 ONBOARDING_STEPS 에서 파생되므로 STEP 표시로 확인한다
   await scenario(browser, '첫 실행 온보딩', { onboarded: false }, async (page, capture) => {
-    await expectVisible(page, ['STEP 1 / 4', '용지 QR을', '건너뛰기']);
+    await expectVisible(page, ['STEP 1 / 3', '용지 QR을', '건너뛰기']);
     await capture('onboarding-1');
     await tap(page, '다음');
-    await expectVisible(page, ['STEP 2 / 4', '결과가 채워져 있어요']);
+    await expectVisible(page, ['STEP 2 / 3', '결과가 채워져 있어요']);
     await capture('onboarding-2');
     await tap(page, '다음');
-    await expectVisible(page, ['STEP 3 / 4', '그대로 남습니다']);
+    await expectVisible(page, ['STEP 3 / 3', '그대로 남습니다']);
     await capture('onboarding-3');
-    await tap(page, '다음');
-    await expectVisible(page, ['STEP 4 / 4', '기록은 이 기기에만', '로그인·회원가입 없음']);
-    await capture('onboarding-4');
     await tap(page, '시작하기');
-    await expectVisible(page, ['등록된 용지가', '첫 용지 스캔하기']);
+    await expectVisible(page, ['등록된 용지가', '첫 용지 등록하기']);
   });
 
   // 2. 빈 상태 — 조회를 전부 막아도 전에 저장해 둔 최근 회차가 있으면 연결 불가로 가지 않는다
   await scenario(browser, '홈 빈 상태 (조회 차단)', { draws: [1236], offlineRounds: 'all' }, async (page, capture) => {
-    await expectVisible(page, ['행운의 로또 알리미', '등록된 용지가', '데이터는 이 기기에만 저장됩니다', '첫 용지 스캔하기']);
+    await expectVisible(page, ['행운의 로또 알리미', '등록된 용지가', '데이터는 이 기기에만 저장됩니다', '첫 용지 등록하기']);
     if (!page.url().endsWith('/home')) throw new Error('저장된 회차가 있으면 연결 불가 화면으로 가면 안 된다');
     await capture('home-empty');
   });
@@ -310,7 +318,7 @@ async function main() {
 
   // 3. QR 스캔 → 저장 확인 시트 → 저장 → 홈
   await scenario(browser, 'QR 스캔 후 저장·재시작 유지', { draws: [1236], offlineRounds: 'all' }, async (page, capture) => {
-    await tap(page, '첫 용지 스캔하기');
+    await tap(page, '첫 용지 등록하기');
     await expectVisible(page, ['용지 하단의 QR 코드를 비춰주세요', '번호 직접 입력']);
     await capture('scan');
 
@@ -319,14 +327,14 @@ async function main() {
     await capture('scan-confirm');
 
     await tap(page, '저장하기');
-    await expectVisible(page, ['이번 회차', '1237회 추첨까지', '구매 용지', 'QR 스캔']);
+    await expectVisible(page, ['이번 회차', '추첨일자', '용지 추가하기']);
     await capture('home-waiting');
 
     // 내장 DB — 앱을 다시 열어도 남아 있어야 한다
     const saved = await readTickets(page);
     if (saved.length !== 1 || saved[0].gameCount !== 2) throw new Error('용지가 기기에 저장되지 않았다');
     await page.goto(BASE_URL, { waitUntil: 'networkidle' }); // 앱을 껐다 켠 것과 같다
-    await expectVisible(page, ['구매 용지', '1237회 추첨까지']);
+    await expectVisible(page, ['추첨일자', '삭제']);
     await capture('home-after-restart');
   });
 
@@ -336,16 +344,21 @@ async function main() {
     '중복 용지 안내',
     { tickets: [ticket(1237, [DRAWS[1237].numbers, [1, 2, 3, 4, 5, 6]])], draws: [1236] },
     async (page, capture) => {
-      await tapExact(page, 'QR 스캔');
+      await tapExact(page, '용지 추가하기');
       await page.evaluate((raw) => window.__scanQr(raw), QR_TWO_GAMES);
       await expectVisible(page, ['이미 등록된 용지예요', '1237회 · 8월 10일에 등록했습니다', '기존 용지 보기']);
       await capture('scan-duplicate');
+
+      // 이번 회차 용지는 홈에서 보인다
+      await tap(page, '기존 용지 보기');
+      await expectVisible(page, ['이번 회차', '삭제']);
+      await deleteButton(page).waitFor({ state: 'visible', timeout: 8000 });
     },
   );
 
   // 5. 번호 직접 입력 — 게임 추가·선택·저장까지
   await scenario(browser, '번호 직접 입력', {}, async (page, capture) => {
-    await tap(page, '첫 용지 스캔하기');
+    await tap(page, '첫 용지 등록하기');
     await tap(page, '번호 직접 입력');
     await expectVisible(page, ['1237', '번호를 입력해 주세요', '지우기', '자동', '수동', '반자동']);
     await capture('manual-empty');
@@ -359,13 +372,13 @@ async function main() {
     await capture('manual-ready');
 
     await tap(page, '1게임 저장하기');
-    await expectVisible(page, ['이번 회차', '구매 용지']);
+    await expectVisible(page, ['이번 회차', '삭제']);
     await capture('home-after-manual');
   });
 
-  // 5-1. 번호 직접 입력 — 지난 회차를 골라 저장하면 그 회차 화면으로 간다
+  // 5-1. 번호 직접 입력 — 지난 회차를 골라 저장하면 홈이 그 회차를 고른 채로 열린다
   await scenario(browser, '번호 직접 입력 (지난 회차)', { draws: [1236] }, async (page, capture) => {
-    await tap(page, '첫 용지 스캔하기');
+    await tap(page, '첫 용지 등록하기');
     await tap(page, '번호 직접 입력');
     await tapExact(page, '1237회');
     await expectVisible(page, ['회차 선택', '1236회', '8월 8일']);
@@ -377,12 +390,11 @@ async function main() {
     await tap(page, '1게임 저장하기');
     await settle(page, 1200);
     await expectVisible(page, ['1235회', '당첨번호', 'A']);
-    if ((await visible(page, '이 회차에 등록한 용지가 없어요').count()) > 0) throw new Error('지난 회차에 저장되지 않았다');
   });
 
   // 5-2. 번호 직접 입력 — 6개를 고르면 다음 게임으로 넘어가고, 늘린 게임은 지울 수 있다
   await scenario(browser, '번호 직접 입력 (게임 이동·삭제)', {}, async (page) => {
-    await tap(page, '첫 용지 스캔하기');
+    await tap(page, '첫 용지 등록하기');
     await tap(page, '번호 직접 입력');
     await tap(page, '+');
     await tapExact(page, 'A');
@@ -394,22 +406,24 @@ async function main() {
     await expectVisible(page, ['1게임 저장하기']);
   });
 
-  // 6. 용지 상세 — 추첨 전
+  // 6. 홈의 구매 용지 — 추첨 전. 용지 카드·삭제가 홈에 바로 있다
   await scenario(
     browser,
-    '용지 상세 (추첨 전)',
+    '홈 구매 용지 (추첨 전)·삭제',
     { tickets: [ticket(1237, [DRAWS[1237].numbers, NUMBERS.none])], draws: [1236] },
     async (page, capture) => {
-      await tap(page, '자동');
-      await expectVisible(page, ['1237회 · 8월 15일 추첨', '추첨을 기다리고 있어요', '용지 QR 스캔 · 8월 10일 등록', '2게임', '이 용지 삭제']);
+      await expectVisible(page, ['용지 QR 스캔 · 8월 10일 등록', '2게임']);
+      await deleteButton(page).waitFor({ state: 'visible', timeout: 8000 });
       await capture('detail-waiting');
 
-      await tap(page, '이 용지 삭제');
+      await deleteButton(page).click();
+      await settle(page, 300);
       await expectVisible(page, ['이 용지를 삭제할까요?', '삭제하면 되돌릴 수 없어요', '취소']);
       await capture('detail-delete-sheet');
 
-      await tapExact(page, '삭제');
-      await expectVisible(page, ['등록된 용지가', '첫 용지 스캔하기']);
+      // 카드 머리줄 버튼도 글자가 '삭제' 라 시트(나중에 그려진다)의 것을 누른다
+      await page.getByText('삭제', { exact: true }).locator('visible=true').last().click({ timeout: 8000 });
+      await expectVisible(page, ['등록된 용지가', '첫 용지 등록하기']);
       if ((await readTickets(page)).length !== 0) throw new Error('삭제가 기기에 반영되지 않았다');
       await capture('home-after-delete');
     },
@@ -434,7 +448,7 @@ async function main() {
         const haptics = await page.evaluate(() => window.__hapticCalls || []);
         if (haptics.length !== 1) throw new Error(`햅틱은 당첨 확인 순간 한 번만 — ${haptics.length}회`);
         await tap(page, '화면을 눌러 닫기');
-        await expectVisible(page, ['이번 회차', '구매 용지']);
+        await expectVisible(page, ['이번 회차', '삭제']);
         await capture(`home-judged-${item.key}`);
       },
     );
@@ -458,7 +472,7 @@ async function main() {
     '낙첨 처리',
     { tickets: [ticket(1237, [NUMBERS.none])], draws: [1236], time: AFTER_DRAW },
     async (page, capture) => {
-      await expectVisible(page, ['1237회 결과가', '확인됐어요', '낙첨']);
+      await expectVisible(page, ['결과가', '확인됐어요', '낙첨']);
       if (await visible(page, '화면을 눌러 닫기').isVisible().catch(() => false)) {
         throw new Error('낙첨에는 축하 연출이 뜨면 안 된다');
       }
@@ -468,10 +482,10 @@ async function main() {
     },
   );
 
-  // 10. 판정된 용지 상세 + 이전 회차 목록
+  // 10. 판정된 홈 + 회차 선택 시트로 지난 회차 보기
   await scenario(
     browser,
-    '판정 결과 상세·이전 회차',
+    '판정 결과·회차 선택',
     {
       tickets: [
         ticket(1237, [NUMBERS.rank5, NUMBERS.none], 'seed-current'),
@@ -481,20 +495,19 @@ async function main() {
       time: AFTER_DRAW,
     },
     async (page, capture) => {
-      await expectVisible(page, ['이번 회차', '5,000원 당첨됐어요']);
+      await expectVisible(page, ['이번 회차', '5,000원', '당첨됐어요']);
       await capture('home-judged');
 
-      await tap(page, '자동');
-      await expectVisible(page, ['당첨번호', '2게임', '5등 · 5,000원', '3개 일치', '낙첨']);
+      await expectVisible(page, ['2게임', '5등', '낙첨', '당첨금 지급기한은']);
       await capture('detail-judged');
 
-      await page.goBack();
-      await tap(page, '이전 회차 보기');
-      await expectVisible(page, ['이전 회차', '2026년 8월', '1236회']);
+      await tap(page, '1237회 · 이번 회차');
+      await expectVisible(page, ['회차 선택', '2026년 8월', '1236회']);
       await capture('history');
 
       // 용지를 등록한 회차만 거른다 — 칩을 누르면 등록 없는 회차가 목록에서 빠진다
-      await tap(page, '내가 구매한 회차 1');
+      // 시트는 이번 회차(1237)도 목록에 넣으므로 용지를 산 회차는 1237·1236 두 개다
+      await tap(page, '내가 구매한 회차 2');
       await expectVisible(page, ['1236회']);
       if ((await page.getByText('1235회', { exact: true }).count()) > 0) {
         throw new Error('내가 구매한 회차 필터에 용지 없는 회차가 남아 있으면 안 된다');
@@ -503,7 +516,7 @@ async function main() {
       await tap(page, '전체');
       await expectVisible(page, ['1235회']);
 
-      // 용지를 산 회차 — 위에 당첨번호, 아래에 내 용지와 판정
+      // 용지를 산 회차 — 홈이 그 회차로 바뀌어 당첨번호와 내 용지 판정을 보인다
       await tapExact(page, '1236회');
       await expectVisible(page, ['1236회', '당첨번호', '5등', '5,000원']);
       await capture('history-round-with-ticket');
@@ -515,8 +528,7 @@ async function main() {
     '판정 결과 상세 (다크)',
     { tickets: [ticket(1237, [NUMBERS.rank5, NUMBERS.none])], draws: [1236, 1237], time: AFTER_DRAW, dark: true },
     async (page, capture) => {
-      await tap(page, '자동');
-      await expectVisible(page, ['당첨번호', '5등']);
+      await expectVisible(page, ['5등', '낙첨']);
       await capture('detail-judged-dark');
     },
   );
@@ -535,7 +547,7 @@ async function main() {
       offlineRounds: 'all',
     },
     async (page, capture) => {
-      await expectVisible(page, ['결과를 확인하지 못했어요', '다시 시도', '구매 용지']);
+      await expectVisible(page, ['결과를 확인하지 못했어요', '다시 시도', '삭제']);
       if (!page.url().endsWith('/home')) throw new Error('일부 실패는 화면을 바꾸지 않아야 한다');
       await capture('home-inline-error');
     },
@@ -550,31 +562,31 @@ async function main() {
       await expectVisible(page, ['결과를 불러오지 못했어요', '다시 시도', '구매 용지만 보기', '등록한 용지는 기기에 그대로 있습니다']);
       await capture('unavailable');
       await tap(page, '구매 용지만 보기');
-      await expectVisible(page, ['이번 회차', '구매 용지']);
+      await expectVisible(page, ['이번 회차', '삭제']);
     },
   );
 
-  // 13. 이전 회차 — 용지가 없어도 최근 회차가 전부 나오고, 저장 안 된 회차는 누를 때 조회한다
-  await scenario(browser, '이전 회차 (용지 없는 회차)', { draws: [1236] }, async (page, capture) => {
-    await tap(page, '이전 회차 보기');
-    await expectVisible(page, ['이전 회차', '2026년 8월', '1236회', '1235회']);
+  // 13. 회차 선택 — 용지가 없어도 최근 회차가 전부 나오고, 저장 안 된 회차는 고를 때 조회한다
+  await scenario(browser, '회차 선택 (용지 없는 회차)', { draws: [1236] }, async (page, capture) => {
+    await tap(page, '1237회 · 이번 회차');
+    await expectVisible(page, ['회차 선택', '2026년 8월', '1236회', '1235회']);
     await capture('history-without-tickets');
 
-    // 1235 는 저장돼 있지 않다 — 상세에 들어가며 실제로 조회해야 번호가 나온다
+    // 1235 는 저장돼 있지 않다 — 고르면 실제로 조회해야 번호가 나온다
     await tapExact(page, '1235회');
     await settle(page, 1200);
-    await expectVisible(page, ['1235회', '당첨번호', '이 회차에 등록한 용지가 없어요']);
+    await expectVisible(page, ['1235회', '당첨번호', '이 회차 용지가']);
     for (const number of DRAWS[1235].numbers) {
       await page.getByText(String(number), { exact: true }).locator('visible=true').first().waitFor({ timeout: 8000 });
     }
     await capture('history-round-without-ticket');
   });
 
-  // 13-1. 이전 회차 무한 스크롤 — 처음엔 20회차만 싣고, 목록 끝에 닿으면 더 오래된 회차가 붙는다
-  await scenario(browser, '이전 회차 무한 스크롤', { draws: [1236] }, async (page) => {
-    await tap(page, '이전 회차 보기');
+  // 13-1. 회차 선택 무한 스크롤 — 처음엔 20회차만 싣고, 목록 끝에 닿으면 더 오래된 회차가 붙는다
+  await scenario(browser, '회차 선택 무한 스크롤', { draws: [1236] }, async (page) => {
+    await tap(page, '1237회 · 이번 회차');
     await expectVisible(page, ['1236회']);
-    const oldest = page.getByText('1216회', { exact: true });
+    const oldest = page.getByText('1217회', { exact: true });
     if ((await oldest.count()) > 0) throw new Error('처음부터 21번째 회차가 실려 있다');
 
     for (let attempt = 0; attempt < 20 && (await oldest.count()) === 0; attempt += 1) {
@@ -635,7 +647,7 @@ async function main() {
   // 15. 로또 용지가 아닌 QR — 팝업 없이 안내 문구만 바뀐다
   //     (읽은 값 원문 표시는 __DEV__ 전용이라 프로덕션 번들인 이 하네스에서는 검증하지 않는다)
   await scenario(browser, '로또 QR 아님', {}, async (page, capture) => {
-    await tap(page, '첫 용지 스캔하기');
+    await tap(page, '첫 용지 등록하기');
     await page.evaluate(() => window.__scanQr('https://example.com/not-a-lotto'));
     await settle(page, 600);
     await expectVisible(page, ['로또 용지의 QR이 아니에요']);
@@ -660,7 +672,7 @@ async function main() {
     '카메라로 실제 QR 인식',
     { draws: [1236], offlineRounds: 'all', realCamera: true },
     async (page, capture) => {
-      await tap(page, '첫 용지 스캔하기');
+      await tap(page, '첫 용지 등록하기');
       // 주입 없이, 카메라에 비친 QR 만으로 확인 시트가 떠야 한다
       await settle(page, 1500);
       await expectVisible(page, ['1237회 용지를 저장할까요?', '2게임 · 2,000원']);
@@ -673,7 +685,7 @@ async function main() {
       await capture('scan-camera-recognized');
 
       await tap(page, '저장하기');
-      await expectVisible(page, ['구매 용지', '1237회 추첨까지']);
+      await expectVisible(page, ['추첨일자', '삭제']);
       await capture('home-after-camera-scan');
     },
   );

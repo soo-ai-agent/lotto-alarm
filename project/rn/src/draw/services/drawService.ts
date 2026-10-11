@@ -1,6 +1,8 @@
 import { requestDraw } from '../api/draw';
 import { insertDraws, readDraws } from '../storage/drawStorage';
 import { isDrawn } from '../../common/lib/round';
+import { isPrizeAnnounced } from '../../common/lib/lottoRules';
+import { Rank } from '../../common/enums/lotto';
 import { CheckRoundResult } from '../../common/enums/results';
 import { DrawResultMessages } from '../enums/messages';
 import { ServiceError } from '../../common/services/ServiceError';
@@ -44,12 +46,21 @@ export async function fetchDraw(round: number): Promise<FetchDrawOutcome> {
       drawDate: toDrawDate(item.ltRflYmd),
       bonus: item.bnsWnNo,
       numbers: [item.tm1WnNo, item.tm2WnNo, item.tm3WnNo, item.tm4WnNo, item.tm5WnNo, item.tm6WnNo],
+      prizeByRank: {
+        [Rank.NONE]: 0,
+        [Rank.FIRST]: item.rnk1WnAmt,
+        [Rank.SECOND]: item.rnk2WnAmt,
+        [Rank.THIRD]: item.rnk3WnAmt,
+        [Rank.FOURTH]: item.rnk4WnAmt,
+        [Rank.FIFTH]: item.rnk5WnAmt,
+      },
     },
   };
 }
 
 export interface CollectDrawsOutcome {
   draws: DrawByRound;
+  /** 당첨번호를 처음 받으려다 실패한 회차. 당첨금만 다시 받다 실패한 회차는 넣지 않는다 — 화면에 보일 것은 이미 있다 */
   failedRounds: number[];
   /** 실패가 없으면 빈 문자열 */
   errorMessage: string;
@@ -57,18 +68,19 @@ export interface CollectDrawsOutcome {
 
 export async function loadOrFetchDraws(rounds: number[]): Promise<CollectDrawsOutcome> {
   const known: DrawByRound = await readDraws();
-  const pending: number[] = rounds.filter((round) => known[round] === undefined);
   const fetched: Draw[] = [];
   const failedRounds: number[] = [];
 
-  for (const round of pending) {
+  for (const round of toRoundsToFetch(rounds, known)) {
     try {
       const outcome: FetchDrawOutcome = await fetchDraw(round);
       if (outcome.result === CheckRoundResult.OK) {
         fetched.push(outcome.draw);
       }
     } catch {
-      failedRounds.push(round);
+      if (known[round] === undefined) {
+        failedRounds.push(round);
+      }
     }
   }
 
@@ -85,6 +97,18 @@ export async function loadOrFetchDraws(rounds: number[]): Promise<CollectDrawsOu
     errorMessage = DrawResultMessages.FETCH_FAILED;
   }
   return { draws, failedRounds, errorMessage };
+}
+
+/** 아직 없는 회차와, 당첨번호는 있지만 당첨금이 집계 전이던 회차 */
+export function toRoundsToFetch(rounds: number[], known: DrawByRound): number[] {
+  const toFetch: number[] = [];
+  for (const round of rounds) {
+    const draw: Draw | undefined = known[round];
+    if (draw === undefined || !isPrizeAnnounced(draw)) {
+      toFetch.push(round);
+    }
+  }
+  return toFetch;
 }
 
 function toDrawDate(ltRflYmd: number): string {

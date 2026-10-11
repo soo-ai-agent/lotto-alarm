@@ -12,10 +12,10 @@
 | `{{isSplash}}` | `src/onboarding/screens/Bootstrap.tsx` (진입 판정 중 화면) |
 | `{{isOnboarding}}` | `src/onboarding/screens/Onboarding.tsx` |
 | `{{isHomeFull}}` / `{{isHomeEmpty}}` | `src/home/screens/Home.tsx` (같은 화면의 두 상태 — `isEmpty`) |
-| `{{isScan}}` | `src/ticket/screens/Scan.tsx` |
-| `{{isManual}}` | `src/ticket/screens/Manual.tsx` |
-| `{{isDetail}}` | `src/ticket/screens/TicketDetail.tsx` |
-| `{{isHistory}}` | `src/ticket/screens/History.tsx` |
+| `{{isScan}}` | `src/scan/screens/Scan.tsx` |
+| `{{isManual}}` | `src/manual/screens/Manual.tsx` |
+| `{{isDetail}}` | 홈 `src/home/components/PurchasedTickets.tsx` (용지 탭으로 고른 카드 아래 결과·삭제 — 상세 화면은 홈에 합쳤다). 지난 회차도 홈에서 회차를 골라 본다 |
+| `{{isHistory}}` | 홈의 `src/round/components/RoundSelectSheet.tsx` (회차 버튼을 누르면 올라오는 시트 — 이전 회차 화면을 합쳤다) |
 | `{{isUnavailable}}` | `src/draw/screens/Unavailable.tsx` |
 | `{{hasCelebration}}` | `src/draw/components/Celebration.tsx` (홈 위에 겹침) |
 | 바텀시트 (`sheet*`) | 같은 파일 안 `<Modal>` 또는 조건부 `<View>` |

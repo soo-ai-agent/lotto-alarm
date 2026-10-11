@@ -31,7 +31,12 @@ export function inspectQr(raw: string, tickets: Ticket[]): InspectOutcome {
   return { result: RegisterTicketResult.OK, parsed };
 }
 
-export function registerScanned(parsed: ParsedTicket, tickets: Ticket[]): Promise<RegisterTicketResult> {
+/** 저장했으면 저장한 용지를 함께 돌려준다 — 홈이 그 용지로 당첨 연출 여부를 판정한다 */
+export type RegisterOutcome =
+  | { result: RegisterTicketResult.OK; ticket: Ticket }
+  | { result: Exclude<RegisterTicketResult, RegisterTicketResult.OK> };
+
+export function registerScanned(parsed: ParsedTicket, tickets: Ticket[]): Promise<RegisterOutcome> {
   return register(parsed.round, parsed.games, TicketSource.QR, tickets);
 }
 
@@ -39,15 +44,15 @@ export async function registerManual(
   round: number,
   games: Game[],
   tickets: Ticket[],
-): Promise<RegisterTicketResult> {
+): Promise<RegisterOutcome> {
   if (!isSellableRound(round)) {
-    return RegisterTicketResult.FUTURE_ROUND;
+    return { result: RegisterTicketResult.FUTURE_ROUND };
   }
   if (games.length > MAX_GAMES) {
-    return RegisterTicketResult.TOO_MANY_GAMES;
+    return { result: RegisterTicketResult.TOO_MANY_GAMES };
   }
   if (!games.every(isCompleteGame)) {
-    return RegisterTicketResult.INCOMPLETE_GAME;
+    return { result: RegisterTicketResult.INCOMPLETE_GAME };
   }
   return register(round, games, TicketSource.MANUAL, tickets);
 }
@@ -57,9 +62,9 @@ async function register(
   games: Game[],
   source: TicketSource,
   tickets: Ticket[],
-): Promise<RegisterTicketResult> {
+): Promise<RegisterOutcome> {
   if (findDuplicated(round, games, tickets) !== null) {
-    return RegisterTicketResult.DUPLICATED;
+    return { result: RegisterTicketResult.DUPLICATED };
   }
 
   const registered: Ticket = {
@@ -70,7 +75,7 @@ async function register(
     registeredAt: new Date().toISOString(),
   };
   await insertTicket(registered);
-  return RegisterTicketResult.OK;
+  return { result: RegisterTicketResult.OK, ticket: registered };
 }
 
 export function removeTicket(id: string): Promise<void> {

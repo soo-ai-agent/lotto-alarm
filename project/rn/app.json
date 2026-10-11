@@ -22,7 +22,8 @@
         "backgroundColor": "#FFFFFF"
       },
       "permissions": [
-        "CAMERA"
+        "CAMERA",
+        "SCHEDULE_EXACT_ALARM"
       ]
     },
     "plugins": [

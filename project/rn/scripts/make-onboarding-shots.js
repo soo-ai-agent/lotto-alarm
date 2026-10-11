@@ -14,8 +14,9 @@ const { chromium } = require('playwright');
 const { NUMBERS, AFTER_DRAW, BEFORE_DRAW, ticket, serve, openApp, expectVisible, tap, settle } = require('../e2e/capture');
 
 const OUT_DIR = path.resolve(__dirname, '../assets/onboarding');
-/** 잘라 낼 영역의 가로 폭(기기 포인트) — 좌우 여백을 뺀 화면 폭이다. 세로는 단계마다 다르다 */
-const CROP_WIDTH = 327;
+/** 잘라 낼 영역(기기 포인트) — 카드 좌우에 8pt 씩 바탕을 남겨 가장자리가 잘리지 않게 한다. 세로는 단계마다 다르다 */
+const CROP_LEFT = 8;
+const CROP_WIDTH = 359;
 
 /**
  * 한 단계 = 앱을 어떤 상태로 열고, 어디까지 조작하고, 화면의 어느 구간을 자를지(crop).
@@ -27,7 +28,7 @@ const SHOTS = [
     name: 'SCAN',
     options: { draws: [1236], offlineRounds: 'all' },
     steps: async (page) => {
-      await tap(page, '첫 용지 스캔하기');
+      await tap(page, '첫 용지 등록하기');
       await expectVisible(page, ['용지 하단의 QR 코드를 비춰주세요']);
     },
     crop: { top: 196, height: 372 },
@@ -44,9 +45,12 @@ const SHOTS = [
       if (await page.locator('text=화면을 눌러 닫기').locator('visible=true').first().isVisible().catch(() => false)) {
         await tap(page, '화면을 눌러 닫기');
       }
-      await expectVisible(page, ['구매 용지', '5등']);
+      await expectVisible(page, ['당첨번호', '5등']);
+      // 알림 권한 카드가 당첨번호와 용지 사이에 끼면 한 장에 둘이 안 들어간다
+      await tap(page, '나중에');
     },
-    crop: { top: 392, height: 272 },
+    // 당첨번호 카드(280pt)부터 용지 카드 아래(573pt)까지
+    crop: { top: 272, height: 309 },
   },
   {
     name: 'HISTORY',
@@ -57,10 +61,11 @@ const SHOTS = [
       time: BEFORE_DRAW,
     },
     steps: async (page) => {
-      await tap(page, '이전 회차 보기');
-      await expectVisible(page, ['이전 회차', '1236회', '5,000원']);
+      await tap(page, '1237회 · 이번 회차');
+      await expectVisible(page, ['회차 선택', '1236회', '5,000원']);
     },
-    crop: { top: 84, height: 290 },
+    // 회차 선택 시트의 제목부터 1235회 줄까지 — 시트 위쪽 둥근 모서리(212pt)는 빼고 시작한다
+    crop: { top: 222, height: 336 },
   },
 ];
 
@@ -77,7 +82,7 @@ async function main() {
     const file = path.join(OUT_DIR, `${shot.name.toLowerCase().replace(/_/g, '-')}.png`);
     await page.screenshot({
       path: file,
-      clip: { x: 24, y: shot.crop.top, width: CROP_WIDTH, height: shot.crop.height },
+      clip: { x: CROP_LEFT, y: shot.crop.top, width: CROP_WIDTH, height: shot.crop.height },
     });
     ratios[shot.name] = Number((CROP_WIDTH / shot.crop.height).toFixed(4));
     await context.close();

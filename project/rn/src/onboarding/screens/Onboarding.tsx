@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { AppText } from '../../common/components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useOnboarding } from '../hooks/useOnboarding';
@@ -9,7 +9,8 @@ import { onboardingStyles } from './Onboarding.styles';
 import { useStyles } from '../../common/design/useStyles';
 
 export default function OnboardingScreen(): React.ReactElement {
-  const view: OnboardingView = useOnboarding();
+  // ref 는 그리는 값과 따로 꺼낸다 — 한 객체에 섞여 있으면 React 린트가 그리는 중 ref 를 읽는 것으로 본다
+  const { pagerRef, ...view }: OnboardingView = useOnboarding();
   const styles = useStyles(onboardingStyles);
 
   return (
@@ -20,12 +21,24 @@ export default function OnboardingScreen(): React.ReactElement {
         </Pressable>
       </View>
 
-      <View style={styles.content}>
-        <AppText style={styles.stepLabel}>{view.stepLabel}</AppText>
-        <AppText style={styles.title}>{view.title}</AppText>
-        <AppText style={styles.body}>{view.body}</AppText>
-        <OnboardingCard step={view.step} />
-      </View>
+      <ScrollView
+        ref={pagerRef}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        contentOffset={view.pager.initialOffset}
+        onMomentumScrollEnd={view.pager.onMomentumScrollEnd}
+        style={styles.pager}
+      >
+        {view.pages.map((page) => (
+          <View key={page.step} style={styles.page(view.pager.pageWidth)}>
+            <AppText style={styles.stepLabel}>{page.stepLabel}</AppText>
+            <AppText style={styles.title}>{page.title}</AppText>
+            <AppText style={styles.body}>{page.body}</AppText>
+            <OnboardingCard step={page.step} />
+          </View>
+        ))}
+      </ScrollView>
 
       <View style={styles.dotRow}>
         {view.dots.map((dot) => (

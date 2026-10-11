@@ -1,12 +1,12 @@
 import { useContext } from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { useDrawAlert } from '../../draw/hooks/useDrawAlert';
-import type { DrawAlertView } from '../../draw/hooks/useDrawAlert';
+import { useDrawAlert } from '../../alert/hooks/useDrawAlert';
+import type { DrawAlertView } from '../../alert/hooks/useDrawAlert';
 import { useDevTools } from './useDevTools';
 import type { DevToolsView } from './useDevTools';
 import { ViewSettingsContext } from '../../common/design/viewSettingsContext';
 import type { ViewSettings } from '../../common/design/viewSettingsContext';
-import { AlertPermission } from '../../draw/enums/alert';
+import { AlertPermission } from '../../alert/enums/alert';
 import { TextSize } from '../../common/enums/viewSettings';
 import { TextSizeMessages } from '../enums/messages';
 import { Route } from '../../common/enums/routes';

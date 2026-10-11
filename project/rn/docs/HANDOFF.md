@@ -10,7 +10,7 @@ BFF 도입 시 `src/draw/api/draw.ts` 와 `src/draw/services/drawService.ts` 의
 
 ## 현재 상태
 
-구조는 도메인 최상위(`src/ticket`·`src/draw`·`src/home`·`src/onboarding`·`src/common`)이며, 아래는 완료 시점의 기록이다.
+구조는 도메인 최상위(`src/ticket`·`src/scan`·`src/manual`·`src/draw`·`src/home`·`src/onboarding`·`src/settings`·`src/common`)이며, 아래는 완료 시점의 기록이다.
 | 영역 | 상태 |
 |---|---|
 | 도메인 규칙·회차·QR (`src/common/lib`·`src/ticket/lib`) | 완료 + 테스트 |
@@ -24,13 +24,13 @@ BFF 도입 시 `src/draw/api/draw.ts` 와 `src/draw/services/drawService.ts` 의
 | `src/ads` 배너·전면 | 완료 (AdMob id 는 저장소 밖 `.env` — `.env.example` 참고) |
 | `src/app/App.tsx`·Bootstrap·Onboarding 화면 | 완료 (스플래시 유지 → 첫 실행 판정 → 온보딩) |
 | `src/home/screens/Home.tsx` 홈 | 구현됨 (`useHome`) — 머리줄(앱 이름·설정)·이번 회차·빈 상태·인라인 재시도·축하 연출·배너 |
-| `src/ticket/screens/` Scan·Manual·TicketDetail·History | 구현됨 (`useScan`·`useManualEntry`·`useTicketDetail`·`useHistory`) |
+| `src/scan/screens/Scan.tsx`·`src/manual/screens/Manual.tsx` | 구현됨 (`useScan`·`useManualEntry`) — 이번 회차·이전 회차 화면은 홈의 회차 선택으로 합쳤다 |
 | `src/draw/screens/Unavailable.tsx` 연결 불가 | 구현됨 (`useUnavailable`) |
 
 ## 화면 작업 방식
 화면은 훅 1개 호출 + JSX 만. `useState`/`useEffect` 를 화면에 두지 않는다.
 홈 화면은 이미 있는 `useHome()` 을 쓰고, 나머지 화면은 같은 방식으로
-`useScan`·`useManualEntry`·`useTicketDetail`·`useHistory` 를 먼저 만든 뒤 JSX 를 붙인다.
+`useScan`·`useManualEntry` 를 먼저 만든 뒤 JSX 를 붙인다.
 서비스 함수는 이미 있다 — `registerFromQr`·`registerManual`·`removeTicket`·`fetchDraw`.
 
 ### 진입 흐름 (구현됨)
@@ -41,8 +41,8 @@ BFF 도입 시 `src/draw/api/draw.ts` 와 `src/draw/services/drawService.ts` 의
 
 ### `src/home/screens/Home.tsx` — 홈 (`useHome`)
 - 맨 위 머리줄: 왼쪽 로고(`AppLogo` — 로고 원본 `logo.png` 에서 종 + 6번 공만 잘라 낸 `assets/logo-mark.png` + 앱 이름), 오른쪽 설정(⚙︎) 버튼
-- 그 아래: "이번 회차"(브랜드색) + 상태 칩(`statusLabel`) + 우측 "이전 회차 보기 ›"
-- 티켓이 있으면 `headline` + "구매 용지" 게임 목록, 없으면 미등록 헤드라인
+- 그 아래: 회차 버튼("1237회 · 이번 회차 ▾") — 누르면 회차 선택 시트(`RoundSelectSheet`)가 올라오고, 고른 회차로 홈 전체가 바뀐다
+- 티켓이 있으면 `headline` + 용지 탭·카드(제목 줄 없이 바로), 없으면 미등록 헤드라인
 - 티켓이 하나도 없으면(`isEmpty`) 용지 일러스트 + 저장 안내, CTA 는 "첫 티켓 스캔하기"
 - 추첨 전에는 `daysUntilDraw` 로 "N일 남았어요", 판정 중에는 서브라인 옆 `CheckingSpinner`
 - `onRefresh` 로 당겨서 새로고침, `inlineErrorMessage` 는 인라인 배너 + `onRetry`
@@ -51,7 +51,7 @@ BFF 도입 시 `src/draw/api/draw.ts` 와 `src/draw/services/drawService.ts` 의
 - 티켓이 없어도 최근 추첨 회차는 조회한다 (`latestDrawnRound`) — 조회가 막혀도 저장된 최근 회차가 있으면 연결 불가로 가지 않는다
 - 한 번 조회한 회차는 내장 DB 에 남아 조회가 안 되는 환경에서도 판정이 동작한다
 
-### `src/ticket/screens/Scan.tsx`
+### `src/scan/screens/Scan.tsx`
 `expo-camera` `CameraView`(QR만) → `inspectQr`(저장하지 않고 읽기만) → 결과 enum 분기.
 `OK` 면 저장 확인 시트(회차·게임 수·금액·게임별 번호)를 띄우고, "저장하기" 를 눌렀을 때만
 `registerScanned` 로 기기에 쓴다 → 홈 복귀 + `showInterstitialIfReady()`.
@@ -59,14 +59,14 @@ BFF 도입 시 `src/draw/api/draw.ts` 와 `src/draw/services/drawService.ts` 의
 조준 영역의 `ScanLine` 이 유일한 애니메이션이다. 하단 "번호 직접 입력" → `/manual`.
 이 화면에는 배너를 두지 않는다.
 
-### `src/ticket/screens/Manual.tsx`
+### `src/manual/screens/Manual.tsx`
 게임 탭 A~E(최대 5), 슬롯 6칸, 선택방식 3개, 1~45 그리드.
 6개 채우면 나머지 흐림, 재탭 해제. 모든 게임이 완성일 때만 저장 활성화 → `registerManual`.
 
-### `src/ticket/screens/TicketDetail.tsx`
-헤드라인은 결과에 따라 (낙첨 "이번엔 스치지 않았어요" / 당첨 "{금액} 당첨됐어요").
-당첨번호 카드 + 게임별 맞은 번호(원색)/틀린 번호(외곽선, `BallRow` 의 `matched`).
-삭제는 하단 시트로 확인(`isDeleteSheetOpen`) → `removeTicket` → 홈으로 replace.
+### 홈 구매 용지(`src/home/components/PurchasedTickets.tsx`) — 용지 상세·지난 회차를 합쳤다
+당첨번호 카드 + 용지 탭(`TicketTabs`)으로 고른 용지 카드. 게임별 맞은 번호(원색)/틀린 번호(외곽선, `BallRow` 의 `mutedNumbers`).
+카드 아래에는 당첨일 때만 지급기한 안내(당첨 금액은 홈 헤드라인, 등수는 카드 배지가 말한다 — 같은 금액을 두 번 적지 않는다), 삭제 버튼.
+삭제는 하단 시트로 확인(`useTicketDelete`) → `removeTicket` → 그 화면에 남아 남은 첫 용지를 보인다.
 
 ### `src/draw/screens/Unavailable.tsx` — 연결 불가 (`useUnavailable`)
 가장 최근 추첨 회차조차 모르는 채로 조회가 전부 실패했을 때(`CheckPendingResult.ALL_FAILED`)만
@@ -74,8 +74,9 @@ BFF 도입 시 `src/draw/api/draw.ts` 와 `src/draw/services/drawService.ts` 의
 "다시 시도" 는 이 화면에서 직접 재조회하고, 한 회차라도 채워지면 `/home` 으로 `replace` 한다.
 "구매 용지만 보기"·뒤로가기는 `back()` — 홈의 인라인 재시도 상태로 돌아간다.
 
-### `src/ticket/screens/History.tsx`
-`formatMonthKey` 로 월별 섹션. 이번 회차는 제외. 행: 회차 / 추첨일·게임 수 / 결과 요약 / ›
+### 회차 선택 시트 (`src/round/components/RoundSelectSheet.tsx`, `useRoundSelect`) — 이전 회차 화면을 합쳤다
+`formatMonthKey` 로 월별 섹션. 이번 회차도 맨 위에 있다. 행: 회차 / 추첨일·게임 수 / 결과 요약.
+`전체 / 내가 구매한 회차 N` 칩으로 거르고, 끝에 닿으면 20회차씩 더 싣는다. 고르면 시트가 닫히고 홈이 그 회차로 바뀐다.
 
 ## 반드시 지킬 제약
 1. 낙첨을 실패로 연출하지 않는다 — 경고색·X 아이콘·위로 문구 금지

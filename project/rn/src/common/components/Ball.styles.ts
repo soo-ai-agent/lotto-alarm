@@ -46,7 +46,7 @@ export const ballStyles = (theme: Theme) => ({
       color = theme.ballMissInk;
     }
     return {
-      ...fontSizeWithLineHeight(size * 0.42),
+      ...fontSizeWithLineHeight(size * 0.45),
       fontWeight: '700' as const,
       color,
     };

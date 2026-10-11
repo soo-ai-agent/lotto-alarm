@@ -11,8 +11,11 @@ import { InlineRetryError } from '../components/InlineRetryError';
 import { PurchasedTickets } from '../components/PurchasedTickets';
 import { EmptyTicketArt } from '../components/EmptyTicketArt';
 import { Celebration } from '../../draw/components/Celebration';
-import { DrawAlertCard } from '../../draw/components/DrawAlertCard';
+import { DrawAlertCard } from '../../alert/components/DrawAlertCard';
 import { AdBanner } from '../../ads/AdBanner';
+import { TicketDeleteSheet } from '../../ticket/components/TicketDeleteSheet';
+import { DrawNumbersCard } from '../../draw/components/DrawNumbersCard';
+import { RoundSelectSheet } from '../../round/components/RoundSelectSheet';
 
 export default function HomeScreen(): React.ReactElement {
   const view: HomeView = useHome();
@@ -29,6 +32,10 @@ export default function HomeScreen(): React.ReactElement {
 
           <HomeHero {...view.hero} />
 
+          {view.drawnNumbers.map((draw) => (
+            <DrawNumbersCard key={draw.round} draw={draw} spacing={styles.drawCardSpacing} />
+          ))}
+
           {view.inlineErrorMessage !== '' && (
             <InlineRetryError message={view.inlineErrorMessage} onRetry={view.onRetry} />
           )}
@@ -37,7 +44,7 @@ export default function HomeScreen(): React.ReactElement {
 
           {view.isReady && <DrawAlertCard {...view.drawAlert} />}
 
-          {view.purchasedTickets.groups.length > 0 && <PurchasedTickets {...view.purchasedTickets} />}
+          {view.hasPurchasedTickets && <PurchasedTickets {...view.purchasedTickets} />}
         </ScrollView>
 
         <Pressable onPress={view.onOpenScan} style={styles.ctaWrap}>
@@ -48,6 +55,14 @@ export default function HomeScreen(): React.ReactElement {
 
         <AdBanner />
       </SafeAreaView>
+
+      <RoundSelectSheet {...view.roundSelectSheet} />
+
+      <TicketDeleteSheet
+        isVisible={view.purchasedTickets.ticketDelete.isSheetOpen}
+        onCancel={view.purchasedTickets.ticketDelete.onCancel}
+        onConfirm={view.purchasedTickets.ticketDelete.onConfirm}
+      />
 
       {view.celebrationState.isShown && (
         <Celebration celebration={view.celebrationState.celebration} onDismiss={view.onDismissCelebration} />

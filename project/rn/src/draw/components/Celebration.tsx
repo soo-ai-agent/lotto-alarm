@@ -23,12 +23,12 @@ export function Celebration({ celebration, onDismiss }: CelebrationProps): React
   const styles = useStyles((theme) => celebrationStyles(theme, level));
   const { fade, pop } = useEntrance();
 
-  const hasKnownPrize: boolean = celebration.fixedTotal > 0;
+  const hasKnownPrize: boolean = celebration.prizeTotal > 0;
   let rankLabel: string;
   let amount: string;
   if (hasKnownPrize) {
     rankLabel = fillMessage(LottoMessages.RANK_WON, { rank });
-    amount = formatWon(celebration.fixedTotal);
+    amount = formatWon(celebration.prizeTotal);
   } else {
     rankLabel = CelebrationMessages.WON;
     amount = fillMessage(LottoMessages.RANK, { rank });

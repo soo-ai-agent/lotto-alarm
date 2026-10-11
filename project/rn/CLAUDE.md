@@ -7,18 +7,18 @@
 도메인이 최상위, 계층은 그 아래다. 한 도메인의 코드는 한 폴더 안에서 끝난다.
 ```
 src/app/             라우팅 전용 — App.tsx 하나. React Navigation Stack 선언 + 딥링크 매핑
-src/<도메인>/        ticket · draw · home · onboarding · settings — 도메인 이름이 곧 폴더 이름
+src/<도메인>/        ticket · scan · manual · draw · alert · round · home · onboarding · settings — 도메인 이름이 곧 폴더 이름
 │   screens/         화면 조립만. 훅 1개 호출 + JSX (상태 0). default export + *.styles.ts
 │   components/      이 도메인만 쓰는 표현 컴포넌트 + *.styles.ts
 │   hooks/           화면 상태 전부. 단일책임 훅 + 조립 훅
 │   services/        업무 규칙·상태코드 분기·결과 enum 번역. React 를 모른다
-│   api/             서버 요청·OS 기능 호출 함수 (예: draw/api/draw.ts, draw/api/drawAlert.ts)
+│   api/             서버 요청·OS 기능 호출 함수 (예: draw/api/draw.ts, alert/api/drawAlert.ts)
 │   storage/         기기 저장소(SQLite) 읽기·쓰기 — *Storage.ts
 │   lib/             이 도메인의 순수 로직 (예: ticket/lib/ticketQr)
 │   enums/           이 도메인의 enum·메시지
 │   types/           이 도메인의 DTO·타입
 src/common/          여러 도메인이 쓰는 것만. 같은 계층 구조
-│   lib/             로또 판정·회차(도메인 단어 예외 허용), apiClient, notify, listState, fillMessage
+│   lib/             로또 판정·회차(도메인 단어 예외 허용), apiClient, notify, fillMessage
 │   storage/         database.ts(스키마·연결), settingsStorage.ts(설정 키 읽기·쓰기)
 │   design/          토큰·테마 훅
 src/ads/             광고 설정·컴포넌트 (자기완결 선택 모듈)

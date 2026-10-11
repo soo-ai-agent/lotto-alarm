@@ -1,9 +1,11 @@
 import { CheckRoundResult } from '../../common/enums/results';
-import { fetchDraw } from '../services/drawService';
+import { fetchDraw, toRoundsToFetch } from '../services/drawService';
+import { Rank } from '../../common/enums/lotto';
 import { ServiceError } from '../../common/services/ServiceError';
 import { currentRound } from '../../common/lib/round';
 import type { Lt645DrawItem, Lt645Response } from '../types/draw';
 import type { FetchDrawOutcome } from '../services/drawService';
+import type { Draw } from '../../common/types/lotto';
 
 const successBody: Lt645Response = {
   data: {
@@ -13,6 +15,7 @@ const successBody: Lt645Response = {
         ltRflYmd: 20260801,
         tm1WnNo: 8, tm2WnNo: 13, tm3WnNo: 21, tm4WnNo: 29, tm5WnNo: 35, tm6WnNo: 42,
         bnsWnNo: 4,
+        rnk1WnAmt: 2592525282, rnk2WnAmt: 45087397, rnk3WnAmt: 1443902, rnk4WnAmt: 50000, rnk5WnAmt: 5000,
       },
     ],
   },
@@ -39,7 +42,13 @@ describe('fetchDraw', () => {
     const outcome: FetchDrawOutcome = await fetchDraw(1156);
     expect(outcome).toEqual({
       result: CheckRoundResult.OK,
-      draw: { round: 1156, numbers: [8, 13, 21, 29, 35, 42], bonus: 4, drawDate: '2026-08-01' },
+      draw: {
+        round: 1156, numbers: [8, 13, 21, 29, 35, 42], bonus: 4, drawDate: '2026-08-01',
+        prizeByRank: {
+          [Rank.NONE]: 0, [Rank.FIRST]: 2592525282, [Rank.SECOND]: 45087397, [Rank.THIRD]: 1443902,
+          [Rank.FOURTH]: 50000, [Rank.FIFTH]: 5000,
+        },
+      },
     });
   });
 
@@ -66,5 +75,18 @@ describe('fetchDraw', () => {
   it('통신 실패는 ServiceError', async () => {
     mockFetch(null);
     await expect(fetchDraw(1156)).rejects.toBeInstanceOf(ServiceError);
+  });
+});
+
+describe('toRoundsToFetch', () => {
+  it('당첨번호는 있지만 당첨금이 집계 전이던 회차는 다시 받는다', () => {
+    const announced: Draw = {
+      round: 1156, numbers: [8, 13, 21, 29, 35, 42], bonus: 4, drawDate: '2026-08-01',
+      prizeByRank: {
+        [Rank.NONE]: 0, [Rank.FIRST]: 1, [Rank.SECOND]: 1, [Rank.THIRD]: 1, [Rank.FOURTH]: 50000, [Rank.FIFTH]: 5000,
+      },
+    };
+    const unannounced: Draw = { ...announced, round: 1157, prizeByRank: { ...announced.prizeByRank, [Rank.FIFTH]: 0 } };
+    expect(toRoundsToFetch([1156, 1157, 1158], { 1156: announced, 1157: unannounced })).toEqual([1157, 1158]);
   });
 });

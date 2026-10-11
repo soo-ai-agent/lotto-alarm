@@ -1,45 +1,9 @@
-import { radius, space, typeScale, fontSizeWithLineHeight } from '../../common/design/tokens';
-import type { Theme } from '../../common/design/tokens';
+import { space } from '../../common/design/tokens';
 
-export const purchasedTicketsStyles = (theme: Theme) => ({
-  purchasedTicketsLabel: {
-    ...typeScale.section,
-    color: theme.ink,
-    paddingHorizontal: space.xl,
-    paddingTop: space.xl - 2,
-    paddingBottom: space.md,
-  },
-  card: {
-    marginHorizontal: space.lg,
-    paddingHorizontal: space.md + 2,
-    paddingBottom: space.xs,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: theme.band,
-    backgroundColor: theme.bg,
-  },
-  summary: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    paddingVertical: space.md + 2,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.band,
-  },
-  summaryText: { flex: 1, gap: 2 },
-  summaryMain: { ...typeScale.body, fontWeight: '700' as const, color: theme.ink },
-  summaryDetail: { ...typeScale.caption, color: theme.sub },
-  chevron: { ...fontSizeWithLineHeight(20), color: theme.chevron },
-  moreGamesButton: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-    gap: space.xs,
-    marginHorizontal: space.xl,
-    marginTop: space.md,
-    paddingVertical: space.md + 2,
-    borderRadius: radius.md,
-    backgroundColor: theme.band,
-  },
-  moreGamesLabel: { ...typeScale.body, fontWeight: '700' as const, color: theme.secondaryInk },
-  moreGamesChevron: { ...fontSizeWithLineHeight(18), color: theme.sub },
+export const purchasedTicketsStyles = () => ({
+  // '구매 용지' 제목을 지운 자리 — 위 카드(당첨번호·알림)와 붙지 않게 간격만 남긴다
+  section: { paddingTop: space.md },
+  // 칸마다 키가 달라도 제 높이로 위에 붙는다 — 늘이면 짧은 용지 카드가 길게 늘어난다
+  pagerContent: { alignItems: 'flex-start' as const },
+  page: (width: number) => ({ width }),
 });

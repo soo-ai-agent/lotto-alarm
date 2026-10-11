@@ -14,5 +14,5 @@ export const inlineRetryErrorStyles = (theme: Theme) => ({
     borderRadius: radius.sm - 2,
   },
   inlineErrorText: { ...typeScale.caption, color: theme.sub },
-  inlineErrorAction: { ...fontSizeWithLineHeight(14.5), fontWeight: '700' as const, color: palette.highlight },
+  inlineErrorAction: { ...fontSizeWithLineHeight(14.5), fontWeight: '700' as const, color: palette.brand },
 });

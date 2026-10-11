@@ -8,10 +8,7 @@ export interface OnboardingShot {
   aspectRatio: number;
 }
 
-/** LOCAL_ONLY 단계는 보여 줄 화면이 없어 점 목록을 대신 그린다 */
-type StepWithShot = Exclude<OnboardingStep, OnboardingStep.LOCAL_ONLY>;
-
-export const ONBOARDING_SHOT: Record<StepWithShot, OnboardingShot> = {
+export const ONBOARDING_SHOT: Record<OnboardingStep, OnboardingShot> = {
   [OnboardingStep.SCAN]: {
     source: require('../../../assets/onboarding/scan.png'),
     aspectRatio: IMAGE_RATIO[OnboardingStep.SCAN],

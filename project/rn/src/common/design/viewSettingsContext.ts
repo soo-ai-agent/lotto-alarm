@@ -8,6 +8,13 @@ export const textScale: Record<TextSize, number> = {
   [TextSize.LARGE]: 1.15,
 };
 
+/** 용지 안 볼은 글자보다 한 단계 더 키운다 — 크게에서 1.15 배로는 번호가 작아 보였다(soo) */
+export const ballScale: Record<TextSize, number> = {
+  [TextSize.SMALL]: 0.85,
+  [TextSize.NORMAL]: 1,
+  [TextSize.LARGE]: 1.3,
+};
+
 export interface ViewSettings {
   isDarkMode: boolean;
   textSize: TextSize;

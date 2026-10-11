@@ -2,23 +2,8 @@ import { radius, space } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 export const onboardingCardStyles = (theme: Theme) => ({
-  pointDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: theme.chevron },
-  pointCard: {
-    marginTop: space.xxl,
-    padding: space.lg + 4,
-    gap: space.md,
-    backgroundColor: theme.fill,
-    borderRadius: radius.lg,
-  },
-  pointRow: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space.sm + 2 },
-  pointText: { fontSize: 16, lineHeight: 24, color: theme.secondaryInk },
+  // 캡처를 옅은 판 위에 올려 둔다 — 캡처의 흰 바탕과 화면 바탕이 섞여 경계가 흐려지지 않게
+  shotMat: { marginTop: space.xl, padding: space.sm, borderRadius: radius.lg, backgroundColor: theme.fill },
+  shotFrame: (aspectRatio: number) => ({ aspectRatio, borderRadius: radius.md, overflow: 'hidden' as const }),
   shot: { width: '100%' as const, height: '100%' as const },
-  shotFrame: (aspectRatio: number) => ({
-    marginTop: space.xl,
-    aspectRatio,
-    borderRadius: radius.lg,
-    overflow: 'hidden' as const,
-    borderWidth: 1,
-    borderColor: theme.band,
-  }),
 });

@@ -2,9 +2,9 @@ import React from 'react';
 import { Pressable, View } from 'react-native';
 import { AppText } from '../../common/components/AppText';
 import { useStyles } from '../../common/design/useStyles';
-import { TicketDetailMessages } from '../enums/messages';
+import { SelectedTicketMessages } from '../enums/messages';
 import { ticketDeleteSheetStyles } from './TicketDeleteSheet.styles';
-import { BottomSheet } from './BottomSheet';
+import { BottomSheet } from '../../common/components/BottomSheet';
 
 interface TicketDeleteSheetProps {
   isVisible: boolean;
@@ -17,14 +17,14 @@ export function TicketDeleteSheet({ isVisible, onCancel, onConfirm }: TicketDele
 
   return (
     <BottomSheet
-      isVisible={isVisible} title={TicketDetailMessages.DELETE_TITLE} body={TicketDetailMessages.DELETE_BODY}
+      isVisible={isVisible} title={SelectedTicketMessages.DELETE_TITLE} body={SelectedTicketMessages.DELETE_BODY}
     >
       <View style={styles.actions}>
         <Pressable onPress={onCancel} style={styles.cancelButton}>
-          <AppText style={styles.cancelLabel}>{TicketDetailMessages.DELETE_CANCEL}</AppText>
+          <AppText style={styles.cancelLabel}>{SelectedTicketMessages.DELETE_CANCEL}</AppText>
         </Pressable>
         <Pressable onPress={onConfirm} style={styles.confirmButton}>
-          <AppText style={styles.confirmLabel}>{TicketDetailMessages.DELETE_CONFIRM}</AppText>
+          <AppText style={styles.confirmLabel}>{SelectedTicketMessages.DELETE_CONFIRM}</AppText>
         </Pressable>
       </View>
     </BottomSheet>

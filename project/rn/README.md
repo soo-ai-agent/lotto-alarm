@@ -71,12 +71,16 @@ avdmanager create avd -n lotto-pixel -k "system-images;android-35;google_apis;ar
 도메인이 최상위, 계층(screens·components·hooks·services·api·lib·enums·types)은 그 아래다.
 ```
 src/app/          라우팅 전용 — App.tsx 하나. React Navigation Stack 선언 + 딥링크 매핑
-src/ticket/       티켓 등록·보관 — 스캔·번호입력·상세·이전회차 화면, ticketService, QR 파싱
+src/ticket/       용지 핵심 — 저장·ticketService·QR 파싱, 용지 카드·탭·삭제 (scan·manual·home 이 소비)
+src/scan/         QR 스캔 화면 — 카메라·확인 시트·중복 안내
+src/manual/       번호 직접 입력 화면 — 번호판·게임 탭·회차 고르기
 src/draw/         회차 조회·당첨 판정 — 연결불가 화면, drawService, 동행복권 조회, 축하 연출
-src/home/         홈 화면 조립 — useHome, 홈 조각 컴포넌트 (ticket·draw 를 소비)
+src/alert/        추첨 결과 알림 — 권한·주간 예약·정각 알람, 알림 카드
+src/round/        회차 선택 시트 — 월별 회차 목록·내가 구매한 회차 필터
+src/home/         홈 화면 조립 — useHome, 홈 조각 컴포넌트 (ticket·draw·round·alert 를 소비)
 src/onboarding/   진입 판정·온보딩 — Bootstrap·Onboarding 화면
 src/settings/     설정 화면 — 알림 켜기/끄기·다크 모드·글자 크기, 앱 전체 모양(ViewSettingsProvider)
-src/common/       여러 도메인이 쓰는 것 — 로또 규칙·회차 주기·HTTP·notify·listState·
+src/common/       여러 도메인이 쓰는 것 — 로또 규칙·회차 주기·HTTP·notify·
                   ServiceError·Ball·디자인 토큰·내장 DB(SQLite)
 src/ads/          AdMob 배너·전면광고 (자기완결 선택 모듈)
 assets/           아이콘·스플래시 마크 (자리표시)

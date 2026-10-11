@@ -1,41 +1,42 @@
 import React from 'react';
-import { Pressable, View } from 'react-native';
-import { AppText } from '../../common/components/AppText';
+import { ScrollView, View } from 'react-native';
 import { useStyles } from '../../common/design/useStyles';
+import { TicketTabs } from '../../ticket/components/TicketTabs';
+import { TicketResultLines } from '../../ticket/components/TicketResultLines';
+import { HomeTicketCard } from './HomeTicketCard';
 import { purchasedTicketsStyles } from './PurchasedTickets.styles';
-import { PurchasedTicketGroup } from './PurchasedTicketGroup';
-import { HomeMessages } from '../enums/messages';
-import type { PurchasedTicketsView } from '../hooks/useHome';
+import type { PurchasedTicketsView } from '../hooks/usePurchasedTickets';
 
 export function PurchasedTickets({
-  summary, summaryDetail, groups, moreGamesLabel, onOpenTicket, onOpenAll,
+  ticketTabs, pagerRef, pager, pages, ticketDelete,
 }: PurchasedTicketsView): React.ReactElement {
   const styles = useStyles(purchasedTicketsStyles);
+  const hasTabs: boolean = ticketTabs.tabs.length > 0;
 
-  const groupViews: React.ReactElement[] = [];
-  for (const group of groups) {
-    groupViews.push(<PurchasedTicketGroup key={group.id} group={group} onOpen={() => onOpenTicket(group.id)} />);
+  const pageViews: React.ReactElement[] = [];
+  for (const { card, result } of pages) {
+    pageViews.push(
+      <View key={card.id} style={styles.page(pager.pageWidth)}>
+        <HomeTicketCard card={card} isUnderTabs={hasTabs} onAskDelete={() => ticketDelete.onAsk(card.id)} />
+        <TicketResultLines result={result} />
+      </View>,
+    );
   }
 
   return (
-    <>
-      <AppText style={styles.purchasedTicketsLabel}>{HomeMessages.PURCHASED_TICKETS}</AppText>
-      <View style={styles.card}>
-        <Pressable onPress={onOpenAll} style={styles.summary}>
-          <View style={styles.summaryText}>
-            <AppText style={styles.summaryMain}>{summary}</AppText>
-            <AppText style={styles.summaryDetail}>{summaryDetail}</AppText>
-          </View>
-          <AppText style={styles.chevron}>›</AppText>
-        </Pressable>
-        {groupViews}
-      </View>
-      {moreGamesLabel !== '' && (
-        <Pressable onPress={onOpenAll} style={styles.moreGamesButton}>
-          <AppText style={styles.moreGamesLabel}>{moreGamesLabel}</AppText>
-          <AppText style={styles.moreGamesChevron}>›</AppText>
-        </Pressable>
-      )}
-    </>
+    <View style={styles.section}>
+      <TicketTabs tabs={ticketTabs.tabs} />
+      <ScrollView
+        ref={pagerRef}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        contentOffset={pager.initialOffset}
+        onMomentumScrollEnd={pager.onMomentumScrollEnd}
+        contentContainerStyle={styles.pagerContent}
+      >
+        {pageViews}
+      </ScrollView>
+    </View>
   );
 }

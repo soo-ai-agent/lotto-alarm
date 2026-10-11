@@ -14,17 +14,13 @@ import type { RootStackParamList } from '../common/types/navigation';
 import Bootstrap from '../onboarding/screens/Bootstrap';
 import Onboarding from '../onboarding/screens/Onboarding';
 import Home from '../home/screens/Home';
-import Scan from '../ticket/screens/Scan';
-import Manual from '../ticket/screens/Manual';
-import History from '../ticket/screens/History';
-import CurrentTickets from '../ticket/screens/CurrentTickets';
-import TicketDetail from '../ticket/screens/TicketDetail';
+import Scan from '../scan/screens/Scan';
+import Manual from '../manual/screens/Manual';
 import Unavailable from '../draw/screens/Unavailable';
 import Settings from '../settings/screens/Settings';
 import Licenses from '../settings/screens/Licenses';
 import { ViewSettingsProvider } from '../settings/components/ViewSettingsProvider';
 
-// 진입 판정이 끝날 때까지 스플래시를 유지한다 (useBootstrap 에서 숨긴다)
 void SplashScreen.preventAutoHideAsync();
 preloadInterstitial();
 
@@ -45,13 +41,10 @@ const linking: LinkingOptions<RootStackParamList> = {
     screens: {
       [Route.BOOTSTRAP]: '',
       [Route.ONBOARDING]: 'onboarding',
-      [Route.HOME]: 'home',
-      [Route.SCAN]: 'scan',
-      [Route.MANUAL]: 'manual',
-      [Route.HISTORY]: 'history',
-      [Route.CURRENT_TICKETS]: { path: 'my-numbers', parse: { round: Number } },
+      [Route.HOME]: { path: 'home', parse: { round: Number } },
+      [Route.SCAN]: { path: 'scan', parse: { round: Number } },
+      [Route.MANUAL]: { path: 'manual', parse: { round: Number } },
       [Route.UNAVAILABLE]: 'unavailable',
-      [Route.TICKET]: 'ticket/:id',
       [Route.SETTINGS]: 'settings',
       [Route.LICENSES]: 'licenses',
     },
@@ -60,7 +53,6 @@ const linking: LinkingOptions<RootStackParamList> = {
 
 export default function App(): React.ReactElement | null {
   const [isFontLoaded] = useFonts({ [fontFamily.display]: Dongle_700Bold });
-  // 서체가 올라오기 전에는 네이티브 스플래시가 화면을 덮고 있다
   if (!isFontLoaded) {
     return null;
   }
@@ -78,9 +70,6 @@ export default function App(): React.ReactElement | null {
             <Stack.Screen name={Route.HOME} component={Home} />
             <Stack.Screen name={Route.SCAN} component={Scan} />
             <Stack.Screen name={Route.MANUAL} component={Manual} />
-            <Stack.Screen name={Route.HISTORY} component={History} />
-            <Stack.Screen name={Route.CURRENT_TICKETS} component={CurrentTickets} />
-            <Stack.Screen name={Route.TICKET} component={TicketDetail} />
             <Stack.Screen name={Route.UNAVAILABLE} component={Unavailable} />
             <Stack.Screen name={Route.SETTINGS} component={Settings} />
             <Stack.Screen name={Route.LICENSES} component={Licenses} />

@@ -17,9 +17,3 @@ export enum CheckPendingResult {
   NOTHING_TO_CHECK = 'NOTHING_TO_CHECK',
   ALL_FAILED = 'ALL_FAILED',
 }
-
-export enum ListStatus {
-  OK = 'OK',
-  EMPTY = 'EMPTY',
-  ERROR = 'ERROR',
-}
