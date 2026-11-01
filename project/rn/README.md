@@ -70,7 +70,8 @@ avdmanager create avd -n lotto-pixel -k "system-images;android-35;google_apis;ar
 
 도메인이 최상위, 계층(screens·components·hooks·services·api·lib·enums·types)은 그 아래다.
 ```
-src/app/          라우팅 전용 — App.tsx 하나. React Navigation Stack 선언 + 딥링크 매핑
+App.tsx           앱 시작점 — 스플래시 유지·폰트, Providers 로 Router 를 감싼다
+src/app/          Providers.tsx(전역 프로바이더) · Router.tsx(Stack 선언 + 딥링크 매핑) · lib/prepareApp.ts(시작 1회 준비)
 src/ticket/       용지 핵심 — 저장·ticketService·QR 파싱, 용지 카드·탭·삭제 (scan·manual·home 이 소비)
 src/scan/         QR 스캔 화면 — 카메라·확인 시트·중복 안내
 src/manual/       번호 직접 입력 화면 — 번호판·게임 탭·회차 고르기

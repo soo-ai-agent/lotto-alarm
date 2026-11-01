@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import { AppText } from '../../common/components/AppText';
 import { BallRow } from '../../common/components/Ball';
 import { useStyles } from '../../common/design/useStyles';
@@ -20,27 +20,32 @@ interface HomeTicketCardProps {
 export function HomeTicketCard({ card, isUnderTabs, onAskDelete }: HomeTicketCardProps): React.ReactElement {
   const styles = useStyles(homeTicketCardStyles);
   const ballScale: number = useBallScale();
+  const { width, fontScale } = useWindowDimensions();
+  const isStacked = width < 360 || ballScale > 1 || fontScale > 1;
 
   const rows: React.ReactElement[] = [];
   for (const game of card.games) {
     rows.push(
-      <View key={game.label} style={styles.row}>
-        <View style={styles.label}>
+      <View key={game.label} style={styles.row(isStacked)}>
+        <View style={styles.label(isStacked)}>
           <AppText style={styles.gameLabel}>{game.label}</AppText>
           <AppText style={styles.gameMode}>{game.mode}</AppText>
         </View>
-        <BallRow
-          numbers={game.numbers} mutedNumbers={game.mutedNumbers} size={styles.ballSize(ballScale)} gap={styles.ballGap}
-        />
-        {game.badge.kind !== GameBadgeKind.WAITING && <View style={styles.badge}><GameBadge {...game.badge} /></View>}
+        {isStacked && game.badge.kind !== GameBadgeKind.WAITING && <View style={styles.stackedBadge}><GameBadge {...game.badge} /></View>}
+        <View style={styles.numbers(isStacked)}>
+          <BallRow
+            numbers={game.numbers} mutedNumbers={game.mutedNumbers} size={styles.ballSize(ballScale)} gap={styles.ballGap}
+          />
+        </View>
+        {!isStacked && game.badge.kind !== GameBadgeKind.WAITING && <View style={styles.badge}><GameBadge {...game.badge} /></View>}
       </View>,
     );
   }
 
   return (
     <View style={styles.card(isUnderTabs)}>
-      <View style={styles.header}>
-        <AppText style={styles.meta}>{card.meta}</AppText>
+      <View style={styles.header(isStacked)}>
+        <AppText style={styles.meta(isStacked)}>{card.meta}</AppText>
         <AppText style={styles.gameCount}>{card.gameCountLabel}</AppText>
         <Pressable
           onPress={onAskDelete}

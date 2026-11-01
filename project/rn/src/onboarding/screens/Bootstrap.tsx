@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import { AppText } from '../../common/components/AppText';
 import { useBootstrap } from '../hooks/useBootstrap';
 import { useStyles } from '../../common/design/useStyles';
@@ -14,7 +14,8 @@ export default function BootstrapScreen(): React.ReactElement {
   return (
     <View style={styles.screen}>
       <RingingLogo />
-      <AppText style={styles.appName}>{AppMessages.NAME}</AppText>
+      {/* 로고는 그림처럼 고정 크기다 — 앱·OS 의 글자 크기 배율을 받으면 고정된 마크와 비율이 어긋난다 */}
+      <Text style={styles.appName} allowFontScaling={false}>{AppMessages.NAME}</Text>
       <AppText style={styles.version}>{versionLabel}</AppText>
     </View>
   );

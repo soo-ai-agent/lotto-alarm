@@ -41,15 +41,16 @@ export const ballStyles = (theme: Theme) => ({
     };
   },
   label: (size: number, isMuted: boolean) => {
-    let color: string = palette.onBrand;
+    let color: string = palette.onBall;
     if (isMuted) {
       color = theme.ballMissInk;
     }
     return {
       ...fontSizeWithLineHeight(size * 0.45),
       fontWeight: '700' as const,
+      fontVariant: ['tabular-nums' as const],
       color,
     };
   },
-  row: (gap: number) => ({ flexDirection: 'row' as const, gap }),
+  row: (gap: number) => ({ flexDirection: 'row' as const, flexWrap: 'wrap' as const, flexShrink: 0, maxWidth: '100%' as const, gap }),
 });

@@ -2,6 +2,7 @@ import React from 'react';
 import { Animated, Pressable } from 'react-native';
 import { AppText } from '../../common/components/AppText';
 import { useStyles } from '../../common/design/useStyles';
+import { useReducedMotion } from '../../common/hooks/useReducedMotion';
 import { formatWon, isHighlightRank, toCelebrationLevel } from '../../common/lib/lottoRules';
 import { CelebrationLevel, Rank } from '../../common/enums/lotto';
 import { CelebrationMessages } from '../enums/messages';
@@ -21,7 +22,8 @@ export function Celebration({ celebration, onDismiss }: CelebrationProps): React
   const rank: Rank = celebration.rank;
   const level: CelebrationLevel = toCelebrationLevel(rank);
   const styles = useStyles((theme) => celebrationStyles(theme, level));
-  const { fade, pop } = useEntrance();
+  const isReduceMotionEnabled: boolean = useReducedMotion();
+  const { fade, pop } = useEntrance(isReduceMotionEnabled);
 
   const hasKnownPrize: boolean = celebration.prizeTotal > 0;
   let rankLabel: string;
@@ -40,19 +42,32 @@ export function Celebration({ celebration, onDismiss }: CelebrationProps): React
     guide = CelebrationMessages.RECORDED;
   }
 
-  const hasGlowAndConfetti: boolean = level === CelebrationLevel.GRAND || level === CelebrationLevel.BIG;
+  const isMoving: boolean = !isReduceMotionEnabled;
+  const hasGlow: boolean = isMoving && (level === CelebrationLevel.GRAND || level === CelebrationLevel.BIG);
 
   return (
     <Animated.View style={styles.fadingOverlay(fade)}>
-      <Pressable style={styles.overlay} onPress={onDismiss}>
-        {hasGlowAndConfetti && <GlowPulse color={styles.glowColor} />}
-        {hasGlowAndConfetti && <ConfettiRain count={styles.confettiCount} />}
-        {level === CelebrationLevel.GRAND && <ExpandingRings />}
-        {level === CelebrationLevel.QUIET && <FloatingBalls count={styles.floatingBallCount} />}
+      <Pressable
+        style={styles.overlay}
+        onPress={onDismiss}
+        accessibilityRole="button"
+        accessibilityHint={CelebrationMessages.DISMISS}
+      >
+        {hasGlow && <GlowPulse color={styles.glowColor} />}
+        {isMoving && styles.confettiCount > 0 && <ConfettiRain count={styles.confettiCount} />}
+        {isMoving && level === CelebrationLevel.GRAND && <ExpandingRings />}
+        {isMoving && level === CelebrationLevel.QUIET && <FloatingBalls count={styles.floatingBallCount} />}
 
         <Animated.View style={styles.poppingContent(fade, pop)}>
           <AppText style={styles.rankLabel}>{rankLabel}</AppText>
-          <AppText style={styles.amount}>{amount}</AppText>
+          <AppText
+            style={styles.amount}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={styles.amountMinimumFontScale}
+          >
+            {amount}
+          </AppText>
           <AppText style={styles.sub}>
             {fillMessage(CelebrationMessages.ROUND_GUIDE, { round: celebration.round, guide })}
           </AppText>

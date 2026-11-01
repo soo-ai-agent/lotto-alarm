@@ -1,6 +1,6 @@
 export enum DrawAlertMessages {
   TITLE = '추첨 결과 알림',
-  BODY = '토요일 추첨이 끝나면 알려드릴게요. 알림을 누르면 결과를 확인합니다.',
+  BODY = '토요일 추첨이 끝나면 알려드릴게요.',
   ALLOW = '알림 받기',
   LATER = '나중에',
   DENIED_GUIDE = '기기 설정에서 알림을 켜주세요',

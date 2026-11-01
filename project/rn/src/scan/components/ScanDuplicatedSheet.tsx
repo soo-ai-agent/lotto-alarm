@@ -13,11 +13,11 @@ export function ScanDuplicatedSheet({
   const styles = useStyles(scanDuplicatedSheetStyles);
 
   return (
-    <BottomSheet isVisible={isVisible} title={title} body={meta}>
-      <Pressable onPress={onOpenExisting} style={styles.openExistingButton}>
+    <BottomSheet onClose={onClose} isVisible={isVisible} title={title} body={meta}>
+      <Pressable accessibilityRole="button" onPress={onOpenExisting} style={({ pressed }) => [styles.openExistingButton, pressed && styles.pressed]}>
         <AppText style={styles.openExistingLabel}>{ScanSheetMessages.OPEN_EXISTING}</AppText>
       </Pressable>
-      <Pressable onPress={onClose} style={styles.closeButton}>
+      <Pressable accessibilityRole="button" onPress={onClose} style={({ pressed }) => [styles.closeButton, pressed && styles.pressed]}>
         <AppText style={styles.closeLabel}>{ScanSheetMessages.CLOSE}</AppText>
       </Pressable>
     </BottomSheet>

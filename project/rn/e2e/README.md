@@ -70,3 +70,16 @@ Chromium 을 `--use-file-for-fake-video-capture` 로 띄우면 그 영상이 카
 
 Chromium 은 Playwright 가 받아 둔 것을 쓴다. 없으면 `npx playwright install chromium` 을 한 번 돌리거나
 `E2E_CHROMIUM` 으로 실행 파일 경로를 직접 준다.
+
+## UI 회귀 점검
+
+`node e2e/ui-audit.js`는 빌드된 번들로 320·360·375·768·1024px 화면의 큰 글자 설정,
+5게임 탭의 화면 내 배치, 번호 버튼의 최소 44pt 터치 영역과 선택·비활성 상태,
+다른 게임이 미완성일 때 저장 안내, 320×568 화면에서 5게임 확인 시트의 스크롤·닫기를 검증한다.
+`E2E_CHROMIUM`으로 브라우저 경로를 지정할 수 있으며 캡처는 `e2e/ui-shots/`에 저장한다.
+이는 웹 렌더링 검증이며 iOS·Android의 시스템 글자 확대, 스크린리더, 하드웨어 뒤로 가기는 실기기 확인이 필요하다.
+
+전체 폰트·배치 점검은 `node e2e/layout-audit.js`로 실행한다. 5가지 화면 크기에서
+홈·회차 시트·용지·삭제 시트·설정·라이선스·수동 입력·스캔·오류·온보딩의 60개 상태를 캡처한다.
+가로 넘침과 스캔 안내/하단 버튼 겹침을 검사하고 `e2e/layout-shots/results.json`에 결과를 남긴다.
+점검 기준과 제한은 `docs/UI_AUDIT.md`에 기록한다.

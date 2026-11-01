@@ -2,7 +2,6 @@ import { useCallback } from 'react';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { loadTickets, registerManual, type RegisterOutcome } from '../../ticket/services/ticketService';
 import { showInterstitialIfReady } from '../../ads/interstitial';
-import { NUMBERS_PER_GAME } from '../../common/lib/lottoRules';
 import { currentRound, formatDrawDate } from '../../common/lib/round';
 import { useRoundPicker, type RoundPickerView } from './useRoundPicker';
 import {
@@ -62,13 +61,14 @@ export function useManualEntry(): ManualEntryView {
   let saveLabel: string;
   if (isSavable) {
     saveLabel = fillMessage(ManualEntryMessages.SAVE, { gameCount: games.length });
+  } else if (remaining === 0) {
+    saveLabel = ManualEntryMessages.NEED_OTHER_GAMES;
   } else {
     saveLabel = fillMessage(ManualEntryMessages.NEED_MORE_NUMBERS, { remaining });
   }
 
   const subline: string = fillMessage(ManualEntryMessages.SUBLINE, {
     drawDate: formatDrawDate(round),
-    numberCount: NUMBERS_PER_GAME,
   });
 
   return {

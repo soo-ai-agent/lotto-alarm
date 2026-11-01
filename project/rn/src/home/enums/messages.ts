@@ -1,7 +1,7 @@
 export enum EmptyStateMessages {
   NO_TICKET_TITLE = '등록된 용지가 아직 없어요',
-  NO_TICKET_BODY = '용지 QR을 스캔하면 결과가 자동으로 확인됩니다',
-  LOCAL_ONLY = '데이터는 이 기기에만 저장됩니다',
+  NO_TICKET_BODY = '용지 QR을 스캔하면 결과를 자동으로 확인해요',
+  LOCAL_ONLY = '데이터는 이 기기에만 저장돼요',
 }
 
 export enum HomeMessages {
@@ -20,11 +20,11 @@ export enum HomeHeadlineMessages {
   CHECKING = '결과를 확인하고 있어요',
   DRAWING = '추첨 중이에요',
   NOT_WON = '결과가 확인됐어요',
-  WON_PRIZE = '{prize} 당첨됐어요',
+  WON_PRIZE = '{prize}\n당첨됐어요',
   WON_RANK = '{rank}등 당첨됐어요',
   SALES_CLOSED = '판매가 마감됐어요',
   SALES_CLOSE_LABEL = '판매 마감일자',
-  SALES_CLOSE_DATE = '{year}년 {drawDate} 토요일 오후 8시',
+  SALES_CLOSE_DATE = '{year}년 {drawDate} (토) 오후 8시',
   DRAW_LABEL = '추첨일자',
   DRAW_DATE = '{year}년 {drawDateTime}',
   REMAINING_MINUTES = '{minutes}분 {seconds}초 남음',

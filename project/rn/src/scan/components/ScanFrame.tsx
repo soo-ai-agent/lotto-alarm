@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { AppText } from '../../common/components/AppText';
 import { useStyles } from '../../common/design/useStyles';
 import { ScanLine } from './ScanLine';
@@ -16,7 +16,7 @@ export function ScanFrame({ guideMessage, unparsedCode }: ScanFrameProps): React
   const styles = useStyles(scanFrameStyles);
 
   return (
-    <View style={styles.center}>
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.center}>
       <View style={styles.frame}>
         <View style={styles.corner('top', 'left')} />
         <View style={styles.corner('top', 'right')} />
@@ -32,6 +32,6 @@ export function ScanFrame({ guideMessage, unparsedCode }: ScanFrameProps): React
           <AppText style={styles.rawCode} selectable>{unparsedCode}</AppText>
         </View>
       )}
-    </View>
+    </ScrollView>
   );
 }

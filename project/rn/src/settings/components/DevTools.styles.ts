@@ -1,4 +1,4 @@
-import { palette, radius, space, typeScale, fontSizeWithLineHeight } from '../../common/design/tokens';
+import { palette, radius, space, typeScale, fontSizeWithLineHeight, fontStep } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 export const devToolsStyles = (theme: Theme) => ({
@@ -21,5 +21,5 @@ export const devToolsStyles = (theme: Theme) => ({
   rowText: { flex: 1 },
   rowTitle: { ...typeScale.body, fontWeight: '600' as const, color: theme.ink },
   rowBody: { ...typeScale.caption, color: theme.sub, marginTop: 2 },
-  chevron: { ...fontSizeWithLineHeight(17), color: theme.chevron },
+  chevron: { ...fontSizeWithLineHeight(fontStep.md), color: theme.chevron },
 });

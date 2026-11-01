@@ -1,11 +1,12 @@
-import { palette, radius, space, fontSizeWithLineHeight } from '../../common/design/tokens';
+import { interaction, palette, radius, space, fontSizeWithLineHeight, fontStep } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 export const manualStyles = (theme: Theme) => ({
+  pressed: { opacity: interaction.pressedOpacity },
   screen: { flex: 1, backgroundColor: theme.bg },
-  scroll: { paddingBottom: 100 },
+  scroll: { paddingBottom: space.xl },
   band: { height: 10, backgroundColor: theme.band, marginTop: space.lg },
-  ctaWrap: { paddingHorizontal: 20, paddingBottom: 30 },
+  ctaWrap: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.xl },
   cta: (isEnabled: boolean) => {
     let backgroundColor: string = theme.band;
     if (isEnabled) {
@@ -25,7 +26,7 @@ export const manualStyles = (theme: Theme) => ({
       color = palette.onBrand;
     }
     return {
-      ...fontSizeWithLineHeight(19.5),
+      ...fontSizeWithLineHeight(fontStep.lg),
       fontWeight: '700' as const,
       color,
     };

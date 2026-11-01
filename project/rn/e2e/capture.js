@@ -284,7 +284,7 @@ async function main() {
     await expectVisible(page, ['STEP 2 / 3', '결과가 채워져 있어요']);
     await capture('onboarding-2');
     await tap(page, '다음');
-    await expectVisible(page, ['STEP 3 / 3', '그대로 남습니다']);
+    await expectVisible(page, ['STEP 3 / 3', '그대로 남아요']);
     await capture('onboarding-3');
     await tap(page, '시작하기');
     await expectVisible(page, ['등록된 용지가', '첫 용지 등록하기']);
@@ -292,7 +292,7 @@ async function main() {
 
   // 2. 빈 상태 — 조회를 전부 막아도 전에 저장해 둔 최근 회차가 있으면 연결 불가로 가지 않는다
   await scenario(browser, '홈 빈 상태 (조회 차단)', { draws: [1236], offlineRounds: 'all' }, async (page, capture) => {
-    await expectVisible(page, ['행운의 로또 알리미', '등록된 용지가', '데이터는 이 기기에만 저장됩니다', '첫 용지 등록하기']);
+    await expectVisible(page, ['행운의 로또 알리미', '등록된 용지가', '데이터는 이 기기에만 저장돼요', '첫 용지 등록하기']);
     if (!page.url().endsWith('/home')) throw new Error('저장된 회차가 있으면 연결 불가 화면으로 가면 안 된다');
     await capture('home-empty');
   });
@@ -346,7 +346,7 @@ async function main() {
     async (page, capture) => {
       await tapExact(page, '용지 추가하기');
       await page.evaluate((raw) => window.__scanQr(raw), QR_TWO_GAMES);
-      await expectVisible(page, ['이미 등록된 용지예요', '1237회 · 8월 10일에 등록했습니다', '기존 용지 보기']);
+      await expectVisible(page, ['이미 등록된 용지예요', '1237회 · 8월 10일에 등록했어요', '기존 용지 보기']);
       await capture('scan-duplicate');
 
       // 이번 회차 용지는 홈에서 보인다
@@ -360,7 +360,7 @@ async function main() {
   await scenario(browser, '번호 직접 입력', {}, async (page, capture) => {
     await tap(page, '첫 용지 등록하기');
     await tap(page, '번호 직접 입력');
-    await expectVisible(page, ['1237', '번호를 입력해 주세요', '지우기', '자동', '수동', '반자동']);
+    await expectVisible(page, ['1237', '번호 6개 선택', '지우기', '자동', '수동', '반자동']);
     await capture('manual-empty');
 
     for (const number of [3, 11, 17]) await tapExact(page, number);
@@ -498,7 +498,7 @@ async function main() {
       await expectVisible(page, ['이번 회차', '5,000원', '당첨됐어요']);
       await capture('home-judged');
 
-      await expectVisible(page, ['2게임', '5등', '낙첨', '당첨금 지급기한은']);
+      await expectVisible(page, ['2게임', '5등', '낙첨', '1년 안에 받아요']);
       await capture('detail-judged');
 
       await tap(page, '1237회 · 이번 회차');
@@ -559,7 +559,7 @@ async function main() {
     '연결 불가 화면',
     { tickets: [ticket(1237, [NUMBERS.rank5])], time: AFTER_DRAW, offlineRounds: 'all' },
     async (page, capture) => {
-      await expectVisible(page, ['결과를 불러오지 못했어요', '다시 시도', '구매 용지만 보기', '등록한 용지는 기기에 그대로 있습니다']);
+      await expectVisible(page, ['결과를 불러오지 못했어요', '다시 시도', '구매 용지만 보기', '등록한 용지는 기기에 그대로 있어요']);
       await capture('unavailable');
       await tap(page, '구매 용지만 보기');
       await expectVisible(page, ['이번 회차', '삭제']);

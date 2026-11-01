@@ -1,4 +1,4 @@
-import { palette, radius, space, fontSizeWithLineHeight } from '../../common/design/tokens';
+import { palette, radius, space, fontSizeWithLineHeight, fontStep } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 import { GameBadgeKind } from '../enums/ticketCard';
 
@@ -24,7 +24,7 @@ export const gameBadgeStyles = (theme: Theme) => {
       backgroundColor: colors[kind].background,
     }),
     text: (kind: GameBadgeKind) => ({
-      ...fontSizeWithLineHeight(15), fontWeight: '700' as const, color: colors[kind].ink
+      ...fontSizeWithLineHeight(fontStep.sm), fontWeight: '700' as const, color: colors[kind].ink
     }),
   };
 };

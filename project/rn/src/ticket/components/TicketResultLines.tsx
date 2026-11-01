@@ -9,9 +9,12 @@ import type { TicketResult } from '../lib/ticketResult';
 export function TicketResultLines({ result }: { result: TicketResult }): React.ReactElement {
   const styles = useStyles(ticketResultLinesStyles);
 
+  if (result.claimNotice === '') {
+    return <></>;
+  }
   return (
     <View style={styles.wrap}>
-      {result.claimNotice !== '' && <AppText style={styles.claimNotice}>{result.claimNotice}</AppText>}
+      <AppText style={styles.claimNotice}>{result.claimNotice}</AppText>
     </View>
   );
 }

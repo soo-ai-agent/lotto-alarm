@@ -1,6 +1,6 @@
 import { fromNumberColumn, getDatabase, runInTransaction, toNumberColumn } from '../../common/storage/database';
 import type { SQLiteDatabase } from 'expo-sqlite';
-import type { GameLabel, PickMode, TicketSource } from '../../common/enums/lotto';
+import { GameLabel, PickMode, TicketSource } from '../../common/enums/lotto';
 import type { Game, Ticket } from '../../common/types/lotto';
 
 interface TicketRow {
@@ -30,8 +30,7 @@ export async function readTickets(): Promise<Ticket[]> {
     id: ticketRow.id,
     round: ticketRow.round,
     registeredAt: ticketRow.registered_at,
-    // 저장할 때 enum 값만 넣으므로 되읽은 문자열도 enum 값이다
-    source: ticketRow.source as TicketSource,
+    source: parseEnumColumn(TicketSource, ticketRow.source, 'tickets.source'),
     games: gameRows.filter((gameRow) => gameRow.ticket_id === ticketRow.id).map(toGame),
   }));
 }
@@ -65,9 +64,18 @@ export async function deleteTicket(id: string): Promise<void> {
 
 function toGame(row: GameRow): Game {
   return {
-    // 저장할 때 enum 값만 넣으므로 되읽은 문자열도 enum 값이다
-    label: row.label as GameLabel,
-    mode: row.mode as PickMode,
+    label: parseEnumColumn(GameLabel, row.label, 'games.label'),
+    mode: parseEnumColumn(PickMode, row.mode, 'games.mode'),
     numbers: fromNumberColumn(row.numbers),
   };
+}
+
+// 되읽은 문자열이 enum 값인지 경계에서 검증한다 — DB 가 깨져 있으면 조용히 틀린 화면 대신 여기서 멈춘다
+function parseEnumColumn<T extends string>(enumObject: Record<string, T>, raw: string, column: string): T {
+  for (const value of Object.values(enumObject)) {
+    if (value === raw) {
+      return value;
+    }
+  }
+  throw new Error(`${column} 컬럼에 알 수 없는 값이 있어요: ${raw}`);
 }

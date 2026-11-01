@@ -21,7 +21,7 @@ export enum SelectedTicketMessages {
   DELETE_BODY = '삭제하면 되돌릴 수 없어요',
   DELETE_CONFIRM = '삭제',
   DELETE_CANCEL = '취소',
-  CLAIM_DEADLINE = '당첨금 지급기한은 지급개시일(추첨 다음 영업일)부터 1년이에요',
+  CLAIM_DEADLINE = '당첨금은 추첨 다음 영업일부터 1년 안에 받아요',
 }
 
 export enum TicketCardMessages {

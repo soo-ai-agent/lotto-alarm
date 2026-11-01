@@ -29,8 +29,8 @@ export default function ScanScreen(): React.ReactElement {
       />
       <SafeAreaView style={styles.cameraOverlay}>
         <View style={styles.header}>
-          <Pressable onPress={view.onClose} style={styles.closeButton}>
-            <AppText style={styles.closeLabel}>✕</AppText>
+          <Pressable onPress={view.onClose} hitSlop={styles.closeHitSlop} style={styles.closeButton}>
+            <AppText allowFontScaling={false} style={styles.closeLabel}>✕</AppText>
           </Pressable>
         </View>
 

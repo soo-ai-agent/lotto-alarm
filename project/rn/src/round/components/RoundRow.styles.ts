@@ -1,4 +1,4 @@
-import { palette, radius, space, typeScale, fontSizeWithLineHeight } from '../../common/design/tokens';
+import { palette, radius, space, typeScale, fontSizeWithLineHeight, fontStep } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 export const roundRowStyles = (theme: Theme) => ({
@@ -39,7 +39,7 @@ export const roundRowStyles = (theme: Theme) => ({
     if (isSelected) {
       color = palette.brand;
     }
-    return { ...fontSizeWithLineHeight(18), fontWeight: '600' as const, color };
+    return { ...fontSizeWithLineHeight(fontStep.md), fontWeight: '600' as const, color };
   },
   meta: { ...typeScale.caption, color: theme.sub, marginTop: 2 },
   // 1·2등만 강조색, 그 밖의 당첨은 진하게, 낙첨·추첨 대기는 흐리게
@@ -53,6 +53,6 @@ export const roundRowStyles = (theme: Theme) => ({
     if (isHighlighted) {
       color = palette.highlight;
     }
-    return { ...fontSizeWithLineHeight(17), fontWeight, color };
+    return { ...typeScale.caption, flexShrink: 1, textAlign: 'right' as const, fontWeight, color };
   },
 });

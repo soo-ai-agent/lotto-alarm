@@ -5,7 +5,8 @@ export const homeHeaderStyles = () => ({
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     justifyContent: 'space-between' as const,
+    gap: space.md,
     paddingHorizontal: space.xl,
-    paddingTop: space.xl + 4,
+    paddingTop: space.lg,
   },
 });

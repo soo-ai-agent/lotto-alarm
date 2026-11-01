@@ -21,8 +21,10 @@ export function DrawNumbersCard({ draw, spacing }: DrawNumbersCardProps): React.
       <AppText style={styles.label}>{DrawResultMessages.DRAW_NUMBERS}</AppText>
       <View style={styles.ballRow}>
         <BallRow numbers={draw.numbers} mutedNumbers={[]} size={styles.ballSize} gap={styles.ballGap} />
-        <AppText style={styles.bonusMark}>+</AppText>
-        <Ball value={draw.bonus} size={styles.ballSize} isMuted={false} />
+        <View style={styles.bonusGroup}>
+          <AppText style={styles.bonusMark}>+</AppText>
+          <Ball value={draw.bonus} size={styles.ballSize} isMuted={false} />
+        </View>
       </View>
     </View>
   );

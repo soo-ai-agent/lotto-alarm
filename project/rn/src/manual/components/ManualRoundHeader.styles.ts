@@ -1,4 +1,4 @@
-import { palette, radius, space, typeScale, fontSizeWithLineHeight } from '../../common/design/tokens';
+import { palette, radius, space, typeScale, fontSizeWithLineHeight, fontStep } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 export const manualRoundHeaderStyles = (theme: Theme) => ({
@@ -16,7 +16,7 @@ export const manualRoundHeaderStyles = (theme: Theme) => ({
     borderRadius: radius.pill,
     backgroundColor: theme.band,
   },
-  roundLabel: { ...fontSizeWithLineHeight(20), fontWeight: '700' as const, color: palette.brand },
-  roundChevron: { ...fontSizeWithLineHeight(17), color: palette.brand },
-  subline: { ...fontSizeWithLineHeight(17), color: theme.sub, marginTop: space.sm },
+  roundLabel: { ...fontSizeWithLineHeight(fontStep.lg), fontWeight: '700' as const, color: palette.brand },
+  roundChevron: { ...fontSizeWithLineHeight(fontStep.md), color: palette.brand },
+  subline: { ...fontSizeWithLineHeight(fontStep.md), color: theme.sub, marginTop: space.sm },
 });

@@ -14,17 +14,17 @@ export function GameTabs({
   return (
     <View style={styles.tabRow}>
       {tabs.map((tab) => (
-        <Pressable key={tab.label} onPress={tab.onSelect} style={styles.tab(tab.isActive)}>
+        <Pressable accessibilityRole="button" accessibilityState={{ selected: tab.isActive }} aria-selected={tab.isActive} key={tab.label} onPress={tab.onSelect} style={({ pressed }) => [styles.tab(tab.isActive), pressed && styles.pressed]}>
           <AppText style={styles.tabLabel(tab.isActive)}>{tab.label}</AppText>
         </Pressable>
       ))}
       {canAddGame && (
-        <Pressable onPress={onAddGame} style={styles.addTab}>
+        <Pressable accessibilityRole="button" accessibilityLabel={ManualEntryMessages.ADD_GAME} onPress={onAddGame} style={({ pressed }) => [styles.addTab, pressed && styles.pressed]}>
           <AppText style={styles.addTabLabel}>+</AppText>
         </Pressable>
       )}
       {canDeleteGame && (
-        <Pressable onPress={onDeleteGame} style={styles.deleteGame}>
+        <Pressable accessibilityRole="button" onPress={onDeleteGame} style={({ pressed }) => [styles.deleteGame, pressed && styles.pressed]}>
           <AppText style={styles.deleteGameLabel}>{ManualEntryMessages.DELETE_GAME}</AppText>
         </Pressable>
       )}

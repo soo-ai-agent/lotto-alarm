@@ -14,7 +14,7 @@ export function ScanConfirmSheet({
   const styles = useStyles(scanConfirmSheetStyles);
 
   return (
-    <BottomSheet isVisible={isVisible} title={title} body={meta}>
+    <BottomSheet onClose={onRescan} isVisible={isVisible} title={title} body={meta}>
       <View style={styles.gameList}>
         {games.map((game) => (
           <View key={game.label} style={styles.gameRow}>
@@ -29,10 +29,10 @@ export function ScanConfirmSheet({
         ))}
       </View>
       <View style={styles.actions}>
-        <Pressable onPress={onRescan} style={styles.rescanButton}>
+        <Pressable accessibilityRole="button" onPress={onRescan} style={({ pressed }) => [styles.rescanButton, pressed && styles.pressed]}>
           <AppText style={styles.rescanLabel}>{ScanSheetMessages.RESCAN}</AppText>
         </Pressable>
-        <Pressable onPress={onSave} style={styles.saveButton}>
+        <Pressable accessibilityRole="button" onPress={onSave} style={({ pressed }) => [styles.saveButton, pressed && styles.pressed]}>
           <AppText style={styles.saveLabel}>{ScanSheetMessages.SAVE}</AppText>
         </Pressable>
       </View>

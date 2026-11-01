@@ -11,13 +11,13 @@ export enum DevToolsMessages {
   TITLE = '개발 도구',
   CELEBRATION = '당첨 연출 보기',
   ALERT = '추첨 알림 보내기',
-  ALERT_BODY = '누르고 앱을 내리면 5초 뒤 배너가 뜹니다',
+  ALERT_BODY = '누르고 앱을 내리면 5초 뒤 배너가 떠요',
   ONBOARDING = '온보딩 다시 보기',
 }
 
 export enum LicensesMessages {
   TITLE = '오픈소스 라이선스',
-  BODY = '이 앱은 아래 오픈소스 라이브러리를 사용합니다.',
+  BODY = '이 앱은 아래 오픈소스 라이브러리를 사용해요.',
 }
 
 export enum TextSizeMessages {

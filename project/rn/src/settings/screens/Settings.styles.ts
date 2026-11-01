@@ -1,4 +1,4 @@
-import { radius, space, typeScale, fontSizeWithLineHeight } from '../../common/design/tokens';
+import { radius, space, typeScale, fontSizeWithLineHeight, fontStep } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 export const settingsStyles = (theme: Theme) => ({
@@ -11,7 +11,7 @@ export const settingsStyles = (theme: Theme) => ({
     paddingHorizontal: space.xl,
     paddingVertical: space.lg,
   },
-  licenseTitle: { ...typeScale.body, fontWeight: '600' as const, color: theme.ink },
+  licenseTitle: { flex: 1, ...typeScale.body, fontWeight: '600' as const, color: theme.ink },
   deniedRow: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
@@ -23,7 +23,7 @@ export const settingsStyles = (theme: Theme) => ({
     borderRadius: radius.sm,
     backgroundColor: theme.fill,
   },
-  deniedText: { ...typeScale.caption, color: theme.sub },
-  chevron: { ...fontSizeWithLineHeight(17), color: theme.chevron },
+  deniedText: { flex: 1, ...typeScale.caption, color: theme.sub },
+  chevron: { ...fontSizeWithLineHeight(fontStep.md), color: theme.chevron },
   divider: { height: 1, marginHorizontal: space.xl, backgroundColor: theme.band },
 });

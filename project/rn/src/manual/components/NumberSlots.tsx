@@ -13,12 +13,12 @@ export function NumberSlots({ pickedNumbers, emptyPositions, onClear }: NumberSl
   return (
     <View style={styles.slotRow}>
       {pickedNumbers.map((picked) => (
-        <Pressable key={picked.value} onPress={picked.onRemove}>
+        <Pressable accessibilityRole="button" key={picked.value} onPress={picked.onRemove}>
           <Ball value={picked.value} size={styles.slotSize} isMuted={false} />
         </Pressable>
       ))}
       {emptyPositions.map((position) => <View key={position} style={styles.emptySlot} />)}
-      <Pressable onPress={onClear}>
+      <Pressable accessibilityRole="button" onPress={onClear} style={({ pressed }) => [styles.clearButton, pressed && styles.pressed]}>
         <AppText style={styles.clearLabel}>{ManualEntryMessages.CLEAR}</AppText>
       </Pressable>
     </View>

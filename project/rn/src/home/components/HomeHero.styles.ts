@@ -1,4 +1,4 @@
-import { palette, radius, space, fontSizeWithLineHeight } from '../../common/design/tokens';
+import { palette, radius, space, fontSizeWithLineHeight, fontStep } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 export const homeHeroStyles = (theme: Theme) => ({
@@ -15,18 +15,18 @@ export const homeHeroStyles = (theme: Theme) => ({
     borderRadius: radius.pill,
     backgroundColor: theme.band,
   },
-  roundSelectLabel: { ...fontSizeWithLineHeight(20), fontWeight: '700' as const, color: palette.brand },
-  roundSelectArrow: { ...fontSizeWithLineHeight(17), color: palette.brand },
+  roundSelectLabel: { ...fontSizeWithLineHeight(fontStep.lg), fontWeight: '700' as const, color: palette.brand },
+  roundSelectArrow: { ...fontSizeWithLineHeight(fontStep.md), color: palette.brand },
   // 라벨 · 일시 · 결론 3단 — 결론은 남은 시간이든 문장이든 같은 크기라 경우가 바뀌어도 화면이 튀지 않는다
-  label: { ...fontSizeWithLineHeight(13), fontWeight: '700' as const, letterSpacing: 0.3, color: theme.sub },
-  date: { ...fontSizeWithLineHeight(15), color: theme.secondaryInk, marginTop: 2 },
+  label: { ...fontSizeWithLineHeight(fontStep.xs), fontWeight: '700' as const, color: theme.sub },
+  date: { ...fontSizeWithLineHeight(fontStep.sm), color: theme.secondaryInk, marginTop: 2 },
   headline: (isUrgent: boolean) => {
     let color: string = theme.ink;
     if (isUrgent) {
       color = palette.urgent;
     }
     return {
-      ...fontSizeWithLineHeight(30),
+      ...fontSizeWithLineHeight(fontStep.xxl),
       fontWeight: '800' as const,
       letterSpacing: -0.6,
       fontVariant: ['tabular-nums' as const],
@@ -34,6 +34,9 @@ export const homeHeroStyles = (theme: Theme) => ({
       marginTop: space.sm,
     };
   },
+  // 당첨 금액 줄이 화면 폭을 넘으면 줄을 더 늘리지 않고 글자를 줄여 금액이 한 줄에 남게 한다
+  headlineMaxLines: 2,
+  headlineMinimumFontScale: 0.7,
   sublineRow: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space.sm },
-  subline: { ...fontSizeWithLineHeight(14), color: theme.sub, marginTop: space.xs },
+  subline: { flexShrink: 1, ...fontSizeWithLineHeight(fontStep.xs), color: theme.sub, marginTop: space.xs },
 });

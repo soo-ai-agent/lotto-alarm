@@ -25,7 +25,15 @@ export function HomeHero({
       </Pressable>
       {label !== '' && <AppText style={styles.label}>{label}</AppText>}
       {date !== '' && <AppText style={styles.date}>{date}</AppText>}
-      <AppText style={styles.headline(isUrgent)}>{headline}</AppText>
+      <AppText
+        style={styles.headline(isUrgent)}
+        numberOfLines={styles.headlineMaxLines}
+        adjustsFontSizeToFit
+        minimumFontScale={styles.headlineMinimumFontScale}
+        lineBreakStrategyIOS="hangul-word"
+      >
+        {headline}
+      </AppText>
       <View style={styles.sublineRow}>
         {subline !== '' && <AppText style={styles.subline}>{subline}</AppText>}
         {isChecking && <CheckingSpinner />}

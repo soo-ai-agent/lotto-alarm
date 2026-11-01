@@ -1,5 +1,6 @@
 import React, { useContext } from 'react';
-import { Image, type ImageStyle, type StyleProp } from 'react-native';
+import { Image, type ImageStyle } from 'expo-image';
+import type { StyleProp } from 'react-native';
 import { ViewSettingsContext } from '../design/viewSettingsContext';
 
 const MARK_LIGHT = require('../../../assets/logo-mark.png');

@@ -1,6 +1,8 @@
 export const palette = {
   brand: '#3182F6',
   onBrand: '#FFFFFF',
+  /** 밝은 로또 공 위에서도 숫자 대비를 유지한다 */
+  onBall: '#191F28',
   highlight: '#E8590C',
   /** 삭제 버튼 전용 — 낙첨·조회 실패에는 쓰지 않는다 */
   danger: '#F04452',
@@ -17,8 +19,8 @@ export const celebration = {
   bigScrim: 'rgba(12,13,16,.88)',
   onScrim: '#FFFFFF',
   onScrimSub: 'rgba(255,255,255,.6)',
-  grandGlow: 'rgba(255,214,102,.055)',
-  bigGlow: 'rgba(232,89,12,.05)',
+  grandGlow: 'rgba(255,214,102,.0275)',
+  bigGlow: 'rgba(232,89,12,.025)',
   ringColors: ['rgba(255,214,102,.7)', 'rgba(232,89,12,.6)', 'rgba(255,255,255,.35)'],
 } as const;
 
@@ -41,7 +43,7 @@ export const lightTheme = {
   secondaryBg: '#F2F4F6',
   secondaryInk: '#4E5968',
   ballMissBorder: '#DCDFE4',
-  ballMissInk: '#A9AFB8',
+  ballMissInk: '#66717D',
   quietScrim: 'rgba(255,255,255,.95)',
   plainScrim: 'rgba(255,255,255,.96)',
 } as const;
@@ -61,7 +63,7 @@ export const darkTheme: Theme = {
   secondaryBg: '#2A2D33',
   secondaryInk: '#C4C9D0',
   ballMissBorder: '#383C44',
-  ballMissInk: '#666C76',
+  ballMissInk: '#80868F',
   quietScrim: 'rgba(23,24,28,.95)',
   plainScrim: 'rgba(23,24,28,.96)',
 };
@@ -87,12 +89,16 @@ export function fontSizeWithLineHeight(fontSize: number): FontSizeWithLineHeight
   return { fontSize, lineHeight: Math.round(fontSize * LINE_HEIGHT_RATIO) };
 }
 
+/** 글자 크기는 이 여섯 단계만 쓴다 — 앱 이름(Dongle) 크기는 로고라서 여기 들지 않는다 */
+export const fontStep = { xs: 13, sm: 15, md: 17, lg: 20, xl: 24, xxl: 30 } as const;
+
 export const typeScale = {
   display: { fontFamily: fontFamily.display, ...fontSizeWithLineHeight(54) },
-  headline: { fontSize: 29, fontWeight: '700', lineHeight: 40, letterSpacing: -0.4 },
-  section: { ...fontSizeWithLineHeight(18), fontWeight: '700' },
-  body: { ...fontSizeWithLineHeight(17), fontWeight: '400' },
-  caption: { ...fontSizeWithLineHeight(14.5), fontWeight: '400' },
-  label: { ...fontSizeWithLineHeight(17), fontWeight: '700', letterSpacing: 0.5 },
-  micro: { ...fontSizeWithLineHeight(14), fontWeight: '400' },
+  headline: { fontSize: fontStep.xxl, fontWeight: '700', lineHeight: 40, letterSpacing: -0.4 },
+  section: { ...fontSizeWithLineHeight(fontStep.md), fontWeight: '700' },
+  body: { fontSize: fontStep.md, lineHeight: 26, fontWeight: '400' },
+  caption: { fontSize: fontStep.sm, lineHeight: 22, fontWeight: '400' },
+  micro: { fontSize: fontStep.xs, lineHeight: 18, fontWeight: '400' },
 } as const;
+
+export const interaction = { minTarget: 44, pressedOpacity: 0.65 } as const;

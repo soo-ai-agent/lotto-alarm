@@ -16,14 +16,14 @@ export function TicketDeleteSheet({ isVisible, onCancel, onConfirm }: TicketDele
   const styles = useStyles(ticketDeleteSheetStyles);
 
   return (
-    <BottomSheet
+    <BottomSheet onClose={onCancel}
       isVisible={isVisible} title={SelectedTicketMessages.DELETE_TITLE} body={SelectedTicketMessages.DELETE_BODY}
     >
       <View style={styles.actions}>
-        <Pressable onPress={onCancel} style={styles.cancelButton}>
+        <Pressable accessibilityRole="button" onPress={onCancel} style={({ pressed }) => [styles.cancelButton, pressed && styles.pressed]}>
           <AppText style={styles.cancelLabel}>{SelectedTicketMessages.DELETE_CANCEL}</AppText>
         </Pressable>
-        <Pressable onPress={onConfirm} style={styles.confirmButton}>
+        <Pressable accessibilityRole="button" onPress={onConfirm} style={({ pressed }) => [styles.confirmButton, pressed && styles.pressed]}>
           <AppText style={styles.confirmLabel}>{SelectedTicketMessages.DELETE_CONFIRM}</AppText>
         </Pressable>
       </View>

@@ -31,12 +31,13 @@ export default function OnboardingScreen(): React.ReactElement {
         style={styles.pager}
       >
         {view.pages.map((page) => (
-          <View key={page.step} style={styles.page(view.pager.pageWidth)}>
+          <ScrollView key={page.step} style={styles.pageViewport(view.pager.pageWidth)}
+            contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
             <AppText style={styles.stepLabel}>{page.stepLabel}</AppText>
             <AppText style={styles.title}>{page.title}</AppText>
             <AppText style={styles.body}>{page.body}</AppText>
             <OnboardingCard step={page.step} />
-          </View>
+          </ScrollView>
         ))}
       </ScrollView>
 

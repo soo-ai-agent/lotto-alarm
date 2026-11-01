@@ -14,7 +14,7 @@ export function Ball({ value, size, isMuted }: BallProps): React.ReactElement {
   const styles = useStyles(ballStyles);
   return (
     <View style={styles.base(size, isMuted, value)}>
-      <AppText style={styles.label(size, isMuted)}>{value}</AppText>
+      <AppText numberOfLines={1} maxFontSizeMultiplier={1.5} style={styles.label(size, isMuted)}>{value}</AppText>
     </View>
   );
 }

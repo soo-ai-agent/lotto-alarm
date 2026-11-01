@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { AppText } from '../../common/components/AppText';
 import { NavBar } from '../../common/components/NavBar';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,10 +16,7 @@ export default function UnavailableScreen(): React.ReactElement {
     <SafeAreaView style={styles.screen}>
       <NavBar title="" onBack={view.onShowTickets} />
 
-      <View style={styles.content}>
-        <View style={styles.icon}>
-          <View style={styles.iconBar} />
-        </View>
+      <ScrollView contentContainerStyle={styles.content}>
         <AppText style={styles.title}>{ConnectionMessages.TITLE}</AppText>
         <AppText style={styles.description}>{ConnectionMessages.BODY}</AppText>
 
@@ -33,7 +30,7 @@ export default function UnavailableScreen(): React.ReactElement {
         </View>
 
         <AppText style={styles.caption}>{ConnectionMessages.TICKETS_KEPT}</AppText>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }

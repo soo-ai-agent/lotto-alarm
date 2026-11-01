@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '../../common/components/AppText';
 import { NavBar } from '../../common/components/NavBar';
@@ -17,6 +17,16 @@ import { RoundPickerSheet } from '../components/RoundPickerSheet';
 export default function ManualEntryScreen(): React.ReactElement {
   const view: ManualEntryView = useManualEntry();
   const styles = useStyles(manualStyles);
+  const isLargeSystemText = useWindowDimensions().fontScale >= 1.8;
+  const saveAction = (
+      <Pressable onPress={view.saveButton.onSave} accessibilityRole="button"
+        accessibilityState={{ disabled: !view.saveButton.isSavable }} disabled={!view.saveButton.isSavable}
+        style={({ pressed }) => [styles.ctaWrap, pressed && styles.pressed]}>
+        <View style={styles.cta(view.saveButton.isSavable)}>
+          <AppText style={styles.ctaLabel(view.saveButton.isSavable)}>{view.saveButton.label}</AppText>
+        </View>
+      </Pressable>
+  );
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -29,13 +39,10 @@ export default function ManualEntryScreen(): React.ReactElement {
         <PickModeChips chips={view.pickModes} />
         <View style={styles.band} />
         <NumberPad {...view.numberPad} />
+        {isLargeSystemText && saveAction}
       </ScrollView>
 
-      <Pressable onPress={view.saveButton.onSave} style={styles.ctaWrap}>
-        <View style={styles.cta(view.saveButton.isSavable)}>
-          <AppText style={styles.ctaLabel(view.saveButton.isSavable)}>{view.saveButton.label}</AppText>
-        </View>
-      </Pressable>
+      {!isLargeSystemText && saveAction}
 
       <RoundPickerSheet {...view.roundPicker} />
     </SafeAreaView>

@@ -1,10 +1,12 @@
-import { camera, radius, space, fontSizeWithLineHeight } from '../../common/design/tokens';
+import { camera, radius, space, typeScale, fontSizeWithLineHeight, fontStep } from '../../common/design/tokens';
 
 export const FRAME_SIZE: number = 236;
 const CORNER: number = 30;
 
 export const scanFrameStyles = () => ({
-  center: { flex: 1, alignItems: 'center' as const, justifyContent: 'center' as const, marginTop: -30 },
+  scroll: { flex: 1 },
+  center: { flexGrow: 1, alignItems: 'center' as const, justifyContent: 'center' as const,
+    paddingHorizontal: space.xl, paddingVertical: space.lg },
   frame: { width: FRAME_SIZE, height: FRAME_SIZE },
   corner: (vertical: 'top' | 'bottom', horizontal: 'left' | 'right') => {
     let borderTopWidth: number = 0;
@@ -36,8 +38,8 @@ export const scanFrameStyles = () => ({
       borderRightWidth,
     };
   },
-  guide: { color: camera.ink, ...fontSizeWithLineHeight(18), fontWeight: '600' as const, marginTop: space.xxl - 4 },
-  guideSub: { color: camera.sub, ...fontSizeWithLineHeight(14.5), marginTop: 6 },
+  guide: { textAlign: 'center' as const, color: camera.ink, ...typeScale.body, fontWeight: '600' as const, marginTop: space.xxl - 4 },
+  guideSub: { textAlign: 'center' as const, color: camera.sub, ...typeScale.caption, marginTop: 6 },
   rawCodeBox: {
     marginTop: space.lg,
     marginHorizontal: space.lg,
@@ -45,6 +47,6 @@ export const scanFrameStyles = () => ({
     borderRadius: radius.sm,
     backgroundColor: 'rgba(0,0,0,.72)',
   },
-  rawCodeTitle: { color: camera.sub, ...fontSizeWithLineHeight(12), marginBottom: 4 },
-  rawCode: { color: camera.ink, ...fontSizeWithLineHeight(13) },
+  rawCodeTitle: { color: camera.sub, ...fontSizeWithLineHeight(fontStep.xs), marginBottom: 4 },
+  rawCode: { color: camera.ink, ...fontSizeWithLineHeight(fontStep.xs) },
 });

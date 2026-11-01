@@ -1,8 +1,7 @@
-import { Animated, Dimensions, StyleSheet } from 'react-native';
+import { Animated, StyleSheet } from 'react-native';
 import { celebration, palette } from '../../common/design/tokens';
 
 const BALL_COLORS: string[] = Object.values(palette.ball);
-const SCREEN_HEIGHT: number = Dimensions.get('window').height;
 const CONFETTI_START_Y: number = -60;
 const CONFETTI_SPIN_DEGREES: string = '320deg';
 const CONFETTI_LEFT_STEP: number = 4.3;
@@ -10,7 +9,8 @@ const CONFETTI_LEFT_SPAN: number = 92;
 const RING_SIZE: number = 180;
 const FLOATING_BALL_SIZE: number = 14;
 const FLOAT_RISE: number = 190;
-export const GLOW_SIZES: number[] = Array.from({ length: 11 }, (_, index) => 360 - index * 30);
+// 30pt 간격이면 겹 경계가 계단처럼 보여 15pt 로 촘촘히 겹친다
+export const GLOW_SIZES: number[] = Array.from({ length: 22 }, (_, index) => 360 - index * 15);
 
 function toConfettiSize(index: number): number {
   if (index % 3 === 0) {
@@ -34,7 +34,7 @@ export const effectStyles = {
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
   },
-  confettiPiece: (index: number, value: Animated.Value) => {
+  confettiPiece: (index: number, value: Animated.Value, screenHeight: number) => {
     const size: number = toConfettiSize(index);
     const left: number = Math.round((4 + ((index * CONFETTI_LEFT_STEP) % CONFETTI_LEFT_SPAN)) * 10) / 10;
     return {
@@ -47,7 +47,7 @@ export const effectStyles = {
       backgroundColor: toBallColor(index),
       opacity: value.interpolate({ inputRange: [0, 0.12, 1], outputRange: [0, 1, 1] }),
       transform: [
-        { translateY: value.interpolate({ inputRange: [0, 1], outputRange: [CONFETTI_START_Y, SCREEN_HEIGHT + 60] }) },
+        { translateY: value.interpolate({ inputRange: [0, 1], outputRange: [CONFETTI_START_Y, screenHeight + 60] }) },
         { rotate: value.interpolate({ inputRange: [0, 1], outputRange: ['0deg', CONFETTI_SPIN_DEGREES] }) },
       ],
     };

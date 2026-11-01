@@ -76,7 +76,7 @@ export function formatDrawDate(round: number): string {
 }
 
 export function formatDrawDateTime(round: number): string {
-  return `${formatDrawDate(round)} 토요일 오후 8시 35분`;
+  return `${formatDrawDate(round)} (토) 오후 8시 35분`;
 }
 
 export function formatRegisteredDate(registeredAt: string): string {

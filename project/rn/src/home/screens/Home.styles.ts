@@ -1,4 +1,4 @@
-import { palette, radius, space, fontSizeWithLineHeight } from '../../common/design/tokens';
+import { palette, radius, space, fontSizeWithLineHeight, fontStep } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 export const homeStyles = (theme: Theme) => ({
@@ -15,5 +15,5 @@ export const homeStyles = (theme: Theme) => ({
     paddingVertical: space.lg,
     borderRadius: radius.lg,
   },
-  ctaLabel: { ...fontSizeWithLineHeight(19.5), fontWeight: '700' as const, color: palette.onBrand },
+  ctaLabel: { ...fontSizeWithLineHeight(fontStep.lg), fontWeight: '700' as const, color: palette.onBrand },
 });

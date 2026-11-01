@@ -9,10 +9,10 @@ export enum DrawResultMessages {
 
 export enum ConnectionMessages {
   TITLE = '결과를 불러오지 못했어요',
-  BODY = '추첨 결과 서버에 연결하지 못했습니다.\n네트워크를 확인한 뒤 다시 시도해 주세요.',
+  BODY = '추첨 결과 서버에 연결하지 못했어요.\n네트워크를 확인한 뒤 다시 시도해 주세요.',
   RETRY = '다시 시도',
   SHOW_TICKETS = '구매 용지만 보기',
-  TICKETS_KEPT = '등록한 용지는 기기에 그대로 있습니다',
+  TICKETS_KEPT = '등록한 용지는 기기에 그대로 있어요',
 }
 
 export enum CelebrationMessages {

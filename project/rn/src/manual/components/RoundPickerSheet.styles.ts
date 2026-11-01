@@ -30,6 +30,8 @@ export const roundPickerSheetStyles = (theme: Theme) => ({
     }
     return {
       flexDirection: 'row' as const,
+      flexWrap: 'wrap' as const,
+      gap: space.sm,
       alignItems: 'center' as const,
       justifyContent: 'space-between' as const,
       paddingHorizontal: space.xl,

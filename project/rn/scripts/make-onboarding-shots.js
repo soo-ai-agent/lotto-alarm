@@ -31,7 +31,11 @@ const SHOTS = [
       await tap(page, '첫 용지 등록하기');
       await expectVisible(page, ['용지 하단의 QR 코드를 비춰주세요']);
     },
-    crop: { top: 196, height: 372 },
+    crop: async (page) => {
+      const guide = await page.getByText('용지 하단의 QR 코드를 비춰주세요', { exact: true }).boundingBox();
+      const body = await page.getByText('인식되면 자동으로 등록돼요', { exact: true }).boundingBox();
+      return { top: guide.y - 28 - 236 - 8, height: body.y + body.height - (guide.y - 28 - 236) + 16 };
+    },
   },
   {
     name: 'AUTO_CHECK',
@@ -50,7 +54,11 @@ const SHOTS = [
       await tap(page, '나중에');
     },
     // 당첨번호 카드(280pt)부터 용지 카드 아래(573pt)까지
-    crop: { top: 272, height: 309 },
+    crop: async (page) => {
+      const draw = await page.getByText('당첨번호', { exact: true }).locator('..').boundingBox();
+      const card = await page.getByRole('button', { name: '이 용지 삭제' }).locator('..').locator('..').boundingBox();
+      return { top: draw.y - 8, height: card.y + card.height - draw.y + 16 };
+    },
   },
   {
     name: 'HISTORY',
@@ -65,7 +73,11 @@ const SHOTS = [
       await expectVisible(page, ['회차 선택', '1236회', '5,000원']);
     },
     // 회차 선택 시트의 제목부터 1235회 줄까지 — 시트 위쪽 둥근 모서리(212pt)는 빼고 시작한다
-    crop: { top: 222, height: 336 },
+    crop: async (page) => {
+      const title = await page.getByText('회차 선택', { exact: true }).boundingBox();
+      const row = await page.getByText('1235회', { exact: true }).locator('..').locator('..').boundingBox();
+      return { top: title.y - 8, height: row.y + row.height - title.y + 16 };
+    },
   },
 ];
 
@@ -79,14 +91,15 @@ async function main() {
     const { context, page } = await openApp(browser, shot.options);
     await shot.steps(page);
     await settle(page, 900);
+    const crop = await shot.crop(page);
     const file = path.join(OUT_DIR, `${shot.name.toLowerCase().replace(/_/g, '-')}.png`);
     await page.screenshot({
       path: file,
-      clip: { x: CROP_LEFT, y: shot.crop.top, width: CROP_WIDTH, height: shot.crop.height },
+      clip: { x: CROP_LEFT, y: crop.top, width: CROP_WIDTH, height: crop.height },
     });
-    ratios[shot.name] = Number((CROP_WIDTH / shot.crop.height).toFixed(4));
+    ratios[shot.name] = Number((CROP_WIDTH / crop.height).toFixed(4));
     await context.close();
-    console.log(`${shot.name} → ${path.relative(process.cwd(), file)} (${CROP_WIDTH}x${shot.crop.height})`);
+    console.log(`${shot.name} → ${path.relative(process.cwd(), file)} (${CROP_WIDTH}x${crop.height})`);
   }
 
   // 화면이 그림을 눌리지 않게 그리려면 잘라 낸 비율을 알아야 한다. 손으로 옮겨 적지 않고 여기서 내보낸다.

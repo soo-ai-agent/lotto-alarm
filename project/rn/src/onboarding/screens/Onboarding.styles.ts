@@ -1,4 +1,4 @@
-import { palette, radius, space, typeScale, fontSizeWithLineHeight } from '../../common/design/tokens';
+import { palette, radius, space, typeScale, fontSizeWithLineHeight, fontStep } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 export const onboardingStyles = (theme: Theme) => ({
@@ -9,12 +9,14 @@ export const onboardingStyles = (theme: Theme) => ({
     justifyContent: 'center' as const,
     paddingHorizontal: space.xl,
   },
-  skip: { ...fontSizeWithLineHeight(16), fontWeight: '600' as const, color: theme.sub },
+  skip: { ...fontSizeWithLineHeight(fontStep.sm), fontWeight: '600' as const, color: theme.sub },
   pager: { flex: 1 },
-  page: (pageWidth: number) => ({ width: pageWidth, paddingHorizontal: space.xl, paddingTop: space.xl }),
-  stepLabel: { ...typeScale.label, color: palette.brand, marginBottom: space.sm },
+  pageViewport: (pageWidth: number) => ({ width: pageWidth }),
+  page: { width: '100%' as const, maxWidth: 560, alignSelf: 'center' as const,
+    paddingHorizontal: space.xl, paddingVertical: space.xl },
+  stepLabel: { ...typeScale.section, color: palette.brand, marginBottom: space.sm },
   title: { ...typeScale.headline, color: theme.ink },
-  body: { fontSize: 17, lineHeight: 27, color: theme.sub, marginTop: space.md },
+  body: { ...typeScale.body, color: theme.sub, marginTop: space.md },
   dotRow: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
@@ -31,7 +33,7 @@ export const onboardingStyles = (theme: Theme) => ({
     }
     return { width, height: 6, borderRadius: 3, backgroundColor };
   },
-  ctaWrap: { paddingHorizontal: space.lg + 4, paddingBottom: space.xxl - 2 },
+  ctaWrap: { paddingHorizontal: space.xl, paddingBottom: space.xl },
   cta: {
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
@@ -39,5 +41,5 @@ export const onboardingStyles = (theme: Theme) => ({
     paddingVertical: space.lg,
     borderRadius: radius.lg,
   },
-  ctaLabel: { ...fontSizeWithLineHeight(19.5), fontWeight: '700' as const, color: palette.onBrand },
+  ctaLabel: { ...fontSizeWithLineHeight(fontStep.lg), fontWeight: '700' as const, color: palette.onBrand },
 });

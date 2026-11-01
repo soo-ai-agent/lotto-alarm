@@ -17,7 +17,7 @@ describe('toHeroLabels', () => {
     const now: Date = new Date(drawAt(1237).getTime() - 2 * 60 * 60 * 1000);
     const labels: HeroLabels = toHeroLabels({ round: 1237, now, tickets: bought, drawState: waiting });
     expect(labels.label).toBe('추첨일자');
-    expect(labels.date).toBe('2026년 8월 15일 토요일 오후 8시 35분');
+    expect(labels.date).toBe('2026년 8월 15일 (토) 오후 8시 35분');
     expect(labels.headline).toBe('2시간 0분 남음');
     expect(labels.subline).toBe('');
     expect(labels.isUrgent).toBe(false);
@@ -34,7 +34,7 @@ describe('toHeroLabels', () => {
     const now: Date = new Date(drawAt(1237).getTime() + 60 * 1000);
     const labels: HeroLabels = toHeroLabels({ round: 1237, now, tickets: bought, drawState: waiting });
     expect(labels.label).toBe('추첨일자');
-    expect(labels.date).toBe('2026년 8월 15일 토요일 오후 8시 35분');
+    expect(labels.date).toBe('2026년 8월 15일 (토) 오후 8시 35분');
     expect(labels.headline).toBe('추첨 중이에요');
   });
 
@@ -56,7 +56,7 @@ describe('toHeroLabels', () => {
     const now: Date = new Date(drawAt(1237).getTime() - 3 * 24 * 60 * 60 * 1000);
     const labels: HeroLabels = toHeroLabels({ round: 1237, now, tickets: [], drawState: waiting });
     expect(labels.label).toBe('판매 마감일자');
-    expect(labels.date).toBe('2026년 8월 15일 토요일 오후 8시');
+    expect(labels.date).toBe('2026년 8월 15일 (토) 오후 8시');
     expect(labels.headline).toMatch(/ 남음$/);
     expect(labels.subline).toBe('');
   });

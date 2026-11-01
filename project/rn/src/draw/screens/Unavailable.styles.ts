@@ -1,29 +1,17 @@
-import { palette, radius, space, typeScale, fontSizeWithLineHeight } from '../../common/design/tokens';
+import { palette, radius, space, typeScale, fontSizeWithLineHeight, fontStep } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
-
-const ICON_SIZE: number = 64;
 
 export const unavailableStyles = (theme: Theme) => ({
   screen: { flex: 1, backgroundColor: theme.bg },
   content: {
-    flex: 1,
+    flexGrow: 1,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
-    paddingHorizontal: 36,
-    marginTop: -40,
+    paddingHorizontal: space.xl,
+    paddingVertical: space.xl,
   },
-  icon: {
-    width: ICON_SIZE,
-    height: ICON_SIZE,
-    borderRadius: ICON_SIZE / 2,
-    backgroundColor: theme.fill,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-    marginBottom: 22,
-  },
-  iconBar: { width: 22, height: 2, borderRadius: 1, backgroundColor: theme.chevron },
   title: {
-    ...fontSizeWithLineHeight(23),
+    ...fontSizeWithLineHeight(fontStep.xl),
     fontWeight: '700' as const,
     letterSpacing: -0.2,
     color: theme.ink,
@@ -31,8 +19,7 @@ export const unavailableStyles = (theme: Theme) => ({
     textAlign: 'center' as const,
   },
   description: {
-    fontSize: 16,
-    lineHeight: 27,
+    ...typeScale.body,
     color: theme.sub,
     marginBottom: 26,
     textAlign: 'center' as const,
@@ -44,8 +31,8 @@ export const unavailableStyles = (theme: Theme) => ({
     paddingVertical: space.lg - 1,
     borderRadius: radius.md,
   },
-  retryLabel: { ...fontSizeWithLineHeight(18), fontWeight: '700' as const, color: palette.onBrand },
+  retryLabel: { ...fontSizeWithLineHeight(fontStep.md), fontWeight: '700' as const, color: palette.onBrand },
   secondaryButton: { alignItems: 'center' as const, paddingVertical: space.sm + 2 },
-  secondaryLabel: { ...fontSizeWithLineHeight(16), fontWeight: '600' as const, color: theme.sub },
+  secondaryLabel: { ...fontSizeWithLineHeight(fontStep.sm), fontWeight: '600' as const, color: theme.sub },
   caption: { ...typeScale.caption, color: theme.sub, marginTop: 22, textAlign: 'center' as const },
 });

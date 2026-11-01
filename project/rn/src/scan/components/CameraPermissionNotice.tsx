@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView } from 'react-native';
 import { AppText } from '../../common/components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useStyles } from '../../common/design/useStyles';
@@ -16,7 +16,7 @@ export function CameraPermissionNotice({ onAllow, onClose }: CameraPermissionNot
 
   return (
     <SafeAreaView style={styles.screen}>
-      <View style={styles.permissionBox}>
+      <ScrollView contentContainerStyle={styles.permissionBox}>
         <AppText style={styles.permissionText}>{CameraResultMessages.PERMISSION_REQUIRED}</AppText>
         <Pressable onPress={onAllow} style={styles.permissionButton}>
           <AppText style={styles.permissionButtonLabel}>{CameraResultMessages.ALLOW}</AppText>
@@ -24,7 +24,7 @@ export function CameraPermissionNotice({ onAllow, onClose }: CameraPermissionNot
         <Pressable onPress={onClose}>
           <AppText style={styles.closeLabel}>{ScanSheetMessages.CLOSE}</AppText>
         </Pressable>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }

@@ -2,7 +2,7 @@ import { palette, radius, space, typeScale } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 export const roundFilterChipsStyles = (theme: Theme) => ({
-  bar: { flexDirection: 'row' as const, gap: space.sm, paddingHorizontal: space.xl, paddingBottom: space.sm },
+  bar: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: space.sm, paddingHorizontal: space.xl, paddingBottom: space.sm },
   chip: (isSelected: boolean) => {
     let backgroundColor: string = theme.band;
     if (isSelected) {

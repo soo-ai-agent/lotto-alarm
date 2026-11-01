@@ -1,5 +1,5 @@
 import React from 'react';
-import { Animated, View } from 'react-native';
+import { Animated, View, useWindowDimensions } from 'react-native';
 import { useLoopedValues, type LoopedValue } from '../hooks/useLoopedValues';
 import { effectStyles, GLOW_SIZES } from './CelebrationEffects.styles';
 
@@ -8,6 +8,7 @@ const RING_DURATION_MS: number = 1800;
 const FLOAT_DURATION_MS: number = 2400;
 
 export function ConfettiRain({ count }: { count: number }): React.ReactElement {
+  const { height: screenHeight } = useWindowDimensions();
   const pieces: LoopedValue[] = useLoopedValues(
     count,
     (index) => 2200 + (index % 5) * 350,
@@ -17,7 +18,7 @@ export function ConfettiRain({ count }: { count: number }): React.ReactElement {
 
   const falling: React.ReactElement[] = [];
   for (const [index, { id, value }] of pieces.entries()) {
-    falling.push(<Animated.View key={id} style={effectStyles.confettiPiece(index, value)} />);
+    falling.push(<Animated.View key={id} style={effectStyles.confettiPiece(index, value, screenHeight)} />);
   }
 
   return (

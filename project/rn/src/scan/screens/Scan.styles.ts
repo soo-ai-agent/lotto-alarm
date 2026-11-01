@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { camera, radius, space, fontSizeWithLineHeight } from '../../common/design/tokens';
+import { camera, radius, space, fontSizeWithLineHeight, fontStep } from '../../common/design/tokens';
 
 
 export const scanStyles = () => ({
@@ -21,10 +21,12 @@ export const scanStyles = () => ({
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
   },
-  closeLabel: { color: camera.ink, ...fontSizeWithLineHeight(18) },
-  manualWrap: { paddingBottom: 52, alignItems: 'center' as const },
+  /** 닫기 원이 34pt 라 사방으로 5pt 늘려 누르는 영역 44pt 를 지킨다 */
+  closeHitSlop: 5,
+  closeLabel: { color: camera.ink, ...fontSizeWithLineHeight(fontStep.md) },
+  manualWrap: { paddingBottom: space.xl, alignItems: 'center' as const },
   manualLabel: {
-    ...fontSizeWithLineHeight(16),
+    ...fontSizeWithLineHeight(fontStep.sm),
     fontWeight: '600' as const,
     color: 'rgba(255,255,255,.8)',
     paddingHorizontal: space.xl - 4,

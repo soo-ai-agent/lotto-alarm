@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, useWindowDimensions, View } from 'react-native';
 import { AppText } from '../../common/components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useHome, type HomeView } from '../hooks/useHome';
@@ -20,6 +20,14 @@ import { RoundSelectSheet } from '../../round/components/RoundSelectSheet';
 export default function HomeScreen(): React.ReactElement {
   const view: HomeView = useHome();
   const styles = useStyles(homeStyles);
+  const isLargeSystemText = useWindowDimensions().fontScale >= 1.8;
+  const scanAction = (
+        <Pressable onPress={view.onOpenScan} style={styles.ctaWrap}>
+          <View style={styles.cta}>
+            <AppText style={styles.ctaLabel}>{view.scanCtaLabel}</AppText>
+          </View>
+        </Pressable>
+  );
 
   return (
     <View style={styles.screen}>
@@ -42,16 +50,13 @@ export default function HomeScreen(): React.ReactElement {
 
           {view.isReady && view.isEmpty && <EmptyTicketArt />}
 
-          {view.isReady && <DrawAlertCard {...view.drawAlert} />}
-
           {view.hasPurchasedTickets && <PurchasedTickets {...view.purchasedTickets} />}
+
+          {view.isReady && <DrawAlertCard {...view.drawAlert} />}
+          {isLargeSystemText && scanAction}
         </ScrollView>
 
-        <Pressable onPress={view.onOpenScan} style={styles.ctaWrap}>
-          <View style={styles.cta}>
-            <AppText style={styles.ctaLabel}>{view.scanCtaLabel}</AppText>
-          </View>
-        </Pressable>
+        {!isLargeSystemText && scanAction}
 
         <AdBanner />
       </SafeAreaView>

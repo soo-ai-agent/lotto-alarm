@@ -1,4 +1,4 @@
-import { space, typeScale, fontSizeWithLineHeight } from '../../common/design/tokens';
+import { space, typeScale, fontSizeWithLineHeight, fontStep } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 export const licensesStyles = (theme: Theme) => ({
@@ -20,9 +20,9 @@ export const licensesStyles = (theme: Theme) => ({
   rowText: { flex: 1 },
   name: { ...typeScale.body, fontWeight: '600' as const, color: theme.ink },
   license: { ...typeScale.caption, color: theme.sub, marginTop: 2 },
-  chevron: { ...fontSizeWithLineHeight(17), color: theme.chevron },
+  chevron: { ...fontSizeWithLineHeight(fontStep.md), color: theme.chevron },
   licenseText: {
-    ...typeScale.micro,
+    ...typeScale.caption,
     color: theme.sub,
     backgroundColor: theme.fill,
     paddingHorizontal: space.xl,

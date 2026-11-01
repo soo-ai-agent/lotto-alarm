@@ -11,7 +11,7 @@ export const settingSwitchRowStyles = (theme: Theme) => ({
     paddingVertical: space.lg,
   },
   rowText: { flex: 1 },
-  rowTitle: { ...typeScale.body, fontWeight: '600' as const, color: theme.ink },
+  rowTitle: { flexShrink: 1, ...typeScale.body, fontWeight: '600' as const, color: theme.ink },
   rowBody: { ...typeScale.caption, color: theme.sub, marginTop: 2 },
   switchTrack: { false: theme.ballMissBorder, true: palette.brand },
 });

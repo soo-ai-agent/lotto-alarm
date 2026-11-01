@@ -1,0 +1,662 @@
+[
+  {
+    "profile": {
+      "width": 390,
+      "height": 844,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "home",
+    "overflow": [],
+    "file": "390-normal-home.png"
+  },
+  {
+    "profile": {
+      "width": 320,
+      "height": 568,
+      "size": "LARGE",
+      "dark": false
+    },
+    "screen": "home",
+    "overflow": [],
+    "file": "320-large-home.png"
+  },
+  {
+    "profile": {
+      "width": 390,
+      "height": 844,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "round-sheet",
+    "overflow": [],
+    "file": "390-normal-round-sheet.png"
+  },
+  {
+    "profile": {
+      "width": 320,
+      "height": 568,
+      "size": "LARGE",
+      "dark": false
+    },
+    "screen": "round-sheet",
+    "overflow": [],
+    "file": "320-large-round-sheet.png"
+  },
+  {
+    "profile": {
+      "width": 390,
+      "height": 844,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "ticket",
+    "overflow": [],
+    "file": "390-normal-ticket.png"
+  },
+  {
+    "profile": {
+      "width": 320,
+      "height": 568,
+      "size": "LARGE",
+      "dark": false
+    },
+    "screen": "ticket",
+    "overflow": [],
+    "file": "320-large-ticket.png"
+  },
+  {
+    "profile": {
+      "width": 390,
+      "height": 844,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "delete-sheet",
+    "overflow": [],
+    "file": "390-normal-delete-sheet.png"
+  },
+  {
+    "profile": {
+      "width": 320,
+      "height": 568,
+      "size": "LARGE",
+      "dark": false
+    },
+    "screen": "delete-sheet",
+    "overflow": [],
+    "file": "320-large-delete-sheet.png"
+  },
+  {
+    "profile": {
+      "width": 390,
+      "height": 844,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "settings",
+    "overflow": [],
+    "file": "390-normal-settings.png"
+  },
+  {
+    "profile": {
+      "width": 320,
+      "height": 568,
+      "size": "LARGE",
+      "dark": false
+    },
+    "screen": "settings",
+    "overflow": [],
+    "file": "320-large-settings.png"
+  },
+  {
+    "profile": {
+      "width": 390,
+      "height": 844,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "licenses",
+    "overflow": [],
+    "file": "390-normal-licenses.png"
+  },
+  {
+    "profile": {
+      "width": 320,
+      "height": 568,
+      "size": "LARGE",
+      "dark": false
+    },
+    "screen": "licenses",
+    "overflow": [],
+    "file": "320-large-licenses.png"
+  },
+  {
+    "profile": {
+      "width": 390,
+      "height": 844,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "manual",
+    "overflow": [],
+    "file": "390-normal-manual.png"
+  },
+  {
+    "profile": {
+      "width": 320,
+      "height": 568,
+      "size": "LARGE",
+      "dark": false
+    },
+    "screen": "manual",
+    "overflow": [],
+    "file": "320-large-manual.png"
+  },
+  {
+    "profile": {
+      "width": 390,
+      "height": 844,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "scan",
+    "overflow": [],
+    "file": "390-normal-scan.png"
+  },
+  {
+    "profile": {
+      "width": 320,
+      "height": 568,
+      "size": "LARGE",
+      "dark": false
+    },
+    "screen": "scan",
+    "overflow": [],
+    "file": "320-large-scan.png"
+  },
+  {
+    "profile": {
+      "width": 390,
+      "height": 844,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "unavailable",
+    "overflow": [],
+    "file": "390-normal-unavailable.png"
+  },
+  {
+    "profile": {
+      "width": 320,
+      "height": 568,
+      "size": "LARGE",
+      "dark": false
+    },
+    "screen": "unavailable",
+    "overflow": [],
+    "file": "320-large-unavailable.png"
+  },
+  {
+    "profile": {
+      "width": 390,
+      "height": 844,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "onboarding-1",
+    "overflow": [],
+    "file": "390-normal-onboarding-1.png"
+  },
+  {
+    "profile": {
+      "width": 320,
+      "height": 568,
+      "size": "LARGE",
+      "dark": false
+    },
+    "screen": "onboarding-1",
+    "overflow": [],
+    "file": "320-large-onboarding-1.png"
+  },
+  {
+    "profile": {
+      "width": 390,
+      "height": 844,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "onboarding-2",
+    "overflow": [],
+    "file": "390-normal-onboarding-2.png"
+  },
+  {
+    "profile": {
+      "width": 320,
+      "height": 568,
+      "size": "LARGE",
+      "dark": false
+    },
+    "screen": "onboarding-2",
+    "overflow": [],
+    "file": "320-large-onboarding-2.png"
+  },
+  {
+    "profile": {
+      "width": 390,
+      "height": 844,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "onboarding-3",
+    "overflow": [],
+    "file": "390-normal-onboarding-3.png"
+  },
+  {
+    "profile": {
+      "width": 320,
+      "height": 568,
+      "size": "LARGE",
+      "dark": false
+    },
+    "screen": "onboarding-3",
+    "overflow": [],
+    "file": "320-large-onboarding-3.png"
+  },
+  {
+    "profile": {
+      "width": 768,
+      "height": 1024,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "home",
+    "overflow": [],
+    "file": "768-normal-home.png"
+  },
+  {
+    "profile": {
+      "width": 430,
+      "height": 932,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "home",
+    "overflow": [],
+    "file": "430-large-home.png"
+  },
+  {
+    "profile": {
+      "width": 768,
+      "height": 1024,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "round-sheet",
+    "overflow": [],
+    "file": "768-normal-round-sheet.png"
+  },
+  {
+    "profile": {
+      "width": 430,
+      "height": 932,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "round-sheet",
+    "overflow": [],
+    "file": "430-large-round-sheet.png"
+  },
+  {
+    "profile": {
+      "width": 768,
+      "height": 1024,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "ticket",
+    "overflow": [],
+    "file": "768-normal-ticket.png"
+  },
+  {
+    "profile": {
+      "width": 430,
+      "height": 932,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "ticket",
+    "overflow": [],
+    "file": "430-large-ticket.png"
+  },
+  {
+    "profile": {
+      "width": 430,
+      "height": 932,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "delete-sheet",
+    "overflow": [],
+    "file": "430-large-delete-sheet.png"
+  },
+  {
+    "profile": {
+      "width": 768,
+      "height": 1024,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "delete-sheet",
+    "overflow": [],
+    "file": "768-normal-delete-sheet.png"
+  },
+  {
+    "profile": {
+      "width": 768,
+      "height": 1024,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "settings",
+    "overflow": [],
+    "file": "768-normal-settings.png"
+  },
+  {
+    "profile": {
+      "width": 430,
+      "height": 932,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "settings",
+    "overflow": [],
+    "file": "430-large-settings.png"
+  },
+  {
+    "profile": {
+      "width": 768,
+      "height": 1024,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "licenses",
+    "overflow": [],
+    "file": "768-normal-licenses.png"
+  },
+  {
+    "profile": {
+      "width": 430,
+      "height": 932,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "licenses",
+    "overflow": [],
+    "file": "430-large-licenses.png"
+  },
+  {
+    "profile": {
+      "width": 768,
+      "height": 1024,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "manual",
+    "overflow": [],
+    "file": "768-normal-manual.png"
+  },
+  {
+    "profile": {
+      "width": 430,
+      "height": 932,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "manual",
+    "overflow": [],
+    "file": "430-large-manual.png"
+  },
+  {
+    "profile": {
+      "width": 768,
+      "height": 1024,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "scan",
+    "overflow": [],
+    "file": "768-normal-scan.png"
+  },
+  {
+    "profile": {
+      "width": 430,
+      "height": 932,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "scan",
+    "overflow": [],
+    "file": "430-large-scan.png"
+  },
+  {
+    "profile": {
+      "width": 430,
+      "height": 932,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "unavailable",
+    "overflow": [],
+    "file": "430-large-unavailable.png"
+  },
+  {
+    "profile": {
+      "width": 768,
+      "height": 1024,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "unavailable",
+    "overflow": [],
+    "file": "768-normal-unavailable.png"
+  },
+  {
+    "profile": {
+      "width": 430,
+      "height": 932,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "onboarding-1",
+    "overflow": [],
+    "file": "430-large-onboarding-1.png"
+  },
+  {
+    "profile": {
+      "width": 768,
+      "height": 1024,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "onboarding-1",
+    "overflow": [],
+    "file": "768-normal-onboarding-1.png"
+  },
+  {
+    "profile": {
+      "width": 430,
+      "height": 932,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "onboarding-2",
+    "overflow": [],
+    "file": "430-large-onboarding-2.png"
+  },
+  {
+    "profile": {
+      "width": 768,
+      "height": 1024,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "onboarding-2",
+    "overflow": [],
+    "file": "768-normal-onboarding-2.png"
+  },
+  {
+    "profile": {
+      "width": 430,
+      "height": 932,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "onboarding-3",
+    "overflow": [],
+    "file": "430-large-onboarding-3.png"
+  },
+  {
+    "profile": {
+      "width": 768,
+      "height": 1024,
+      "size": "NORMAL",
+      "dark": false
+    },
+    "screen": "onboarding-3",
+    "overflow": [],
+    "file": "768-normal-onboarding-3.png"
+  },
+  {
+    "profile": {
+      "width": 844,
+      "height": 390,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "home",
+    "overflow": [],
+    "file": "844-large-home.png"
+  },
+  {
+    "profile": {
+      "width": 844,
+      "height": 390,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "round-sheet",
+    "overflow": [],
+    "file": "844-large-round-sheet.png"
+  },
+  {
+    "profile": {
+      "width": 844,
+      "height": 390,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "ticket",
+    "overflow": [],
+    "file": "844-large-ticket.png"
+  },
+  {
+    "profile": {
+      "width": 844,
+      "height": 390,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "delete-sheet",
+    "overflow": [],
+    "file": "844-large-delete-sheet.png"
+  },
+  {
+    "profile": {
+      "width": 844,
+      "height": 390,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "settings",
+    "overflow": [],
+    "file": "844-large-settings.png"
+  },
+  {
+    "profile": {
+      "width": 844,
+      "height": 390,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "licenses",
+    "overflow": [],
+    "file": "844-large-licenses.png"
+  },
+  {
+    "profile": {
+      "width": 844,
+      "height": 390,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "manual",
+    "overflow": [],
+    "file": "844-large-manual.png"
+  },
+  {
+    "profile": {
+      "width": 844,
+      "height": 390,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "scan",
+    "overflow": [],
+    "file": "844-large-scan.png"
+  },
+  {
+    "profile": {
+      "width": 844,
+      "height": 390,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "unavailable",
+    "overflow": [],
+    "file": "844-large-unavailable.png"
+  },
+  {
+    "profile": {
+      "width": 844,
+      "height": 390,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "onboarding-1",
+    "overflow": [],
+    "file": "844-large-onboarding-1.png"
+  },
+  {
+    "profile": {
+      "width": 844,
+      "height": 390,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "onboarding-2",
+    "overflow": [],
+    "file": "844-large-onboarding-2.png"
+  },
+  {
+    "profile": {
+      "width": 844,
+      "height": 390,
+      "size": "LARGE",
+      "dark": true
+    },
+    "screen": "onboarding-3",
+    "overflow": [],
+    "file": "844-large-onboarding-3.png"
+  }
+]

@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import Constants from 'expo-constants';
-import * as SplashScreen from 'expo-splash-screen';
 import { isOnboardingRequired } from '../services/onboardingService';
 import { SplashMessages } from '../enums/onboardingMessages';
 import { Route } from '../../common/enums/routes';
@@ -21,7 +20,6 @@ export function useBootstrap(): { versionLabel: string } {
     let isActive: boolean = true;
     void (async () => {
       const isRequired: boolean = await isOnboardingRequired();
-      await SplashScreen.hideAsync();
       await new Promise((resolve) => setTimeout(resolve, SPLASH_MS));
       if (isActive) {
         let firstScreen: Route.ONBOARDING | Route.HOME = Route.HOME;

@@ -3,7 +3,7 @@ import { useNavigation } from '@react-navigation/native';
 import { OPEN_SOURCE_LICENSES } from '../lib/openSourceLicenses';
 import type { StackNavigation } from '../../common/types/navigation';
 
-interface LicenseRow {
+export interface LicenseRow {
   name: string;
   summary: string;
   text: string;

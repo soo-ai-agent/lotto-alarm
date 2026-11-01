@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, View } from 'react-native';
 import { AppText } from './AppText';
 import { useStyles } from '../design/useStyles';
+import { AppMessages } from '../enums/messages';
 import { navBarStyles } from './NavBar.styles';
 
 interface NavBarProps {
@@ -14,10 +15,11 @@ export function NavBar({ title, onBack }: NavBarProps): React.ReactElement {
 
   return (
     <View style={styles.bar}>
-      <Pressable onPress={onBack} style={styles.backButton}>
-        <AppText style={styles.backLabel}>‹</AppText>
+      <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel={AppMessages.BACK}
+        style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}>
+        <AppText allowFontScaling={false} style={styles.backLabel}>‹</AppText>
       </Pressable>
-      <AppText style={styles.title}>{title}</AppText>
+      <AppText maxFontSizeMultiplier={1.5} style={styles.title}>{title}</AppText>
     </View>
   );
 }

@@ -1,4 +1,4 @@
-import { radius, space, fontSizeWithLineHeight } from '../../common/design/tokens';
+import { radius, space, fontSizeWithLineHeight, fontStep } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 /** 알약 높이가 약 36pt 라 위아래로 늘려 누르는 영역 44pt 를 지킨다 */
@@ -12,5 +12,5 @@ export const settingsButtonStyles = (theme: Theme) => ({
     borderRadius: radius.pill,
   },
   hitSlop: TOUCH_SLOP,
-  label: { ...fontSizeWithLineHeight(16), fontWeight: '600' as const, color: theme.sub },
+  label: { ...fontSizeWithLineHeight(fontStep.sm), fontWeight: '600' as const, color: theme.sub },
 });
