@@ -1,96 +1,96 @@
-import { useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { loadTickets, registerManual, type RegisterOutcome } from '../../ticket/services/ticketService';
-import { showInterstitialIfReady } from '../../ads/interstitial';
-import { currentRound, formatDrawDate } from '../../common/lib/round';
-import { useRoundPicker, type RoundPickerView } from './useRoundPicker';
+import { useTicketStore, type TicketStore } from '../../ticket/hooks/useTicketStore';
+import { useDrawCheck, type DrawCheck } from '../../draw/hooks/useDrawCheck';
 import {
-  useManualGames, type GameTabsView, type NumberPadView, type NumberSlotsView, type PickModeChip
+  useRoundSelect, type RoundNavView, type RoundSelect, type RoundSelectSheetView
+} from '../../round/hooks/useRoundSelect';
+import { useAlertAsk, type AlertAskView } from '../../alert/hooks/useAlertAsk';
+import {
+  useManualGames, type GameTabsView, type ManualGamesView, type NumberPadView, type NumberSlotsView
 } from './useManualGames';
+import { currentRound } from '../../common/lib/round';
 import { RegisterTicketResult } from '../../common/enums/results';
-import { ManualEntryMessages } from '../enums/messages';
 import { TicketResultMessages } from '../../ticket/enums/messages';
 import { Route } from '../../common/enums/routes';
 import type { RootStackParamList, StackNavigation } from '../../common/types/navigation';
-import type { Ticket } from '../../common/types/lotto';
-import { notify } from '../../common/lib/notify';
-import { fillMessage } from '../../common/lib/fillMessage';
-import { LottoMessages } from '../../common/enums/messages';
+import type { Game, Ticket } from '../../common/types/lotto';
+import type { SelectOption } from '../../common/types/selectOption';
 
-export interface ManualRoundHeaderView {
-  roundLabel: string;
-  subline: string;
-  onOpenRoundPicker: () => void;
-}
-
-export interface ManualSaveButtonView {
-  isSavable: boolean;
-  label: string;
-  onSave: () => void;
+/** 저장이 막힌 번호 묶음과 그 까닭 — 번호를 고치면 games 가 새 배열이 되어 안내가 저절로 사라진다 */
+interface SaveFailure {
+  games: Game[];
+  message: string;
 }
 
 export interface ManualEntryView {
-  roundHeader: ManualRoundHeaderView;
-  roundPicker: RoundPickerView;
+  roundNav: RoundNavView;
+  roundSelectSheet: RoundSelectSheetView;
   gameTabs: GameTabsView;
   numberSlots: NumberSlotsView;
-  pickModes: PickModeChip[];
+  pickModes: SelectOption[];
   numberPad: NumberPadView;
-  saveButton: ManualSaveButtonView;
+  /** 저장 버튼 위 안내 한 줄 — 저장이 막혔으면 그 까닭 */
+  hint: string;
+  isSavable: boolean;
+  alertAsk: AlertAskView;
+  onSave: () => void;
   onBack: () => void;
 }
 
 export function useManualEntry(): ManualEntryView {
   const navigation: StackNavigation = useNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, Route.MANUAL>>();
-  const { round, picker } = useRoundPicker(params?.round ?? currentRound());
-  const { games, isSavable, remaining, gameTabs, numberSlots, pickModes, numberPad } = useManualGames();
+  const ticketStore: TicketStore = useTicketStore();
+  const drawCheck: DrawCheck = useDrawCheck();
+  const thisRound: number = currentRound();
+  const roundSelect: RoundSelect = useRoundSelect(
+    ticketStore.tickets, drawCheck.draws, thisRound, params?.round ?? thisRound,
+  );
+  const manualGames: ManualGamesView = useManualGames();
+  const alertAsk: AlertAskView = useAlertAsk();
+  const [failure, setFailure] = useState<SaveFailure>({ games: [], message: '' });
+  const round: number = roundSelect.selectedRound;
+  const { games } = manualGames;
 
-  const save = useCallback(async (): Promise<void> => {
+  const loadSavedTickets = ticketStore.load;
+  const loadSavedDraws = drawCheck.load;
+  useEffect(() => {
+    // 회차 선택 시트가 회차마다 내 용지 요약을 적는다
+    void loadSavedTickets();
+    void loadSavedDraws();
+  }, [loadSavedTickets, loadSavedDraws]);
+
+  const save = async (): Promise<void> => {
     const tickets: Ticket[] = await loadTickets();
     const outcome: RegisterOutcome = await registerManual(round, games, tickets);
     if (outcome.result !== RegisterTicketResult.OK) {
-      notify.info(TicketResultMessages[outcome.result]);
+      setFailure({ games, message: TicketResultMessages[outcome.result] });
       return;
     }
-    notify.info(TicketResultMessages.SAVED);
-    showInterstitialIfReady();
-    navigation.replace(Route.HOME, { round, registeredTicketId: outcome.ticket.id });
-  }, [games, round, navigation]);
+    const saved: Ticket = outcome.ticket;
+    await alertAsk.ask(tickets.length === 0, () => {
+      navigation.replace(Route.HOME, { round, registeredTicketId: saved.id });
+    });
+  };
 
-  let saveLabel: string;
-  if (isSavable) {
-    saveLabel = fillMessage(ManualEntryMessages.SAVE, { gameCount: games.length });
-  } else if (remaining === 0) {
-    saveLabel = ManualEntryMessages.NEED_OTHER_GAMES;
-  } else {
-    saveLabel = fillMessage(ManualEntryMessages.NEED_MORE_NUMBERS, { remaining });
+  let hint: string = manualGames.hint;
+  if (failure.games === games) {
+    hint = failure.message;
   }
 
-  const subline: string = fillMessage(ManualEntryMessages.SUBLINE, {
-    drawDate: formatDrawDate(round),
-  });
-
   return {
-    roundHeader: {
-      roundLabel: fillMessage(LottoMessages.ROUND, { round }),
-      subline,
-      onOpenRoundPicker: picker.onOpen,
-    },
-    roundPicker: picker,
-    gameTabs,
-    numberSlots,
-    pickModes,
-    numberPad,
-    saveButton: {
-      isSavable,
-      label: saveLabel,
-      onSave: () => {
-        if (isSavable) {
-          void save();
-        }
-      },
-    },
+    roundNav: roundSelect.nav,
+    roundSelectSheet: roundSelect.sheet,
+    gameTabs: manualGames.gameTabs,
+    numberSlots: manualGames.numberSlots,
+    pickModes: manualGames.pickModes,
+    numberPad: manualGames.numberPad,
+    hint,
+    isSavable: manualGames.isSavable,
+    alertAsk,
+    onSave: () => void save(),
     onBack: () => navigation.goBack(),
   };
 }

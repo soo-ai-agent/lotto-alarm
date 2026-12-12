@@ -24,13 +24,7 @@ export function useViewSettings(): ViewSettings {
     };
   }, []);
 
-  const changeDarkMode = useCallback((isOn: boolean): void => {
-    let mode: ColorMode;
-    if (isOn) {
-      mode = ColorMode.DARK;
-    } else {
-      mode = ColorMode.LIGHT;
-    }
+  const changeColorMode = useCallback((mode: ColorMode): void => {
     setColorMode(mode);
     void saveColorMode(mode);
   }, []);
@@ -47,10 +41,5 @@ export function useViewSettings(): ViewSettings {
     isDarkMode = colorMode === ColorMode.DARK;
   }
 
-  return {
-    isDarkMode,
-    textSize,
-    onChangeDarkMode: changeDarkMode,
-    onChangeTextSize: changeTextSize,
-  };
+  return { isDarkMode, colorMode, textSize, onChangeColorMode: changeColorMode, onChangeTextSize: changeTextSize };
 }

@@ -2,39 +2,36 @@ import { useEffect, useState } from 'react';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { useTicketStore, type TicketStore } from '../../ticket/hooks/useTicketStore';
 import { useDrawCheck, type DrawCheck } from '../../draw/hooks/useDrawCheck';
-import { useDrawAlert, type DrawAlertView } from '../../alert/hooks/useDrawAlert';
+import { useDrawTab, type DrawTabView } from '../../draw/hooks/useDrawTab';
+import {
+  useRoundSelect, type RoundNavView, type RoundSelect, type RoundSelectSheetView
+} from '../../round/hooks/useRoundSelect';
+import { useMyTickets, type MyTicketsView } from './useMyTickets';
 import { useNow } from './useNow';
 import { usePullToRefresh, type PullToRefresh } from './usePullToRefresh';
-import { currentRound, latestDrawnRound } from '../../common/lib/round';
+import { currentRound } from '../../common/lib/round';
 import { toDrawState } from '../../common/lib/lottoRules';
-import { toHomeContent, type HeroLabels, type HomeContent } from '../lib/homeLabels';
-import { usePurchasedTickets, type PurchasedTicketsView } from './usePurchasedTickets';
-import { useRoundSelect, type RoundSelect, type RoundSelectSheetView } from '../../round/hooks/useRoundSelect';
-import { CheckPendingResult } from '../../common/enums/results';
+import { toDrawPanel, type DrawPanelContent } from '../../draw/lib/drawPanel';
+import { DrawPanelKind } from '../../draw/enums/drawPanel';
+import { DrawStatus } from '../../common/enums/lotto';
+import { HomeMessages } from '../enums/messages';
 import { Route } from '../../common/enums/routes';
 import type { RootStackParamList, StackNavigation } from '../../common/types/navigation';
-import type { CelebrationState, Draw, DrawState, Ticket } from '../../common/types/lotto';
-
-export interface HomeHeroView extends HeroLabels {
-  isChecking: boolean;
-  roundSelectLabel: string;
-  onOpenRoundSelect: () => void;
-}
+import type { CelebrationState, DrawState, Ticket } from '../../common/types/lotto';
+import type { SelectOption } from '../../common/types/selectOption';
 
 export interface HomeView extends PullToRefresh {
+  /** 저장된 용지를 읽기 전에는 내 용지 자리를 비워 둔다 — 빈 상태가 잠깐 보였다 사라지지 않게 */
   isReady: boolean;
-  isEmpty: boolean;
-  hero: HomeHeroView;
+  roundNav: RoundNavView;
   roundSelectSheet: RoundSelectSheetView;
-  /** 고른 회차의 추첨이 끝났을 때만 당첨번호 카드를 그린다 — 아니면 빈 목록 */
-  drawnNumbers: Draw[];
-  scanCtaLabel: string;
-  hasPurchasedTickets: boolean;
-  purchasedTickets: PurchasedTicketsView;
-  /** 조회 실패가 없으면 빈 문자열 */
-  inlineErrorMessage: string;
+  /** 세부 메뉴는 추첨이 끝난 회차에만 보인다 — 아니면 빈 목록 */
+  drawTabs: SelectOption[];
+  drawPanel: DrawPanelContent;
+  myTickets: MyTicketsView;
+  ctaLabel: string;
+  isAdVisible: boolean;
   celebrationState: CelebrationState;
-  drawAlert: DrawAlertView;
   onRetry: () => void;
   onDismissCelebration: () => void;
   onOpenScan: () => void;
@@ -46,7 +43,7 @@ export function useHome(): HomeView {
   const { params } = useRoute<RouteProp<RootStackParamList, Route.HOME>>();
   const ticketStore: TicketStore = useTicketStore();
   const drawCheck: DrawCheck = useDrawCheck();
-  const drawAlert: DrawAlertView = useDrawAlert();
+  const drawTab: DrawTabView = useDrawTab();
   const [isReady, setIsReady] = useState(false);
   const now: Date = useNow();
   const thisRound: number = currentRound(now);
@@ -56,8 +53,9 @@ export function useHome(): HomeView {
   const round: number = roundSelect.selectedRound;
   const { loadRound } = drawCheck;
 
-  const runCheck = (registeredTicketId: string): Promise<void> =>
-    checkAllDraws(ticketStore, drawCheck, registeredTicketId, () => navigation.navigate(Route.UNAVAILABLE));
+  const runCheck = (registeredTicketId: string): Promise<void> => {
+    return checkAllDraws(ticketStore, drawCheck, registeredTicketId);
+  };
 
   useEffect(() => {
     // 방금 저장한 용지는 처음 한 번만 연출 대상이다 — 당겨서 새로고침에는 넘기지 않는다
@@ -71,25 +69,36 @@ export function useHome(): HomeView {
   }, [round, loadRound]);
 
   const pullToRefresh: PullToRefresh = usePullToRefresh(() => runCheck(''));
-  const currentTickets: Ticket[] = ticketStore.tickets.filter((ticket) => ticket.round === round);
+  const roundTickets: Ticket[] = ticketStore.tickets.filter((ticket) => ticket.round === round);
   const isChecking: boolean = drawCheck.checkingRounds.includes(round);
   const drawState: DrawState = toDrawState(drawCheck.draws, round, isChecking);
-  const purchasedTickets: PurchasedTicketsView = usePurchasedTickets(
-    currentTickets, drawState, () => void ticketStore.load(), params?.ticketId ?? params?.registeredTicketId ?? '',
-  );
-  const content: HomeContent = toHomeContent({
-    round, now, tickets: currentTickets, drawState,
-    hasNoTicket: ticketStore.tickets.length === 0, isCurrentRound: roundSelect.isCurrentRound,
+  const drawPanel: DrawPanelContent = toDrawPanel({
+    round, now, hasTicket: roundTickets.length > 0, drawState, tab: drawTab.tab,
+    hasFetchFailed: drawCheck.inlineErrorMessage !== '',
+  });
+  const myTickets: MyTicketsView = useMyTickets({
+    round, isCurrentRound: roundSelect.isCurrentRound, tickets: roundTickets, drawState,
+    requestedTicketId: params?.ticketId ?? params?.registeredTicketId ?? '',
+    onDeleted: () => void ticketStore.load(),
   });
 
-  const hero: HomeHeroView = {
-    ...content.heroLabels, isChecking,
-    roundSelectLabel: content.roundSelectLabel, onOpenRoundSelect: roundSelect.onOpenSheet,
-  };
+  let drawTabs: SelectOption[] = [];
+  if (drawState.status === DrawStatus.DRAWN) {
+    drawTabs = drawTab.tabs;
+  }
+  let ctaLabel: string = HomeMessages.REGISTER_CTA;
+  if (roundTickets.length > 0) {
+    ctaLabel = HomeMessages.ADD_TICKET_CTA;
+  }
+  const isSheetOpen: boolean =
+    roundSelect.sheet.isVisible || myTickets.ticketDelete.state.isOpen || myTickets.payoutGuide.state.isOpen;
+  // 조회에 실패했거나 시트·축하 연출이 떠 있는 동안에는 광고를 보이지 않는다
+  const hasFetchFailureNotice: boolean = drawPanel.kind === DrawPanelKind.NOTICE && drawPanel.canRetry;
+  const isAdVisible: boolean = !hasFetchFailureNotice && !isSheetOpen && !drawCheck.celebrationState.isShown;
+
   return {
-    isReady, isEmpty: content.isEmptyHome, hero, roundSelectSheet: roundSelect.sheet, drawnNumbers: content.drawnNumbers,
-    scanCtaLabel: content.ctaLabel, hasPurchasedTickets: currentTickets.length > 0, purchasedTickets,
-    inlineErrorMessage: drawCheck.inlineErrorMessage, celebrationState: drawCheck.celebrationState, drawAlert,
+    isReady, roundNav: roundSelect.nav, roundSelectSheet: roundSelect.sheet, drawTabs, drawPanel, myTickets, ctaLabel,
+    isAdVisible, celebrationState: drawCheck.celebrationState,
     ...pullToRefresh,
     onRetry: () => void runCheck(''),
     onDismissCelebration: drawCheck.dismissCelebration,
@@ -98,17 +107,12 @@ export function useHome(): HomeView {
   };
 }
 
-/** 용지·당첨번호를 다시 읽고 판정한다. 가장 최근 회차조차 모르는 채로 전부 실패하면 연결 불가 화면으로 간다 */
+/** 용지·당첨번호를 다시 읽고 판정한다 — 조회에 실패하면 추첨 현황 자리가 알린다 */
 async function checkAllDraws(
   ticketStore: TicketStore,
   drawCheck: DrawCheck,
   registeredTicketId: string,
-  onUnavailable: () => void,
 ): Promise<void> {
   const [tickets, draws] = await Promise.all([ticketStore.load(), drawCheck.load()]);
-  const hasLatestDraw: boolean = draws[latestDrawnRound()] !== undefined;
-  const result: CheckPendingResult = await drawCheck.checkPending(tickets, draws, registeredTicketId);
-  if (result === CheckPendingResult.ALL_FAILED && !hasLatestDraw) {
-    onUnavailable();
-  }
+  await drawCheck.checkPending(tickets, draws, registeredTicketId);
 }

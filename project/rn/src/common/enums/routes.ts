@@ -4,7 +4,6 @@ export enum Route {
   HOME = 'home',
   SCAN = 'scan',
   MANUAL = 'manual',
-  UNAVAILABLE = 'unavailable',
   SETTINGS = 'settings',
   LICENSES = 'licenses',
 }

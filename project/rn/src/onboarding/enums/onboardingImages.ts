@@ -1,24 +1,8 @@
 import { OnboardingStep } from './onboarding';
 
-// 그림과 비율(image-sizes.json)은 scripts/make-onboarding-shots.js 가 실제 앱 화면을 찍어 만든다
-const IMAGE_RATIO: Record<string, number> = require('../../../assets/onboarding/image-sizes.json');
-
-export interface OnboardingShot {
-  source: number;
-  aspectRatio: number;
-}
-
-export const ONBOARDING_SHOT: Record<OnboardingStep, OnboardingShot> = {
-  [OnboardingStep.SCAN]: {
-    source: require('../../../assets/onboarding/scan.png'),
-    aspectRatio: IMAGE_RATIO[OnboardingStep.SCAN],
-  },
-  [OnboardingStep.AUTO_CHECK]: {
-    source: require('../../../assets/onboarding/auto-check.png'),
-    aspectRatio: IMAGE_RATIO[OnboardingStep.AUTO_CHECK],
-  },
-  [OnboardingStep.HISTORY]: {
-    source: require('../../../assets/onboarding/history.png'),
-    aspectRatio: IMAGE_RATIO[OnboardingStep.HISTORY],
-  },
+/** 실제 앱 화면의 윗부분(375×550pt) — scripts/make-onboarding-shots.js 가 찍어 만든다 */
+export const ONBOARDING_SHOT: Record<OnboardingStep, number> = {
+  [OnboardingStep.SCAN]: require('../../../assets/onboarding/scan.png'),
+  [OnboardingStep.AUTO_CHECK]: require('../../../assets/onboarding/auto-check.png'),
+  [OnboardingStep.HISTORY]: require('../../../assets/onboarding/history.png'),
 };

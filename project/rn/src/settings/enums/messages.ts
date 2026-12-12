@@ -1,10 +1,25 @@
 export enum SettingsMessages {
   TITLE = '설정',
+  ALERT_SECTION = '알림',
   DRAW_ALERT = '추첨 결과 알림',
-  DRAW_ALERT_BODY = '토요일 추첨이 끝나면 알려드려요',
-  DARK_MODE = '다크 모드',
+  DRAW_ALERT_BODY = '매주 토요일 오후 8시 45분',
+  VIEW_SECTION = '화면',
+  COLOR_MODE = '화면 모드',
   TEXT_SIZE = '글자 크기',
+  INFO_SECTION = '정보',
   LICENSES = '오픈소스 라이선스',
+}
+
+export enum ColorModeMessages {
+  SYSTEM = '휴대폰 설정',
+  LIGHT = '밝게',
+  DARK = '어둡게',
+}
+
+export enum TextSizeMessages {
+  SMALL = '작게',
+  NORMAL = '보통',
+  LARGE = '크게',
 }
 
 export enum DevToolsMessages {
@@ -17,11 +32,5 @@ export enum DevToolsMessages {
 
 export enum LicensesMessages {
   TITLE = '오픈소스 라이선스',
-  BODY = '이 앱은 아래 오픈소스 라이브러리를 사용해요.',
-}
-
-export enum TextSizeMessages {
-  SMALL = '작게',
-  NORMAL = '보통',
-  LARGE = '크게',
+  VERSION = '버전 {version}',
 }

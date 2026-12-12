@@ -1,8 +1,5 @@
 import React from 'react';
 import * as ExpoSplashScreen from 'expo-splash-screen';
-import { useFonts } from 'expo-font';
-import { Dongle_700Bold } from '@expo-google-fonts/dongle';
-import { fontFamily } from './src/common/design/tokens';
 import { Providers } from './src/app/Providers';
 import { Router } from './src/app/Router';
 import './src/app/lib/prepareApp';
@@ -13,12 +10,7 @@ import './src/app/lib/prepareApp';
  */
 void ExpoSplashScreen.preventAutoHideAsync();
 
-export default function App(): React.ReactElement | null {
-  const [isFontLoaded] = useFonts({ [fontFamily.display]: Dongle_700Bold });
-  if (!isFontLoaded) {
-    return null;
-  }
-
+export default function App(): React.ReactElement {
   return (
     <React.StrictMode>
       <Providers>

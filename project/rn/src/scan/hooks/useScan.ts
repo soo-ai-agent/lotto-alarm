@@ -1,131 +1,117 @@
-import { useCallback } from 'react';
+import { useEffect, useState } from 'react';
+import { AppState, Linking } from 'react-native';
 import { useCameraPermissions } from 'expo-camera';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import { loadTickets, registerScanned, type RegisterOutcome } from '../../ticket/services/ticketService';
-import { showInterstitialIfReady } from '../../ads/interstitial';
-import { formatWon, PRICE_PER_GAME } from '../../common/lib/lottoRules';
-import { formatDrawDate, formatRegisteredDate } from '../../common/lib/round';
+import { useAlertAsk, type AlertAskView } from '../../alert/hooks/useAlertAsk';
+import { useScanResult, type ScanResult, type ScannedState } from './useScanResult';
+import { toConfirmMeta, toDuplicatedMeta } from '../lib/scanSheet';
+import { fillMessage } from '../../common/lib/fillMessage';
 import { RegisterTicketResult } from '../../common/enums/results';
-import { ScanSheetMessages } from '../enums/messages';
-import { TicketResultMessages } from '../../ticket/enums/messages';
-import { notify } from '../../common/lib/notify';
+import { ScanConfirmMessages } from '../enums/messages';
 import { ScanSheet } from '../enums/scan';
 import { Route } from '../../common/enums/routes';
 import type { RootStackParamList, StackNavigation } from '../../common/types/navigation';
 import type { ParsedTicket } from '../../ticket/lib/ticketQr';
 import type { Game, Ticket } from '../../common/types/lotto';
-import { fillMessage } from '../../common/lib/fillMessage';
-import { useScanResult, type ScanResult, type ScanSheetState } from './useScanResult';
 
-export interface ConfirmSheetView {
-  isVisible: boolean;
-  title: string;
-  meta: string;
-  games: Game[];
-  onRescan: () => void;
-  onSave: () => void;
-}
-
-export interface DuplicatedSheetView {
-  isVisible: boolean;
-  title: string;
-  meta: string;
-  onOpenExisting: () => void;
-  onClose: () => void;
-}
+export type ScanSheetView =
+  | { sheet: ScanSheet.NONE }
+  | {
+    sheet: ScanSheet.CONFIRM_SAVE; title: string; meta: string; games: Game[]; onSave: () => void;
+    onRescan: () => void;
+  }
+  | { sheet: ScanSheet.ASK_ALERT; onAllow: () => void; onDecline: () => void }
+  | { sheet: ScanSheet.CONFIRM_DUPLICATED; meta: string; onOpenHome: () => void; onScanAnother: () => void };
 
 export interface ScanView {
   isPermissionDenied: boolean;
-  onAllowCamera: () => void;
   frame: { guideMessage: string; unparsedCode: string };
-  confirmSheet: ConfirmSheetView;
-  duplicatedSheet: DuplicatedSheetView;
+  sheet: ScanSheetView;
+  /** 시트 바깥을 누르거나 뒤로 가기를 눌렀을 때 — 떠 있는 시트의 두 번째 선택지와 같다 */
+  onDismissSheet: () => void;
   onScanned: (raw: string) => void;
   onOpenManual: () => void;
+  onOpenDeviceSettings: () => void;
   onClose: () => void;
 }
 
 export function useScan(): ScanView {
   const navigation: StackNavigation = useNavigation();
   const { params } = useRoute<RouteProp<RootStackParamList, Route.SCAN>>();
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestPermission, getPermission] = useCameraPermissions();
+  const [hasAskedPermission, setHasAskedPermission] = useState(false);
   const scanResult: ScanResult = useScanResult();
-  const sheetState: ScanSheetState = scanResult.sheetState;
+  const alertAsk: AlertAskView = useAlertAsk();
+  const scannedState: ScannedState = scanResult.scannedState;
 
-  const save = useCallback(
-    async (parsed: ParsedTicket): Promise<void> => {
-      const tickets: Ticket[] = await loadTickets();
-      const outcome: RegisterOutcome = await registerScanned(parsed, tickets);
-      if (outcome.result !== RegisterTicketResult.OK) {
-        notify.info(TicketResultMessages.DUPLICATED);
-        return;
+  const canAskPermission: boolean = permission !== null && !permission.granted && permission.canAskAgain;
+  useEffect(() => {
+    // 처음 들어오면 OS 권한 창부터 띄운다 — 안내 화면은 거부한 뒤에만 보인다
+    if (canAskPermission && !hasAskedPermission) {
+      void requestPermission().finally(() => setHasAskedPermission(true));
+    }
+  }, [canAskPermission, hasAskedPermission, requestPermission]);
+
+  useEffect(() => {
+    // 휴대폰 설정에서 권한을 켜고 돌아오면 다시 읽는다
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        void getPermission();
       }
-      notify.info(TicketResultMessages.SAVED);
-      showInterstitialIfReady();
-      navigation.replace(Route.HOME, { round: outcome.ticket.round, registeredTicketId: outcome.ticket.id });
-    },
-    [navigation],
-  );
+    });
+    return () => subscription.remove();
+  }, [getPermission]);
 
-  let confirmTitle: string = '';
-  let confirmMeta: string = '';
-  let confirmGames: Game[] = [];
-  if (sheetState.sheet === ScanSheet.CONFIRM_SAVE) {
-    confirmTitle = fillMessage(ScanSheetMessages.CONFIRM_TITLE, { round: sheetState.scanned.round });
-    confirmMeta = toConfirmMeta(sheetState.scanned);
-    confirmGames = sheetState.scanned.games;
+  const save = async (scanned: ParsedTicket): Promise<void> => {
+    const tickets: Ticket[] = await loadTickets();
+    const outcome: RegisterOutcome = await registerScanned(scanned, tickets);
+    if (outcome.result !== RegisterTicketResult.OK) {
+      // 확인 시트를 띄운 사이 같은 용지가 저장된 경우뿐이다 — 시트를 닫고 다시 찍게 한다
+      scanResult.onCloseSheet();
+      return;
+    }
+    const saved: Ticket = outcome.ticket;
+    await alertAsk.ask(tickets.length === 0, () => {
+      navigation.replace(Route.HOME, { round: saved.round, registeredTicketId: saved.id });
+    });
+  };
+
+  let sheet: ScanSheetView = { sheet: ScanSheet.NONE };
+  let onDismissSheet: () => void = scanResult.onCloseSheet;
+  if (scannedState.sheet === ScanSheet.CONFIRM_SAVE) {
+    const scanned: ParsedTicket = scannedState.scanned;
+    sheet = {
+      sheet: ScanSheet.CONFIRM_SAVE,
+      title: fillMessage(ScanConfirmMessages.TITLE, { round: scanned.round }),
+      meta: toConfirmMeta(scanned, new Date()),
+      games: scanned.games,
+      onSave: () => void save(scanned),
+      onRescan: scanResult.onCloseSheet,
+    };
   }
-  let duplicatedMeta: string = '';
-  if (sheetState.sheet === ScanSheet.CONFIRM_DUPLICATED) {
-    duplicatedMeta = toDuplicatedMeta(sheetState.duplicated);
+  if (scannedState.sheet === ScanSheet.CONFIRM_DUPLICATED) {
+    const duplicated: Ticket = scannedState.duplicated;
+    sheet = {
+      sheet: ScanSheet.CONFIRM_DUPLICATED,
+      meta: toDuplicatedMeta(duplicated),
+      onOpenHome: () => navigation.replace(Route.HOME, { round: duplicated.round, ticketId: duplicated.id }),
+      onScanAnother: scanResult.onCloseSheet,
+    };
+  }
+  if (alertAsk.isAsking) {
+    sheet = { sheet: ScanSheet.ASK_ALERT, onAllow: alertAsk.onAllow, onDecline: alertAsk.onDecline };
+    onDismissSheet = alertAsk.onDecline;
   }
 
   return {
-    isPermissionDenied: permission !== null && !permission.granted,
-    onAllowCamera: () => void requestPermission(),
+    isPermissionDenied: permission !== null && !permission.granted && (!permission.canAskAgain || hasAskedPermission),
     frame: { guideMessage: scanResult.guideMessage, unparsedCode: scanResult.unparsedCode },
-    confirmSheet: {
-      isVisible: sheetState.sheet === ScanSheet.CONFIRM_SAVE,
-      title: confirmTitle,
-      meta: confirmMeta,
-      games: confirmGames,
-      onRescan: scanResult.onCloseSheet,
-      onSave: () => {
-        if (sheetState.sheet === ScanSheet.CONFIRM_SAVE) {
-          void save(sheetState.scanned);
-        }
-      },
-    },
-    duplicatedSheet: {
-      isVisible: sheetState.sheet === ScanSheet.CONFIRM_DUPLICATED,
-      title: TicketResultMessages.DUPLICATED,
-      meta: duplicatedMeta,
-      onOpenExisting: () => {
-        if (sheetState.sheet === ScanSheet.CONFIRM_DUPLICATED) {
-          const duplicated: Ticket = sheetState.duplicated;
-          navigation.replace(Route.HOME, { round: duplicated.round, ticketId: duplicated.id });
-        }
-      },
-      onClose: scanResult.onCloseSheet,
-    },
+    sheet,
+    onDismissSheet,
     onScanned: scanResult.onScanned,
     onOpenManual: () => navigation.navigate(Route.MANUAL, params),
+    onOpenDeviceSettings: () => void Linking.openSettings(),
     onClose: () => navigation.goBack(),
   };
-}
-
-function toConfirmMeta(parsed: ParsedTicket): string {
-  const price: string = formatWon(parsed.games.length * PRICE_PER_GAME);
-  return fillMessage(ScanSheetMessages.CONFIRM_META, {
-    gameCount: parsed.games.length,
-    price,
-    drawDate: formatDrawDate(parsed.round),
-  });
-}
-
-function toDuplicatedMeta(ticket: Ticket): string {
-  return fillMessage(ScanSheetMessages.DUPLICATED_META, {
-    round: ticket.round,
-    registeredDate: formatRegisteredDate(ticket.registeredAt),
-  });
 }

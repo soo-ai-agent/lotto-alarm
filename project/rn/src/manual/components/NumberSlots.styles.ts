@@ -1,29 +1,28 @@
-import { interaction, space, fontSizeWithLineHeight, fontStep } from '../../common/design/tokens';
+import { ballSize, radius, size, space, typeScale } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
-const SLOT_SIZE: number = interaction.minTarget;
-
 export const numberSlotsStyles = (theme: Theme) => ({
-  pressed: { opacity: interaction.pressedOpacity },
-  slotRow: {
-    flexDirection: 'row' as const,
-    flexWrap: 'wrap' as const,
-    alignItems: 'center' as const,
-    gap: space.xs,
+  well: {
+    backgroundColor: theme.well,
+    borderRadius: radius.card,
+    paddingTop: space.lg,
     paddingHorizontal: space.lg,
-    paddingTop: 22,
+    paddingBottom: space.xs,
+    gap: space.xs,
   },
-  emptySlot: {
-    width: SLOT_SIZE,
-    height: SLOT_SIZE,
-    borderRadius: SLOT_SIZE / 2,
-    borderWidth: 1,
-    borderStyle: 'dashed' as const,
-    borderColor: theme.chevron,
+  slots: { flexDirection: 'row' as const, justifyContent: 'space-between' as const, gap: space.xs },
+  /** 번호 공과 같은 크기 — 글자 크기 설정의 배율을 함께 따른다 */
+  emptySlot: (scale: number) => {
+    const diameter: number = ballSize.draw * scale;
+    return {
+      width: diameter,
+      height: diameter,
+      borderRadius: diameter / 2,
+      borderWidth: size.winBorder,
+      borderStyle: 'dashed' as const,
+      borderColor: theme.outline,
+    };
   },
-  clearButton: { minHeight: interaction.minTarget, marginLeft: 'auto' as const, justifyContent: 'center' as const },
-  clearLabel: {
-    marginLeft: 'auto' as const, ...fontSizeWithLineHeight(fontStep.sm), fontWeight: '600' as const, color: theme.sub
-  },
-  slotSize: SLOT_SIZE,
+  removeButton: { alignSelf: 'flex-end' as const, minHeight: size.touch, justifyContent: 'center' as const },
+  removeLabel: { ...typeScale.caption, color: theme.muted },
 });

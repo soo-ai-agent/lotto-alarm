@@ -1,39 +1,20 @@
 import { StyleSheet } from 'react-native';
-import { camera, radius, space, fontSizeWithLineHeight, fontStep } from '../../common/design/tokens';
+import { palette, radius, size, space, typeScale } from '../../common/design/tokens';
 
-
+/** 다크 모드 설정과 상관없이 늘 어두운 화면이라 테마를 받지 않는다 */
 export const scanStyles = () => ({
-  screen: { flex: 1, backgroundColor: camera.bg },
+  screen: { flex: 1, backgroundColor: palette.camera },
   camera: StyleSheet.absoluteFill,
-  cameraOverlay: { flex: 1 },
-  header: {
-    height: 48,
-    alignItems: 'flex-start' as const,
-    justifyContent: 'center' as const,
-    paddingHorizontal: space.lg,
-    zIndex: 5,
-  },
-  closeButton: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: 'rgba(255,255,255,.14)',
+  overlay: { flex: 1 },
+  manualWrap: { paddingHorizontal: space.screen, paddingBottom: space.xxl },
+  manualButton: {
+    minHeight: size.button,
+    paddingHorizontal: space.md,
+    borderRadius: radius.control,
+    borderWidth: 1,
+    borderColor: palette.cameraLine,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
   },
-  /** 닫기 원이 34pt 라 사방으로 5pt 늘려 누르는 영역 44pt 를 지킨다 */
-  closeHitSlop: 5,
-  closeLabel: { color: camera.ink, ...fontSizeWithLineHeight(fontStep.md) },
-  manualWrap: { paddingBottom: space.xl, alignItems: 'center' as const },
-  manualLabel: {
-    ...fontSizeWithLineHeight(fontStep.sm),
-    fontWeight: '600' as const,
-    color: 'rgba(255,255,255,.8)',
-    paddingHorizontal: space.xl - 4,
-    paddingVertical: space.md,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,.28)',
-    borderRadius: radius.pill,
-    overflow: 'hidden' as const,
-  },
+  manualLabel: { ...typeScale.body, fontWeight: '600' as const, textAlign: 'center' as const, color: palette.onCamera },
 });

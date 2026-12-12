@@ -1,6 +1,9 @@
 export enum AppMessages {
-  BACK = '뒤로 가기',
   NAME = '행운의 로또 알리미',
+}
+
+export enum NavMessages {
+  BACK = '뒤로',
 }
 
 export enum LottoMessages {

@@ -1,25 +1,33 @@
-import { palette, radius, space, typeScale, fontSizeWithLineHeight, fontStep } from '../../common/design/tokens';
+import { radius, size, space, typeScale } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 export const devToolsStyles = (theme: Theme) => ({
-  section: { paddingHorizontal: space.xl, paddingVertical: space.lg, gap: space.md },
-  sectionTitle: { ...typeScale.caption, fontWeight: '600' as const, color: theme.sub },
-  pillRow: { flexDirection: 'row' as const, gap: space.sm },
-  pill: {
-    paddingHorizontal: space.md,
-    paddingVertical: space.sm,
-    borderRadius: radius.pill,
-    backgroundColor: palette.brand,
+  sectionTitle: {
+    ...typeScale.caption, fontWeight: '600' as const, color: theme.muted, paddingTop: space.xl, paddingBottom: space.xs,
   },
-  pillLabel: { ...typeScale.caption, fontWeight: '600' as const, color: palette.onBrand },
+  field: { paddingTop: space.sm, paddingBottom: space.md, gap: space.sm },
+  pills: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: space.sm },
+  pill: {
+    minWidth: size.touch,
+    minHeight: size.touch,
+    paddingHorizontal: space.md,
+    borderRadius: radius.control,
+    backgroundColor: theme.fill,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+  pillLabel: { ...typeScale.caption, fontWeight: '600' as const, color: theme.strong },
   row: {
+    minHeight: size.button,
+    paddingVertical: space.sm,
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     justifyContent: 'space-between' as const,
     gap: space.md,
   },
-  rowText: { flex: 1 },
-  rowTitle: { ...typeScale.body, fontWeight: '600' as const, color: theme.ink },
-  rowBody: { ...typeScale.caption, color: theme.sub, marginTop: 2 },
-  chevron: { ...fontSizeWithLineHeight(fontStep.md), color: theme.chevron },
+  rowTexts: { flexShrink: 1, gap: space.xxs },
+  label: { ...typeScale.body, color: theme.strong },
+  note: { ...typeScale.caption, color: theme.muted },
+  rowIconSize: 20,
+  rowIconColor: theme.muted,
 });

@@ -7,7 +7,9 @@ import {
   scheduleAlertInSeconds,
   scheduleWeeklyAlert,
 } from '../api/drawAlert';
+import { readSetting, writeSetting } from '../../common/storage/settingsStorage';
 import { DRAW_ALERT_TIME } from '../../common/lib/round';
+import { SettingKey } from '../../common/enums/storage';
 import { AlertPermission } from '../enums/alert';
 import { DrawAlertMessages } from '../enums/messages';
 
@@ -70,4 +72,17 @@ export function isDrawAlertScheduled(): Promise<boolean> {
 /** 권한은 앱에서 거둘 수 없다 — 예약만 지운다 */
 export function disableDrawAlert(): Promise<void> {
   return cancelWeeklyAlert();
+}
+
+/** 알림은 이 기기의 첫 용지를 저장한 직후 한 번만 묻는다 — 이미 물었거나 이미 켜 두었으면 묻지 않는다 */
+export async function canAskDrawAlert(isFirstTicket: boolean): Promise<boolean> {
+  if (!isFirstTicket) {
+    return false;
+  }
+  const [asked, isScheduled] = await Promise.all([readSetting(SettingKey.DRAW_ALERT_ASKED), hasScheduledAlert()]);
+  return asked === '' && !isScheduled;
+}
+
+export function markDrawAlertAsked(): Promise<void> {
+  return writeSetting(SettingKey.DRAW_ALERT_ASKED, 'true');
 }

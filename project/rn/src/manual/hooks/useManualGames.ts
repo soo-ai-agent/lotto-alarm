@@ -2,21 +2,17 @@ import { useState } from 'react';
 import {
   GAME_LABELS, MAX_GAMES, MAX_NUMBER, MIN_NUMBER, NUMBERS_PER_GAME, isCompleteGame
 } from '../../common/lib/lottoRules';
+import { fillMessage } from '../../common/lib/fillMessage';
 import { GameLabel, PickMode } from '../../common/enums/lotto';
+import { ManualEntryMessages } from '../enums/messages';
 import type { Game } from '../../common/types/lotto';
-
-export interface GameTab {
-  label: GameLabel;
-  isActive: boolean;
-  onSelect: () => void;
-}
+import type { SelectOption } from '../../common/types/selectOption';
 
 export interface GameTabsView {
-  tabs: GameTab[];
+  tabs: SelectOption[];
+  /** 5게임이면 '게임 추가' 를 숨긴다 */
   canAddGame: boolean;
-  canDeleteGame: boolean;
   onAddGame: () => void;
-  onDeleteGame: () => void;
 }
 
 export interface PickedNumber {
@@ -28,13 +24,8 @@ export interface NumberSlotsView {
   pickedNumbers: PickedNumber[];
   /** 아직 고르지 않은 칸의 자리. 고른 번호 뒤부터 6번째 칸까지 */
   emptyPositions: number[];
-  onClear: () => void;
-}
-
-export interface PickModeChip {
-  mode: PickMode;
-  isActive: boolean;
-  onSelect: () => void;
+  /** 게임이 둘 이상이면 이 게임을 없애고, 하나뿐이면 고른 번호만 비운다 */
+  onRemoveGame: () => void;
 }
 
 export interface NumberKey {
@@ -51,11 +42,11 @@ export interface NumberPadView {
 export interface ManualGamesView {
   games: Game[];
   isSavable: boolean;
-  /** 지금 고르는 게임에 더 골라야 하는 번호 수 */
-  remaining: number;
+  /** 저장 버튼 위 안내 — 덜 채운 첫 게임을 짚거나, 저장할 수 있는 게임 수를 알린다 */
+  hint: string;
   gameTabs: GameTabsView;
   numberSlots: NumberSlotsView;
-  pickModes: PickModeChip[];
+  pickModes: SelectOption[];
   numberPad: NumberPadView;
 }
 
@@ -83,27 +74,32 @@ export function useManualGames(): ManualGamesView {
   return {
     games,
     isSavable: games.every(isCompleteGame),
-    remaining,
+    hint: toHint(games),
     gameTabs: {
       tabs: games.map((game, index) => ({
-        label: game.label,
-        isActive: index === activeIndex,
+        key: game.label,
+        label: fillMessage(ManualEntryMessages.GAME_TAB, { label: game.label }),
+        isSelected: index === activeIndex,
         onSelect: () => setEntry({ games, activeIndex: index }),
       })),
       canAddGame: games.length < MAX_GAMES,
-      canDeleteGame: games.length > 1,
       onAddGame: () => setEntry(withNewGame(games)),
-      onDeleteGame: () => setEntry(withoutActiveGame(entry)),
     },
     numberSlots: {
       pickedNumbers: activeGame.numbers.map((value) => ({
         value, onRemove: () => updateActive({ numbers: withoutNumber(activeGame.numbers, value) }),
       })),
       emptyPositions: Array.from({ length: remaining }, (_, offset) => activeGame.numbers.length + offset),
-      onClear: () => updateActive({ numbers: [] }),
+      onRemoveGame: () => {
+        if (games.length > 1) {
+          setEntry(withoutActiveGame(entry));
+        } else {
+          updateActive({ numbers: [] });
+        }
+      },
     },
     pickModes: PICK_MODES.map((mode) => ({
-      mode, isActive: activeGame.mode === mode, onSelect: () => updateActive({ mode }),
+      key: mode, label: mode, isSelected: activeGame.mode === mode, onSelect: () => updateActive({ mode }),
     })),
     numberPad: {
       keys: ALL_NUMBERS.map((value) => {
@@ -113,6 +109,17 @@ export function useManualGames(): ManualGamesView {
       onToggleNumber: (value: number) => setEntry(withToggledNumber(entry, value)),
     },
   };
+}
+
+function toHint(games: Game[]): string {
+  for (const game of games) {
+    if (!isCompleteGame(game)) {
+      return fillMessage(ManualEntryMessages.HINT_INCOMPLETE, {
+        label: game.label, numberCount: NUMBERS_PER_GAME, pickedCount: game.numbers.length,
+      });
+    }
+  }
+  return fillMessage(ManualEntryMessages.HINT_READY, { gameCount: games.length });
 }
 
 function withActivePatch({ games, activeIndex }: GameEntry, patch: Partial<Game>): GameEntry {

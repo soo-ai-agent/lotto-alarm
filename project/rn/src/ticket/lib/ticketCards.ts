@@ -1,81 +1,126 @@
-import { isHighlightRank, judgeGame } from '../../common/lib/lottoRules';
+import { formatWon, isHighlightRank, judgeGame, judgeTicket } from '../../common/lib/lottoRules';
 import { formatRegisteredDate } from '../../common/lib/round';
 import { fillMessage } from '../../common/lib/fillMessage';
-import { DrawStatus, GameLabel, PickMode, Rank } from '../../common/enums/lotto';
+import { BallLook, DrawStatus, GameLabel, Rank } from '../../common/enums/lotto';
 import { LottoMessages } from '../../common/enums/messages';
 import { DrawResultMessages } from '../../draw/enums/messages';
-import { TicketCardMessages, TicketSourceMessages } from '../enums/messages';
-import { GameBadgeKind } from '../enums/ticketCard';
-import type { DrawState, Game, GameVerdict, Ticket } from '../../common/types/lotto';
+import { TicketCardMessages, TicketDeleteMessages, TicketSourceMessages } from '../enums/messages';
+import { GameResultKind } from '../enums/ticketCard';
+import type { Draw, DrawState, Game, GameVerdict, Ticket, TicketVerdict } from '../../common/types/lotto';
 
-export interface GameBadge {
-  kind: GameBadgeKind;
+export interface BallView {
+  value: number;
+  look: BallLook;
+}
+
+export interface GameResult {
+  kind: GameResultKind;
+  /** 추첨 전이면 빈 문자열 */
   text: string;
 }
 
-export interface TicketCardGame {
+export interface GameRowView {
   label: GameLabel;
-  mode: PickMode;
-  numbers: number[];
-  mutedNumbers: number[];
-  badge: GameBadge;
+  balls: BallView[];
+  result: GameResult;
 }
+
+/** 당첨 게임이 있는 용지만 맨 아래에 당첨금 줄을 그린다 */
+export type TicketClaim =
+  | { hasPrize: false }
+  /** rank — 그 용지의 가장 높은 등수. 받는 방법이 등수에 따라 다르다 */
+  | { hasPrize: true; rank: Rank; prizeLabel: string };
 
 export interface TicketCardView {
   id: string;
-  meta: string;
-  gameCountLabel: string;
-  games: TicketCardGame[];
+  title: string;
+  deleteLabel: string;
+  games: GameRowView[];
+  claim: TicketClaim;
+  /** 삭제 확인 시트의 제목과 보조 줄 — 등록 경로와 등록일은 거기에만 보인다 */
+  deleteTitle: string;
+  deleteMeta: string;
 }
 
+/** tickets — 홈에 놓는 순서대로. 순번('용지 1')은 그 순서를 따른다 */
 export function toTicketCards(tickets: Ticket[], drawState: DrawState): TicketCardView[] {
   const cards: TicketCardView[] = [];
-  for (const ticket of tickets) {
+  for (const [index, ticket] of tickets.entries()) {
+    const order: number = index + 1;
+    const title: string = fillMessage(TicketCardMessages.TITLE, { order });
     cards.push({
       id: ticket.id,
-      meta: fillMessage(TicketCardMessages.META, {
-        source: TicketSourceMessages[ticket.source],
+      title,
+      deleteLabel: fillMessage(TicketCardMessages.DELETE_LABEL, { title }),
+      games: ticket.games.map((game) => toGameRow(game, drawState)),
+      claim: toClaim(ticket, drawState),
+      deleteTitle: toDeleteTitle(title, order),
+      deleteMeta: fillMessage(TicketDeleteMessages.META, {
+        round: ticket.round,
         registeredDate: formatRegisteredDate(ticket.registeredAt),
+        source: TicketSourceMessages[ticket.source],
+        gameCount: ticket.games.length,
       }),
-      gameCountLabel: fillMessage(TicketCardMessages.GAME_COUNT, { count: ticket.games.length }),
-      games: ticket.games.map((game) => toCardGame(game, drawState)),
     });
   }
   return cards;
 }
 
-function toCardGame(game: Game, drawState: DrawState): TicketCardGame {
-  if (drawState.status === DrawStatus.CHECKING) {
-    const badge: GameBadge = { kind: GameBadgeKind.CHECKING, text: DrawResultMessages.CHECKING_ROW };
-    return { ...game, mutedNumbers: [], badge };
-  }
-  if (drawState.status === DrawStatus.WAITING) {
-    const badge: GameBadge = { kind: GameBadgeKind.WAITING, text: DrawResultMessages.WAITING_DRAW };
-    return { ...game, mutedNumbers: [], badge };
+function toGameRow(game: Game, drawState: DrawState): GameRowView {
+  if (drawState.status !== DrawStatus.DRAWN) {
+    // 추첨 전에는 맞고 틀림이 없어 모든 번호를 구간 색으로 채운다
+    const balls: BallView[] = game.numbers.map((value) => ({ value, look: BallLook.FILLED }));
+    return { label: game.label, balls, result: { kind: GameResultKind.PENDING, text: '' } };
   }
   const verdict: GameVerdict = judgeGame(game.numbers, drawState.draw);
-  return { ...game, mutedNumbers: toMutedNumbers(game.numbers, verdict), badge: toBadge(verdict) };
+  const balls: BallView[] = game.numbers.map((value) => ({ value, look: toBallLook(value, verdict, drawState.draw) }));
+  return { label: game.label, balls, result: toResult(verdict.rank) };
 }
 
-/** 맞힌 볼은 낙첨 게임에서도 제 색을 남긴다 — 못 맞힌 번호만 회색으로 칠한다 */
-function toMutedNumbers(numbers: number[], verdict: GameVerdict): number[] {
-  return numbers.filter((number) => !verdict.matched.includes(number));
+/** 맞힌 번호만 색 공으로 채운다 — 2등을 만든 보너스 번호에는 파란 테를 두른다 */
+function toBallLook(value: number, verdict: GameVerdict, draw: Draw): BallLook {
+  if (!verdict.matched.includes(value)) {
+    return BallLook.OUTLINED;
+  }
+  if (verdict.rank === Rank.SECOND && value === draw.bonus) {
+    return BallLook.BONUS;
+  }
+  return BallLook.FILLED;
 }
 
-function toBadgeKind(rank: Rank): GameBadgeKind {
+function toResult(rank: Rank): GameResult {
   if (rank === Rank.NONE) {
-    return GameBadgeKind.NO_MATCH;
+    return { kind: GameResultKind.NO_MATCH, text: DrawResultMessages.NO_MATCH };
   }
+  let kind: GameResultKind = GameResultKind.PRIZE;
   if (isHighlightRank(rank)) {
-    return GameBadgeKind.TOP_PRIZE;
+    kind = GameResultKind.TOP_PRIZE;
   }
-  return GameBadgeKind.PRIZE;
+  return { kind, text: fillMessage(LottoMessages.RANK, { rank }) };
 }
 
-function toBadge(verdict: GameVerdict): GameBadge {
-  const kind: GameBadgeKind = toBadgeKind(verdict.rank);
-  if (verdict.rank === Rank.NONE) {
-    return { kind, text: DrawResultMessages.NO_MATCH };
+function toClaim(ticket: Ticket, drawState: DrawState): TicketClaim {
+  if (drawState.status !== DrawStatus.DRAWN) {
+    return { hasPrize: false };
   }
-  return { kind, text: fillMessage(LottoMessages.RANK, { rank: verdict.rank }) };
+  const verdict: TicketVerdict = judgeTicket(ticket, drawState.draw);
+  if (verdict.bestRank === Rank.NONE) {
+    return { hasPrize: false };
+  }
+  // 1~3등 금액은 추첨 뒤 집계해 발표한다 — 그 전에는 합계가 0 이다
+  let prizeLabel: string = TicketCardMessages.PRIZE_PENDING;
+  if (verdict.prizeTotal > 0) {
+    prizeLabel = fillMessage(TicketCardMessages.PRIZE, { amount: formatWon(verdict.prizeTotal) });
+  }
+  return { hasPrize: true, rank: verdict.bestRank, prizeLabel };
+}
+
+/** 읽었을 때 받침 없이 끝나는 숫자 — 이(2)·사(4)·오(5)·구(9) */
+const LAST_DIGITS_WITHOUT_FINAL_CONSONANT: readonly number[] = [2, 4, 5, 9];
+
+function toDeleteTitle(title: string, order: number): string {
+  if (LAST_DIGITS_WITHOUT_FINAL_CONSONANT.includes(order % 10)) {
+    return fillMessage(TicketDeleteMessages.TITLE_WITHOUT_FINAL_CONSONANT, { title });
+  }
+  return fillMessage(TicketDeleteMessages.TITLE_WITH_FINAL_CONSONANT, { title });
 }

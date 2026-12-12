@@ -1,30 +1,26 @@
 import { createContext } from 'react';
-import { DEFAULT_TEXT_SIZE, TextSize } from '../enums/viewSettings';
+import { ColorMode, DEFAULT_TEXT_SIZE, TextSize } from '../enums/viewSettings';
 
-/** 보통이 디자인 원본이고 한 단계마다 15% 씩 — 작게에서도 가장 작은 글자(13pt)가 iOS 최소 11pt 아래로 내려가지 않는다 */
+/** 글자 크기와 번호 공 크기에만 곱한다 — 간격과 누르는 영역은 그대로 둔다 */
 export const textScale: Record<TextSize, number> = {
-  [TextSize.SMALL]: 0.85,
+  [TextSize.SMALL]: 0.9,
   [TextSize.NORMAL]: 1,
-  [TextSize.LARGE]: 1.15,
-};
-
-/** 용지 안 볼은 글자보다 한 단계 더 키운다 — 크게에서 1.15 배로는 번호가 작아 보였다(soo) */
-export const ballScale: Record<TextSize, number> = {
-  [TextSize.SMALL]: 0.85,
-  [TextSize.NORMAL]: 1,
-  [TextSize.LARGE]: 1.3,
+  [TextSize.LARGE]: 1.2,
 };
 
 export interface ViewSettings {
+  /** 화면 모드가 '휴대폰 설정' 이면 휴대폰의 모드를 따른 결과 */
   isDarkMode: boolean;
+  colorMode: ColorMode;
   textSize: TextSize;
-  onChangeDarkMode: (isOn: boolean) => void;
+  onChangeColorMode: (mode: ColorMode) => void;
   onChangeTextSize: (size: TextSize) => void;
 }
 
 export const ViewSettingsContext = createContext<ViewSettings>({
   isDarkMode: false,
+  colorMode: ColorMode.SYSTEM,
   textSize: DEFAULT_TEXT_SIZE,
-  onChangeDarkMode: () => undefined,
+  onChangeColorMode: () => undefined,
   onChangeTextSize: () => undefined,
 });

@@ -1,32 +1,23 @@
 import { useState, type RefObject } from 'react';
-import type { ScrollView } from 'react-native';
+import { useWindowDimensions, type ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ONBOARDING_STEPS, OnboardingStep } from '../enums/onboarding';
-import {
-  ONBOARDING_BODY, ONBOARDING_TITLE, OnboardingMessages, OnboardingStepMessages
-} from '../enums/onboardingMessages';
+import { ONBOARDING_BODY, ONBOARDING_TITLE, OnboardingMessages } from '../enums/onboardingMessages';
 import { completeOnboarding } from '../services/onboardingService';
 import { Route } from '../../common/enums/routes';
 import type { StackNavigation } from '../../common/types/navigation';
-import { fillMessage } from '../../common/lib/fillMessage';
 import { usePager, type PagerView } from '../../common/hooks/usePager';
 
 export interface OnboardingPage {
   step: OnboardingStep;
-  stepLabel: string;
   title: string;
   body: string;
 }
 
 // 단계·문구가 전부 상수라 페이지 목록도 렌더와 무관한 상수다
 const ONBOARDING_PAGES: OnboardingPage[] = [];
-for (const [index, pageStep] of ONBOARDING_STEPS.entries()) {
-  ONBOARDING_PAGES.push({
-    step: pageStep,
-    stepLabel: fillMessage(OnboardingStepMessages.PROGRESS, { current: index + 1, total: ONBOARDING_STEPS.length }),
-    title: ONBOARDING_TITLE[pageStep],
-    body: ONBOARDING_BODY[pageStep],
-  });
+for (const pageStep of ONBOARDING_STEPS) {
+  ONBOARDING_PAGES.push({ step: pageStep, title: ONBOARDING_TITLE[pageStep], body: ONBOARDING_BODY[pageStep] });
 }
 
 export interface OnboardingView {
@@ -35,7 +26,8 @@ export interface OnboardingView {
   pagerRef: RefObject<ScrollView | null>;
   pager: PagerView;
   ctaLabel: string;
-  skipLabel: string;
+  /** 마지막 장에는 '건너뛰기' 가 없다 */
+  canSkip: boolean;
   dots: { step: OnboardingStep; isActive: boolean }[];
   onNext: () => void;
   onSkip: () => void;
@@ -50,7 +42,8 @@ export function useOnboarding(): OnboardingView {
     navigation.replace(Route.HOME);
   };
 
-  const { pagerRef, pager } = usePager(stepIndex, setStepIndex);
+  const { width: windowWidth } = useWindowDimensions();
+  const { pagerRef, pager } = usePager(stepIndex, setStepIndex, windowWidth);
   const isLastStep: boolean = stepIndex === ONBOARDING_STEPS.length - 1;
 
   let ctaLabel: OnboardingMessages;
@@ -65,7 +58,7 @@ export function useOnboarding(): OnboardingView {
     pagerRef,
     pager,
     ctaLabel,
-    skipLabel: OnboardingMessages.SKIP,
+    canSkip: !isLastStep,
     dots: ONBOARDING_STEPS.map((dotStep, index) => ({ step: dotStep, isActive: index === stepIndex })),
     onNext: () => {
       if (isLastStep) {

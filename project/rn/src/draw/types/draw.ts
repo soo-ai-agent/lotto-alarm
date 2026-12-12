@@ -13,6 +13,11 @@ export interface Lt645DrawItem {
   rnk3WnAmt: number;
   rnk4WnAmt: number;
   rnk5WnAmt: number;
+  rnk1WnNope: number;
+  rnk2WnNope: number;
+  rnk3WnNope: number;
+  rnk4WnNope: number;
+  rnk5WnNope: number;
 }
 
 export interface Lt645Response {

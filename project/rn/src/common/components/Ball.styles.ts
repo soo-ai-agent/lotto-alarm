@@ -1,9 +1,12 @@
-import { palette, fontSizeWithLineHeight } from '../design/tokens';
+import { ballFont, ballSize, palette, size as sizes, tabularNumbers } from '../design/tokens';
+import { BallLook, BallSize } from '../enums/lotto';
 import type { Theme } from '../design/tokens';
 
 const BALL_RANGE_SIZE: number = 10;
+const BONUS_RING_WIDTH: number = 2;
 
-function ballColor(value: number): string {
+/** 번호 구간의 공 색 — 직접 입력 번호판의 고른 칸도 같은 색으로 채운다 */
+export function ballColor(value: number): string {
   const { first, second, third, fourth, fifth } = palette.ball;
   const bucket: number = Math.ceil(value / BALL_RANGE_SIZE);
   if (bucket <= 1) {
@@ -22,35 +25,42 @@ function ballColor(value: number): string {
 }
 
 export const ballStyles = (theme: Theme) => ({
-  base: (size: number, isMuted: boolean, value: number) => {
-    let borderWidth: number = 0;
+  /** 공 크기는 글자 크기 설정의 배율을 함께 따른다 */
+  ball: (size: BallSize, look: BallLook, value: number, scale: number) => {
+    const diameter: number = ballSize[size] * scale;
     let backgroundColor: string = ballColor(value);
-    if (isMuted) {
-      borderWidth = 1;
+    let borderWidth: number = 0;
+    let borderColor: string = theme.outline;
+    if (look === BallLook.PLAIN) {
+      backgroundColor = theme.inset;
+    }
+    if (look === BallLook.OUTLINED) {
       backgroundColor = 'transparent';
+      borderWidth = sizes.winBorder;
+    }
+    if (look === BallLook.BONUS) {
+      borderWidth = BONUS_RING_WIDTH;
+      borderColor = theme.primary;
     }
     return {
-      width: size,
-      height: size,
-      borderRadius: size / 2,
+      width: diameter,
+      height: diameter,
+      borderRadius: diameter / 2,
       alignItems: 'center' as const,
       justifyContent: 'center' as const,
-      borderWidth,
-      borderColor: theme.ballMissBorder,
       backgroundColor,
+      borderWidth,
+      borderColor,
     };
   },
-  label: (size: number, isMuted: boolean) => {
-    let color: string = palette.onBall;
-    if (isMuted) {
-      color = theme.ballMissInk;
+  label: (size: BallSize, look: BallLook) => {
+    let color: string = palette.ballInk;
+    if (look === BallLook.PLAIN) {
+      color = theme.strong;
     }
-    return {
-      ...fontSizeWithLineHeight(size * 0.45),
-      fontWeight: '700' as const,
-      fontVariant: ['tabular-nums' as const],
-      color,
-    };
+    if (look === BallLook.OUTLINED) {
+      color = theme.muted;
+    }
+    return { ...ballFont[size], ...tabularNumbers, fontWeight: '700' as const, color };
   },
-  row: (gap: number) => ({ flexDirection: 'row' as const, flexWrap: 'wrap' as const, flexShrink: 0, maxWidth: '100%' as const, gap }),
 });

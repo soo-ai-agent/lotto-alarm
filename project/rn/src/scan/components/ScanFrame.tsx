@@ -1,9 +1,8 @@
 import React from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { AppText } from '../../common/components/AppText';
 import { useStyles } from '../../common/design/useStyles';
-import { ScanLine } from './ScanLine';
-import { CameraResultMessages } from '../enums/messages';
+import { ScanMessages } from '../enums/messages';
 import { scanFrameStyles } from './ScanFrame.styles';
 
 interface ScanFrameProps {
@@ -12,26 +11,25 @@ interface ScanFrameProps {
   unparsedCode: string;
 }
 
+/** 모서리만 있는 조준틀과 그 아래 안내 두 줄 */
 export function ScanFrame({ guideMessage, unparsedCode }: ScanFrameProps): React.ReactElement {
   const styles = useStyles(scanFrameStyles);
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.center}>
-      <View style={styles.frame}>
-        <View style={styles.corner('top', 'left')} />
-        <View style={styles.corner('top', 'right')} />
-        <View style={styles.corner('bottom', 'left')} />
-        <View style={styles.corner('bottom', 'right')} />
-        <ScanLine />
+    <View style={styles.center}>
+      <View style={styles.frame} accessible={false}>
+        <View style={styles.cornerTopLeft} />
+        <View style={styles.cornerTopRight} />
+        <View style={styles.cornerBottomLeft} />
+        <View style={styles.cornerBottomRight} />
       </View>
-      <AppText style={styles.guide}>{CameraResultMessages.GUIDE}</AppText>
-      <AppText style={styles.guideSub}>{guideMessage}</AppText>
+      <AppText accessibilityRole="alert" style={styles.guide}>{guideMessage}</AppText>
       {unparsedCode !== '' && (
         <View style={styles.rawCodeBox}>
-          <AppText style={styles.rawCodeTitle}>{CameraResultMessages.UNPARSED_CODE_TITLE}</AppText>
+          <AppText style={styles.rawCode}>{ScanMessages.UNPARSED_CODE_TITLE}</AppText>
           <AppText style={styles.rawCode} selectable>{unparsedCode}</AppText>
         </View>
       )}
-    </ScrollView>
+    </View>
   );
 }

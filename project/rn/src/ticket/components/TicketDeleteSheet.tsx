@@ -1,31 +1,30 @@
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { AppText } from '../../common/components/AppText';
-import { useStyles } from '../../common/design/useStyles';
-import { SelectedTicketMessages } from '../enums/messages';
-import { ticketDeleteSheetStyles } from './TicketDeleteSheet.styles';
 import { BottomSheet } from '../../common/components/BottomSheet';
+import { Button } from '../../common/components/Button';
+import { useStyles } from '../../common/design/useStyles';
+import { ButtonKind } from '../../common/enums/button';
+import { TicketDeleteMessages } from '../enums/messages';
+import { ticketDeleteSheetStyles } from './TicketDeleteSheet.styles';
+import type { TicketDeleteView } from '../hooks/useTicketDelete';
 
-interface TicketDeleteSheetProps {
-  isVisible: boolean;
-  onCancel: () => void;
-  onConfirm: () => void;
-}
-
-export function TicketDeleteSheet({ isVisible, onCancel, onConfirm }: TicketDeleteSheetProps): React.ReactElement {
+/** 삭제는 되돌릴 수 없어 한 번 더 묻는다 — 위험색은 이 시트의 삭제 버튼에만 쓴다 */
+export function TicketDeleteSheet({ state, onCancel, onConfirm }: TicketDeleteView): React.ReactElement {
   const styles = useStyles(ticketDeleteSheetStyles);
 
   return (
-    <BottomSheet onClose={onCancel}
-      isVisible={isVisible} title={SelectedTicketMessages.DELETE_TITLE} body={SelectedTicketMessages.DELETE_BODY}
-    >
+    <BottomSheet isVisible={state.isOpen} isTall={false} onClose={onCancel}>
+      {state.isOpen && (
+        <View style={styles.texts}>
+          <AppText style={styles.title}>{state.title}</AppText>
+          <AppText style={styles.meta}>{state.meta}</AppText>
+          <AppText style={styles.body}>{TicketDeleteMessages.BODY}</AppText>
+        </View>
+      )}
       <View style={styles.actions}>
-        <Pressable accessibilityRole="button" onPress={onCancel} style={({ pressed }) => [styles.cancelButton, pressed && styles.pressed]}>
-          <AppText style={styles.cancelLabel}>{SelectedTicketMessages.DELETE_CANCEL}</AppText>
-        </Pressable>
-        <Pressable accessibilityRole="button" onPress={onConfirm} style={({ pressed }) => [styles.confirmButton, pressed && styles.pressed]}>
-          <AppText style={styles.confirmLabel}>{SelectedTicketMessages.DELETE_CONFIRM}</AppText>
-        </Pressable>
+        <Button label={TicketDeleteMessages.CONFIRM} kind={ButtonKind.DANGER} onPress={onConfirm} />
+        <Button label={TicketDeleteMessages.CANCEL} kind={ButtonKind.PLAIN} onPress={onCancel} />
       </View>
     </BottomSheet>
   );

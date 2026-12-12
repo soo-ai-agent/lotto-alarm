@@ -21,6 +21,8 @@ export interface Draw {
   drawDate: string;
   /** 등수별 1인당 당첨금. 추첨 직후 집계 전이면 0 이다(isPrizeAnnounced) */
   prizeByRank: Record<Rank, number>;
+  /** 등수별 당첨 게임 수. 집계 전이거나, 이 값을 저장하기 전에 받아 둔 회차면 0 이다(hasWinnerCounts) */
+  winnerCountByRank: Record<Rank, number>;
 }
 
 export type DrawByRound = Partial<Record<number, Draw>>;

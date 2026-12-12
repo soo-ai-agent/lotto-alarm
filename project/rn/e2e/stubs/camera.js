@@ -78,7 +78,7 @@ function CameraView({ style, onBarcodeScanned }) {
 }
 
 function useCameraPermissions() {
-  return [{ granted: true, canAskAgain: true, status: 'granted' }, async () => {}];
+  return [{ granted: true, canAskAgain: true, status: 'granted' }, async () => {}, async () => {}];
 }
 
 module.exports = { CameraView, useCameraPermissions };

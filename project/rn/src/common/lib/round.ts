@@ -75,8 +75,10 @@ export function formatDrawDate(round: number): string {
   return `${parts.month}월 ${parts.day}일`;
 }
 
-export function formatDrawDateTime(round: number): string {
-  return `${formatDrawDate(round)} (토) 오후 8시 35분`;
+/** '2026.12.05.' — 회차 이동과 회차 목록에서 회차 옆에 적는 추첨일 */
+export function formatDrawDateDots(round: number): string {
+  const parts: KstParts = toKstParts(drawAt(round));
+  return `${parts.year}.${parts.month.padStart(2, '0')}.${parts.day.padStart(2, '0')}.`;
 }
 
 export function formatRegisteredDate(registeredAt: string): string {
@@ -84,13 +86,21 @@ export function formatRegisteredDate(registeredAt: string): string {
   return `${parts.month}월 ${parts.day}일`;
 }
 
-export function formatDrawYear(round: number): string {
-  return toKstParts(drawAt(round)).year;
-}
+const DAY_MS: number = 24 * 60 * 60 * 1000;
+/** 추첨은 토요일이고 당첨금은 다음 영업일인 월요일부터 준다 */
+const PAYOUT_START_AFTER_DRAW_MS: number = 2 * DAY_MS;
 
-export function formatMonthKey(round: number): string {
-  const parts: KstParts = toKstParts(drawAt(round));
-  return `${parts.year}년 ${parts.month}월`;
+/**
+ * 당첨금을 받을 수 있는 마지막 날 — 지급개시일(추첨 다음 영업일)부터 1년. '2027년 12월 7일(화)'
+ * ponytail: 공휴일은 세지 않는다. 월요일이 공휴일인 회차는 실제 기한이 하루 늦다 — 공휴일 표가 필요해지면 넣는다
+ */
+export function formatPayoutDeadline(round: number): string {
+  const start: KstParts = toKstParts(new Date(drawAt(round).getTime() + PAYOUT_START_AFTER_DRAW_MS));
+  // KST 달력 날짜의 정오 — 어느 시간대에서 계산해도 같은 날짜가 나온다
+  const deadline: Date = new Date(Date.UTC(Number(start.year) + 1, Number(start.month) - 1, Number(start.day), 3));
+  const parts: KstParts = toKstParts(deadline);
+  const weekday: string = new Intl.DateTimeFormat('ko-KR', { timeZone: TIME_ZONE, weekday: 'short' }).format(deadline);
+  return `${parts.year}년 ${parts.month}월 ${parts.day}일(${weekday})`;
 }
 
 interface KstParts {

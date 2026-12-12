@@ -63,6 +63,9 @@ function ticket(round, games, id = 'seed-1', registeredAt = '2026-08-10T03:00:00
 /** 1~5등 1인당 당첨금 — 실제 1243회 응답 값 */
 const PRIZE_FIELDS = { rnk1WnAmt: 2592525282, rnk2WnAmt: 45087397, rnk3WnAmt: 1443902, rnk4WnAmt: 50000, rnk5WnAmt: 5000 };
 const PRIZE_COLUMN = Object.values(PRIZE_FIELDS).join(',');
+/** 1~5등 당첨 게임 수 */
+const WINNER_COUNT_FIELDS = { rnk1WnNope: 11, rnk2WnNope: 87, rnk3WnNope: 2904, rnk4WnNope: 146512, rnk5WnNope: 2439186 };
+const WINNER_COUNT_COLUMN = Object.values(WINNER_COUNT_FIELDS).join(',');
 
 function quote(text) {
   return `'${String(text).replace(/'/g, "''")}'`;
@@ -89,9 +92,9 @@ function seedSql(tickets, drawRounds, onboarded) {
   for (const round of drawRounds) {
     const draw = DRAWS[round];
     lines.push(
-      `INSERT INTO draws (round, draw_date, numbers, bonus, prizes) VALUES ` +
+      `INSERT INTO draws (round, draw_date, numbers, bonus, prizes, winner_counts) VALUES ` +
         `(${round}, ${quote(draw.date)}, ${quote(draw.numbers.join(','))}, ${draw.bonus}, ` +
-        `${quote(PRIZE_COLUMN)});`,
+        `${quote(PRIZE_COLUMN)}, ${quote(WINNER_COUNT_COLUMN)});`,
     );
   }
   if (onboarded) {
@@ -120,6 +123,7 @@ function drawBody(round) {
           tm6WnNo: draw.numbers[5],
           bnsWnNo: draw.bonus,
           ...PRIZE_FIELDS,
+          ...WINNER_COUNT_FIELDS,
         },
       ],
     },
@@ -360,7 +364,7 @@ async function main() {
   await scenario(browser, '번호 직접 입력', {}, async (page, capture) => {
     await tap(page, '첫 용지 등록하기');
     await tap(page, '번호 직접 입력');
-    await expectVisible(page, ['1237', '번호 6개 선택', '지우기', '자동', '수동', '반자동']);
+    await expectVisible(page, ['1237', '번호를 입력해 주세요', '지우기', '자동', '수동', '반자동']);
     await capture('manual-empty');
 
     for (const number of [3, 11, 17]) await tapExact(page, number);

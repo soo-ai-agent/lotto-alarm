@@ -3,8 +3,7 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 const REQUIRED_ENV_NAMES: string[] = [
   'ADMOB_ANDROID_APP_ID', 'ADMOB_IOS_APP_ID',
-  'EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID', 'EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL_ID',
-  'EXPO_PUBLIC_ADMOB_IOS_BANNER_ID', 'EXPO_PUBLIC_ADMOB_IOS_INTERSTITIAL_ID'
+  'EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID', 'EXPO_PUBLIC_ADMOB_IOS_BANNER_ID'
 ];
 
 export default function appConfig({ config, projectRoot }: ConfigContext): Partial<ExpoConfig> {

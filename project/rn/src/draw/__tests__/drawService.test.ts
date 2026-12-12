@@ -16,6 +16,7 @@ const successBody: Lt645Response = {
         tm1WnNo: 8, tm2WnNo: 13, tm3WnNo: 21, tm4WnNo: 29, tm5WnNo: 35, tm6WnNo: 42,
         bnsWnNo: 4,
         rnk1WnAmt: 2592525282, rnk2WnAmt: 45087397, rnk3WnAmt: 1443902, rnk4WnAmt: 50000, rnk5WnAmt: 5000,
+        rnk1WnNope: 11, rnk2WnNope: 87, rnk3WnNope: 2904, rnk4WnNope: 146512, rnk5WnNope: 2439186,
       },
     ],
   },
@@ -47,6 +48,10 @@ describe('fetchDraw', () => {
         prizeByRank: {
           [Rank.NONE]: 0, [Rank.FIRST]: 2592525282, [Rank.SECOND]: 45087397, [Rank.THIRD]: 1443902,
           [Rank.FOURTH]: 50000, [Rank.FIFTH]: 5000,
+        },
+        winnerCountByRank: {
+          [Rank.NONE]: 0, [Rank.FIRST]: 11, [Rank.SECOND]: 87, [Rank.THIRD]: 2904, [Rank.FOURTH]: 146512,
+          [Rank.FIFTH]: 2439186,
         },
       },
     });
@@ -84,6 +89,9 @@ describe('toRoundsToFetch', () => {
       round: 1156, numbers: [8, 13, 21, 29, 35, 42], bonus: 4, drawDate: '2026-08-01',
       prizeByRank: {
         [Rank.NONE]: 0, [Rank.FIRST]: 1, [Rank.SECOND]: 1, [Rank.THIRD]: 1, [Rank.FOURTH]: 50000, [Rank.FIFTH]: 5000,
+      },
+      winnerCountByRank: {
+        [Rank.NONE]: 0, [Rank.FIRST]: 1, [Rank.SECOND]: 1, [Rank.THIRD]: 1, [Rank.FOURTH]: 1, [Rank.FIFTH]: 1,
       },
     };
     const unannounced: Draw = { ...announced, round: 1157, prizeByRank: { ...announced.prizeByRank, [Rank.FIFTH]: 0 } };

@@ -1,10 +1,9 @@
-import { CelebrationLevel, DrawStatus, GameLabel, PickMode, Rank } from '../enums/lotto';
+import { DrawStatus, GameLabel, PickMode, Rank } from '../enums/lotto';
 import type { Draw, DrawByRound, DrawState, Game, GameVerdict, Ticket, TicketVerdict } from '../types/lotto';
 
 export const GAME_LABELS: readonly GameLabel[] = Object.values(GameLabel);
 export const MAX_GAMES = 5;
 export const NUMBERS_PER_GAME = 6;
-export const PRICE_PER_GAME = 1000;
 export const MIN_NUMBER = 1;
 export const MAX_NUMBER = 45;
 
@@ -85,19 +84,16 @@ export function isPrizeAnnounced(draw: Draw): boolean {
   return draw.prizeByRank[Rank.FIFTH] > 0;
 }
 
+/** 당첨 게임 수를 저장하기 전에 받아 둔 회차는 당첨금만 있다 — 5등은 매 회차 당첨자가 있어 0 이면 아직 못 받은 것이다 */
+export function hasWinnerCounts(draw: Draw): boolean {
+  return draw.winnerCountByRank[Rank.FIFTH] > 0;
+}
+
 function isBetterRank(candidate: Rank, current: Rank): boolean {
   if (candidate === Rank.NONE) {
     return false;
   }
   return current === Rank.NONE || candidate < current;
-}
-
-export function countGames(tickets: Ticket[]): number {
-  let total: number = 0;
-  for (const ticket of tickets) {
-    total += ticket.games.length;
-  }
-  return total;
 }
 
 export function fixedPrizeOf(rank: Rank): number {
@@ -106,19 +102,6 @@ export function fixedPrizeOf(rank: Rank): number {
 
 export function isHighlightRank(rank: Rank): boolean {
   return rank === Rank.FIRST || rank === Rank.SECOND;
-}
-
-export function toCelebrationLevel(rank: Rank): CelebrationLevel {
-  if (rank === Rank.FIRST) {
-    return CelebrationLevel.GRAND;
-  }
-  if (rank === Rank.SECOND) {
-    return CelebrationLevel.BIG;
-  }
-  if (rank === Rank.THIRD) {
-    return CelebrationLevel.QUIET;
-  }
-  return CelebrationLevel.PLAIN;
 }
 
 const HUNDRED_MILLION: number = 100000000;

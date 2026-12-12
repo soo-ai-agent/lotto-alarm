@@ -1,7 +1,7 @@
 import { requestDraw } from '../api/draw';
 import { insertDraws, readDraws } from '../storage/drawStorage';
 import { isDrawn } from '../../common/lib/round';
-import { isPrizeAnnounced } from '../../common/lib/lottoRules';
+import { hasWinnerCounts, isPrizeAnnounced } from '../../common/lib/lottoRules';
 import { Rank } from '../../common/enums/lotto';
 import { CheckRoundResult } from '../../common/enums/results';
 import { DrawResultMessages } from '../enums/messages';
@@ -54,6 +54,14 @@ export async function fetchDraw(round: number): Promise<FetchDrawOutcome> {
         [Rank.FOURTH]: item.rnk4WnAmt,
         [Rank.FIFTH]: item.rnk5WnAmt,
       },
+      winnerCountByRank: {
+        [Rank.NONE]: 0,
+        [Rank.FIRST]: item.rnk1WnNope,
+        [Rank.SECOND]: item.rnk2WnNope,
+        [Rank.THIRD]: item.rnk3WnNope,
+        [Rank.FOURTH]: item.rnk4WnNope,
+        [Rank.FIFTH]: item.rnk5WnNope,
+      },
     },
   };
 }
@@ -99,12 +107,12 @@ export async function loadOrFetchDraws(rounds: number[]): Promise<CollectDrawsOu
   return { draws, failedRounds, errorMessage };
 }
 
-/** 아직 없는 회차와, 당첨번호는 있지만 당첨금이 집계 전이던 회차 */
+/** 아직 없는 회차와, 당첨번호는 있지만 당첨금·당첨 게임 수가 비어 있는 회차 */
 export function toRoundsToFetch(rounds: number[], known: DrawByRound): number[] {
   const toFetch: number[] = [];
   for (const round of rounds) {
     const draw: Draw | undefined = known[round];
-    if (draw === undefined || !isPrizeAnnounced(draw)) {
+    if (draw === undefined || !isPrizeAnnounced(draw) || !hasWinnerCounts(draw)) {
       toFetch.push(round);
     }
   }

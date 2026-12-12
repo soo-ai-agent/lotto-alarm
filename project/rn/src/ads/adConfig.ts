@@ -1,25 +1,14 @@
 import { Platform } from 'react-native';
 import { TestIds } from 'react-native-google-mobile-ads';
 
+/** 광고는 홈 맨 아래 배너 하나뿐이다 */
 interface AdUnitIds {
   banner: string;
-  interstitial: string;
 }
 
-const TEST_AD_UNITS: AdUnitIds = {
-  banner: TestIds.ADAPTIVE_BANNER,
-  interstitial: TestIds.INTERSTITIAL
-};
-
-const IOS_AD_UNITS: AdUnitIds = {
-  banner: process.env.EXPO_PUBLIC_ADMOB_IOS_BANNER_ID,
-  interstitial: process.env.EXPO_PUBLIC_ADMOB_IOS_INTERSTITIAL_ID
-};
-
-const ANDROID_AD_UNITS: AdUnitIds = {
-  banner: process.env.EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID,
-  interstitial: process.env.EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL_ID
-};
+const TEST_AD_UNITS: AdUnitIds = { banner: TestIds.ADAPTIVE_BANNER };
+const IOS_AD_UNITS: AdUnitIds = { banner: process.env.EXPO_PUBLIC_ADMOB_IOS_BANNER_ID };
+const ANDROID_AD_UNITS: AdUnitIds = { banner: process.env.EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID };
 
 function selectAdUnits(): AdUnitIds {
   if (__DEV__) {
@@ -31,7 +20,7 @@ function selectAdUnits(): AdUnitIds {
   if (Platform.OS === 'android') {
     return ANDROID_AD_UNITS;
   }
-  return { banner: '', interstitial: '' };
+  return { banner: '' };
 }
 
 export const adUnits: AdUnitIds = selectAdUnits();

@@ -1,0 +1,67 @@
+import { ballSize, space, tabularNumbers, typeScale } from '../../common/design/tokens';
+import type { Theme } from '../../common/design/tokens';
+
+const PRIZE_ROW_MIN_HEIGHT: number = 56;
+/** 당첨번호와 보너스 번호 사이 '+' 가 차지하는 폭 */
+const PLUS_WIDTH: number = 14;
+
+export const drawPanelStyles = (theme: Theme) => ({
+  panel: {
+    marginTop: space.md,
+    marginHorizontal: space.screen,
+    paddingTop: space.lg,
+    paddingBottom: space.xs,
+    alignItems: 'center' as const,
+    gap: space.md,
+  },
+  label: { ...typeScale.body, color: theme.muted, textAlign: 'center' as const },
+  timeLeft: { ...typeScale.amount, ...tabularNumbers, color: theme.strong, textAlign: 'center' as const },
+  note: { ...typeScale.caption, color: theme.muted, textAlign: 'center' as const },
+  title: { ...typeScale.headline, color: theme.strong, textAlign: 'center' as const },
+  noticeBody: { ...typeScale.caption, color: theme.muted, textAlign: 'center' as const },
+  balls: {
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    gap: space.xs,
+  },
+  bonus: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space.xs },
+  plus: {
+    ...typeScale.headline, fontWeight: '400' as const, width: PLUS_WIDTH, textAlign: 'center' as const,
+    color: theme.muted,
+  },
+  plusSpace: { width: PLUS_WIDTH },
+  emptyBall: (scale: number) => {
+    const diameter: number = ballSize.draw * scale;
+    return { width: diameter, height: diameter, borderRadius: diameter / 2, backgroundColor: theme.line };
+  },
+  firstPrize: {
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
+    justifyContent: 'center' as const,
+    columnGap: 6,
+  },
+  firstPrizeLabel: { ...typeScale.body, color: theme.strong },
+  firstPrizeAmount: { ...typeScale.body, ...tabularNumbers, fontWeight: '700' as const, color: theme.strong },
+  table: { marginTop: space.md, marginHorizontal: space.screen },
+  prizeRow: (isFirst: boolean) => {
+    let borderTopWidth: number = 1;
+    if (isFirst) {
+      borderTopWidth = 0;
+    }
+    return {
+      minHeight: PRIZE_ROW_MIN_HEIGHT,
+      flexDirection: 'row' as const,
+      alignItems: 'center' as const,
+      justifyContent: 'space-between' as const,
+      gap: space.md,
+      borderTopWidth,
+      borderTopColor: theme.line,
+    };
+  },
+  prizeRank: { ...typeScale.body, fontWeight: '700' as const, color: theme.strong },
+  prizeValues: { alignItems: 'flex-end' as const },
+  prizeAmount: { ...typeScale.body, ...tabularNumbers, fontWeight: '700' as const, color: theme.strong },
+  prizeCount: { ...typeScale.caption, ...tabularNumbers, color: theme.muted },
+});

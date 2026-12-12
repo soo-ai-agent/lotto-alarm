@@ -1,10 +1,10 @@
 import {
-  formatWon, judgeGame, judgeTicket, judgeTickets, countGames, hasSameGames, toCelebrationLevel, toDrawState
+  formatWon, judgeGame, judgeTicket, judgeTickets, hasSameGames, toDrawState
 } from '../lib/lottoRules';
 import {
   currentRound, drawAt, formatRegisteredDate, isDrawn, isSellableRound, latestDrawnRound, timeLeftUntil, isSalesClosed
 } from '../lib/round';
-import { CelebrationLevel, DrawStatus, GameLabel, PickMode, Rank, TicketSource } from '../enums/lotto';
+import { DrawStatus, GameLabel, PickMode, Rank, TicketSource } from '../enums/lotto';
 import type { Draw, Game, Ticket } from '../types/lotto';
 
 const draw: Draw = {
@@ -12,6 +12,10 @@ const draw: Draw = {
   prizeByRank: {
     [Rank.NONE]: 0, [Rank.FIRST]: 2592525282, [Rank.SECOND]: 45087397, [Rank.THIRD]: 1443902, [Rank.FOURTH]: 50000,
     [Rank.FIFTH]: 5000,
+  },
+  winnerCountByRank: {
+    [Rank.NONE]: 0, [Rank.FIRST]: 11, [Rank.SECOND]: 87, [Rank.THIRD]: 2904, [Rank.FOURTH]: 146512,
+    [Rank.FIFTH]: 2439186,
   },
 };
 
@@ -34,14 +38,6 @@ describe('judgeTicket', () => {
   it('당첨 게임이 여럿이면 가장 높은 등수를 고른다', () => {
     const ticket: Ticket = ticketWith('ticket-1', [[8, 13, 21, 43, 44, 45], [8, 13, 21, 29, 44, 45]]);
     expect(judgeTicket(ticket, draw)).toEqual({ bestRank: Rank.FOURTH, prizeTotal: 55000 });
-  });
-});
-
-describe('countGames', () => {
-  it('용지에 걸친 게임 수를 모두 센다', () => {
-    const two: Ticket = ticketWith('ticket-1', [[1, 2, 4, 5, 6, 8], [1, 2, 4, 5, 6, 8]]);
-    const one: Ticket = ticketWith('ticket-2', [[1, 2, 4, 5, 6, 8]]);
-    expect(countGames([two, one])).toBe(3);
   });
 });
 
@@ -150,16 +146,6 @@ describe('formatRegisteredDate', () => {
   it('KST 날짜로 표기한다', () => {
     // UTC 로는 8월 9일이지만 KST 로는 8월 10일이다
     expect(formatRegisteredDate('2026-08-09T20:00:00.000Z')).toBe('8월 10일');
-  });
-});
-
-describe('toCelebrationLevel', () => {
-  it('1등만 전면 연출', () => expect(toCelebrationLevel(Rank.FIRST)).toBe(CelebrationLevel.GRAND));
-  it('2등은 절반 강도', () => expect(toCelebrationLevel(Rank.SECOND)).toBe(CelebrationLevel.BIG));
-  it('3등은 은은하게', () => expect(toCelebrationLevel(Rank.THIRD)).toBe(CelebrationLevel.QUIET));
-  it('4·5등은 담담하게', () => {
-    expect(toCelebrationLevel(Rank.FOURTH)).toBe(CelebrationLevel.PLAIN);
-    expect(toCelebrationLevel(Rank.FIFTH)).toBe(CelebrationLevel.PLAIN);
   });
 });
 

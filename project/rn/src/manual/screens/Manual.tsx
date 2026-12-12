@@ -1,50 +1,52 @@
 import React from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '../../common/components/AppText';
+import { Button } from '../../common/components/Button';
 import { NavBar } from '../../common/components/NavBar';
+import { SegmentedControl } from '../../common/components/SegmentedControl';
 import { useStyles } from '../../common/design/useStyles';
+import { ButtonKind } from '../../common/enums/button';
 import { useManualEntry, type ManualEntryView } from '../hooks/useManualEntry';
 import { manualStyles } from './Manual.styles';
 import { ManualEntryMessages } from '../enums/messages';
-import { ManualRoundHeader } from '../components/ManualRoundHeader';
 import { GameTabs } from '../components/GameTabs';
 import { NumberSlots } from '../components/NumberSlots';
-import { PickModeChips } from '../components/PickModeChips';
 import { NumberPad } from '../components/NumberPad';
-import { RoundPickerSheet } from '../components/RoundPickerSheet';
+import { RoundNav } from '../../round/components/RoundNav';
+import { RoundSelectSheet } from '../../round/components/RoundSelectSheet';
+import { AlertAskSheet } from '../../alert/components/AlertAskSheet';
 
 export default function ManualEntryScreen(): React.ReactElement {
   const view: ManualEntryView = useManualEntry();
   const styles = useStyles(manualStyles);
-  const isLargeSystemText = useWindowDimensions().fontScale >= 1.8;
-  const saveAction = (
-      <Pressable onPress={view.saveButton.onSave} accessibilityRole="button"
-        accessibilityState={{ disabled: !view.saveButton.isSavable }} disabled={!view.saveButton.isSavable}
-        style={({ pressed }) => [styles.ctaWrap, pressed && styles.pressed]}>
-        <View style={styles.cta(view.saveButton.isSavable)}>
-          <AppText style={styles.ctaLabel(view.saveButton.isSavable)}>{view.saveButton.label}</AppText>
-        </View>
-      </Pressable>
-  );
 
   return (
     <SafeAreaView style={styles.screen}>
       <NavBar title={ManualEntryMessages.TITLE} onBack={view.onBack} />
 
       <ScrollView contentContainerStyle={styles.scroll}>
-        <ManualRoundHeader {...view.roundHeader} />
-        <GameTabs {...view.gameTabs} />
-        <NumberSlots {...view.numberSlots} />
-        <PickModeChips chips={view.pickModes} />
-        <View style={styles.band} />
-        <NumberPad {...view.numberPad} />
-        {isLargeSystemText && saveAction}
+        <RoundNav {...view.roundNav} />
+        <View style={styles.body}>
+          <GameTabs {...view.gameTabs} />
+          <NumberSlots {...view.numberSlots} />
+          <SegmentedControl options={view.pickModes} accessibilityLabel={ManualEntryMessages.PICK_MODE_LABEL} />
+          <NumberPad {...view.numberPad} />
+        </View>
       </ScrollView>
 
-      {!isLargeSystemText && saveAction}
+      <View style={styles.footer}>
+        <AppText accessibilityLiveRegion="polite" style={styles.hint}>{view.hint}</AppText>
+        <Button
+          label={ManualEntryMessages.SAVE}
+          kind={ButtonKind.PRIMARY}
+          onPress={view.onSave}
+          disabled={!view.isSavable}
+        />
+      </View>
 
-      <RoundPickerSheet {...view.roundPicker} />
+      <RoundSelectSheet {...view.roundSelectSheet} />
+      <AlertAskSheet {...view.alertAsk} />
     </SafeAreaView>
   );
 }

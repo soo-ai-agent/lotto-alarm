@@ -1,19 +1,31 @@
 import { useState } from 'react';
+import { formatDrawDateDots } from '../../common/lib/round';
 import { ROUND_PAGE_SIZE } from '../../common/lib/roundList';
-import { countWithTicket, onlyWithTicket, toSections, type RoundSection } from '../lib/roundSections';
+import { fillMessage } from '../../common/lib/fillMessage';
+import { onlyWithTicket, toRoundRows, type RoundRowView } from '../lib/roundRows';
 import { RoundFilter } from '../enums/roundFilter';
+import { RoundFilterMessages, RoundNavMessages } from '../enums/messages';
 import type { DrawByRound, Ticket } from '../../common/types/lotto';
+import type { SelectOption } from '../../common/types/selectOption';
 
 /** 이번 회차를 보고 있으면 회차가 넘어가도(일요일 새벽 판매 개시) 따라간다 — 고른 회차는 그대로 둔다 */
 type RoundChoiceState = { isCurrent: true } | { isCurrent: false; round: number };
 
+/** 회차 이동 줄 — ‹ 1253회차 (2026.12.05.) ⌄ › */
+export interface RoundNavView {
+  roundLabel: string;
+  dateLabel: string;
+  canGoPrevious: boolean;
+  canGoNext: boolean;
+  onPrevious: () => void;
+  onNext: () => void;
+  onOpenSheet: () => void;
+}
+
 export interface RoundSelectSheetView {
   isVisible: boolean;
-  sections: RoundSection[];
-  filter: RoundFilter;
-  /** 용지를 산 회차가 없으면 거를 것이 없어 0 — 칩 줄을 숨긴다 */
-  withTicketCount: number;
-  onChangeFilter: (filter: RoundFilter) => void;
+  rows: RoundRowView[];
+  filterTabs: SelectOption[];
   onLoadMore: () => void;
   onClose: () => void;
 }
@@ -21,8 +33,8 @@ export interface RoundSelectSheetView {
 export interface RoundSelect {
   selectedRound: number;
   isCurrentRound: boolean;
+  nav: RoundNavView;
   sheet: RoundSelectSheetView;
-  onOpenSheet: () => void;
 }
 
 export function useRoundSelect(
@@ -45,24 +57,39 @@ export function useRoundSelect(
     setIsVisible(false);
   };
 
-  let sections: RoundSection[] = [];
+  let rows: RoundRowView[] = [];
   if (isVisible) {
-    sections = toSections({ tickets, draws }, currentRound, roundCount, { selectedRound, select });
+    rows = toRoundRows({ tickets, draws }, currentRound, roundCount, { selectedRound, select });
   }
-  let shownSections: RoundSection[] = sections;
   if (filter === RoundFilter.WITH_TICKET) {
-    shownSections = onlyWithTicket(sections);
+    rows = onlyWithTicket(rows);
   }
+  const filterTabs: SelectOption[] = [];
+  for (const candidate of Object.values(RoundFilter)) {
+    filterTabs.push({
+      key: candidate, label: RoundFilterMessages[candidate], isSelected: candidate === filter,
+      onSelect: () => setFilter(candidate),
+    });
+  }
+  // 용지를 등록한 회차는 처음부터 전부 들어 있다 — 더 싣는 것은 전체 목록뿐이다
   const canLoadMore: boolean = filter === RoundFilter.ALL && roundCount < currentRound;
+
   return {
     selectedRound,
     isCurrentRound: choice.isCurrent,
+    nav: {
+      roundLabel: fillMessage(RoundNavMessages.ROUND, { round: selectedRound }),
+      dateLabel: fillMessage(RoundNavMessages.DRAW_DATE, { drawDate: formatDrawDateDots(selectedRound) }),
+      canGoPrevious: selectedRound > 1,
+      canGoNext: selectedRound < currentRound,
+      onPrevious: () => setChoice(toChoice(selectedRound - 1, currentRound)),
+      onNext: () => setChoice(toChoice(selectedRound + 1, currentRound)),
+      onOpenSheet: () => setIsVisible(true),
+    },
     sheet: {
       isVisible,
-      sections: shownSections,
-      filter,
-      withTicketCount: countWithTicket(sections),
-      onChangeFilter: setFilter,
+      rows,
+      filterTabs,
       onLoadMore: () => {
         if (canLoadMore) {
           setRoundCount(roundCount + ROUND_PAGE_SIZE);
@@ -70,7 +97,6 @@ export function useRoundSelect(
       },
       onClose: () => setIsVisible(false),
     },
-    onOpenSheet: () => setIsVisible(true),
   };
 }
 

@@ -19,6 +19,10 @@ const announced: Draw = {
     [Rank.NONE]: 0, [Rank.FIRST]: 2592525282, [Rank.SECOND]: 45087397, [Rank.THIRD]: 1443902, [Rank.FOURTH]: 50000,
     [Rank.FIFTH]: 5000,
   },
+  winnerCountByRank: {
+    [Rank.NONE]: 0, [Rank.FIRST]: 11, [Rank.SECOND]: 87, [Rank.THIRD]: 2904, [Rank.FOURTH]: 146512,
+    [Rank.FIFTH]: 2439186,
+  },
 };
 const unannounced: Draw = {
   ...announced,

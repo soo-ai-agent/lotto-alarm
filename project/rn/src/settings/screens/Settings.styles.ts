@@ -1,29 +1,34 @@
-import { radius, space, typeScale, fontSizeWithLineHeight, fontStep } from '../../common/design/tokens';
+import { size, space, typeScale } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
+const SWITCH_ROW_MIN_HEIGHT: number = 60;
+
 export const settingsStyles = (theme: Theme) => ({
-  screen: { flex: 1, backgroundColor: theme.bg },
-  scroll: { paddingBottom: 40 },
-  licenseRow: {
+  screen: { flex: 1, backgroundColor: theme.canvas },
+  scroll: { paddingHorizontal: space.screen, paddingBottom: space.xl },
+  sectionTitle: {
+    ...typeScale.caption, fontWeight: '600' as const, color: theme.muted, paddingTop: space.xl, paddingBottom: space.xs,
+  },
+  switchRow: {
+    minHeight: SWITCH_ROW_MIN_HEIGHT,
+    paddingVertical: space.sm,
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     justifyContent: 'space-between' as const,
-    paddingHorizontal: space.xl,
-    paddingVertical: space.lg,
+    gap: space.md,
   },
-  licenseTitle: { flex: 1, ...typeScale.body, fontWeight: '600' as const, color: theme.ink },
-  deniedRow: {
+  switchTexts: { flexShrink: 1, gap: space.xxs },
+  switchTrack: { true: theme.primary, false: theme.outline },
+  label: { ...typeScale.body, color: theme.strong },
+  note: { ...typeScale.caption, color: theme.muted },
+  field: { paddingTop: space.sm, paddingBottom: space.md, gap: space.sm },
+  linkRow: {
+    minHeight: size.button,
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     justifyContent: 'space-between' as const,
-    marginHorizontal: space.xl,
-    marginBottom: space.md,
-    paddingHorizontal: space.md,
-    paddingVertical: space.sm + 1,
-    borderRadius: radius.sm,
-    backgroundColor: theme.fill,
+    gap: space.md,
   },
-  deniedText: { flex: 1, ...typeScale.caption, color: theme.sub },
-  chevron: { ...fontSizeWithLineHeight(fontStep.md), color: theme.chevron },
-  divider: { height: 1, marginHorizontal: space.xl, backgroundColor: theme.band },
+  linkIconSize: 20,
+  linkIconColor: theme.muted,
 });

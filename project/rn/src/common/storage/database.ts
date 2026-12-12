@@ -26,7 +26,8 @@ CREATE TABLE IF NOT EXISTS draws (
   draw_date TEXT NOT NULL,
   numbers TEXT NOT NULL,
   bonus INTEGER NOT NULL,
-  prizes TEXT NOT NULL DEFAULT ''
+  prizes TEXT NOT NULL DEFAULT '',
+  winner_counts TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS settings (
@@ -50,17 +51,18 @@ export function getDatabase(): Promise<SQLite.SQLiteDatabase> {
 async function open(): Promise<SQLite.SQLiteDatabase> {
   const database: SQLite.SQLiteDatabase = await SQLite.openDatabaseAsync(DatabaseName.MAIN);
   await database.execAsync(SCHEMA);
-  await addDrawPrizesColumn(database);
+  await addDrawTextColumn(database, 'prizes');
+  await addDrawTextColumn(database, 'winner_counts');
   return database;
 }
 
-/** CREATE TABLE IF NOT EXISTS 는 이미 있는 표에 컬럼을 더하지 않는다 — 당첨금 컬럼 전에 설치한 기기를 맞춘다 */
-async function addDrawPrizesColumn(database: SQLite.SQLiteDatabase): Promise<void> {
+/** CREATE TABLE IF NOT EXISTS 는 이미 있는 표에 컬럼을 더하지 않는다 — 그 컬럼이 생기기 전에 설치한 기기를 맞춘다 */
+async function addDrawTextColumn(database: SQLite.SQLiteDatabase, name: 'prizes' | 'winner_counts'): Promise<void> {
   const columns: { name: string }[] = await database.getAllAsync('PRAGMA table_info(draws)');
-  if (columns.some((column) => column.name === 'prizes')) {
+  if (columns.some((column) => column.name === name)) {
     return;
   }
-  await database.execAsync("ALTER TABLE draws ADD COLUMN prizes TEXT NOT NULL DEFAULT ''");
+  await database.execAsync(`ALTER TABLE draws ADD COLUMN ${name} TEXT NOT NULL DEFAULT ''`);
 }
 
 export function toNumberColumn(numbers: number[]): string {

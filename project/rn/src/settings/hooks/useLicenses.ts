@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { OPEN_SOURCE_LICENSES } from '../lib/openSourceLicenses';
+import { fillMessage } from '../../common/lib/fillMessage';
+import { LicensesMessages } from '../enums/messages';
 import type { StackNavigation } from '../../common/types/navigation';
 
 export interface LicenseRow {
   name: string;
-  summary: string;
+  license: string;
+  versionLabel: string;
   text: string;
   isExpanded: boolean;
   onToggle: () => void;
@@ -26,7 +29,8 @@ export function useLicenses(): LicensesView {
     const isExpanded: boolean = library.name === expandedName;
     rows.push({
       name: library.name,
-      summary: `${library.version} · ${library.license}`,
+      license: library.license,
+      versionLabel: fillMessage(LicensesMessages.VERSION, { version: library.version }),
       text: library.text,
       isExpanded,
       onToggle: () => {

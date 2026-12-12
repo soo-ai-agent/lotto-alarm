@@ -21,7 +21,6 @@
     "licenses": "node scripts/make-licenses.js"
   },
   "dependencies": {
-    "@expo-google-fonts/dongle": "^0.4.1",
     "@react-navigation/native": "^7.4.1",
     "@react-navigation/native-stack": "^7.19.2",
     "eslint-config-expo": "~57.0.2",

@@ -1,73 +1,53 @@
 import React from 'react';
-import { Pressable, RefreshControl, ScrollView, useWindowDimensions, View } from 'react-native';
-import { AppText } from '../../common/components/AppText';
+import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useHome, type HomeView } from '../hooks/useHome';
 import { useStyles } from '../../common/design/useStyles';
 import { homeStyles } from './Home.styles';
-import { HomeHeader } from '../components/HomeHeader';
-import { HomeHero } from '../components/HomeHero';
-import { InlineRetryError } from '../components/InlineRetryError';
-import { PurchasedTickets } from '../components/PurchasedTickets';
-import { EmptyTicketArt } from '../components/EmptyTicketArt';
-import { Celebration } from '../../draw/components/Celebration';
-import { DrawAlertCard } from '../../alert/components/DrawAlertCard';
-import { AdBanner } from '../../ads/AdBanner';
-import { TicketDeleteSheet } from '../../ticket/components/TicketDeleteSheet';
-import { DrawNumbersCard } from '../../draw/components/DrawNumbersCard';
+import { HomeTopBar } from '../components/HomeTopBar';
+import { MyTickets } from '../components/MyTickets';
+import { Button } from '../../common/components/Button';
+import { UnderlineTabs } from '../../common/components/UnderlineTabs';
+import { ButtonKind } from '../../common/enums/button';
+import { RoundNav } from '../../round/components/RoundNav';
 import { RoundSelectSheet } from '../../round/components/RoundSelectSheet';
+import { DrawPanel } from '../../draw/components/DrawPanel';
+import { Celebration } from '../../draw/components/Celebration';
+import { DrawTabMessages } from '../../draw/enums/messages';
+import { TicketDeleteSheet } from '../../ticket/components/TicketDeleteSheet';
+import { PayoutSheet } from '../../ticket/components/PayoutSheet';
+import { AdBanner } from '../../ads/AdBanner';
 
 export default function HomeScreen(): React.ReactElement {
   const view: HomeView = useHome();
   const styles = useStyles(homeStyles);
-  const isLargeSystemText = useWindowDimensions().fontScale >= 1.8;
-  const scanAction = (
-        <Pressable onPress={view.onOpenScan} style={styles.ctaWrap}>
-          <View style={styles.cta}>
-            <AppText style={styles.ctaLabel}>{view.scanCtaLabel}</AppText>
-          </View>
-        </Pressable>
-  );
 
   return (
     <View style={styles.screen}>
       <SafeAreaView style={styles.screen}>
+        <HomeTopBar onOpenSettings={view.onOpenSettings} />
         <ScrollView
-          contentContainerStyle={view.isEmpty ? styles.scrollEmpty : styles.scroll}
+          contentContainerStyle={styles.scroll}
           refreshControl={<RefreshControl refreshing={view.isRefreshing} onRefresh={view.onRefresh} />}
         >
-          <HomeHeader onOpenSettings={view.onOpenSettings} />
-
-          <HomeHero {...view.hero} />
-
-          {view.drawnNumbers.map((draw) => (
-            <DrawNumbersCard key={draw.round} draw={draw} spacing={styles.drawCardSpacing} />
-          ))}
-
-          {view.inlineErrorMessage !== '' && (
-            <InlineRetryError message={view.inlineErrorMessage} onRetry={view.onRetry} />
+          <RoundNav {...view.roundNav} />
+          {view.drawTabs.length > 0 && (
+            <View style={styles.drawTabs}>
+              <UnderlineTabs tabs={view.drawTabs} accessibilityLabel={DrawTabMessages.LABEL} />
+            </View>
           )}
-
-          {view.isReady && view.isEmpty && <EmptyTicketArt />}
-
-          {view.hasPurchasedTickets && <PurchasedTickets {...view.purchasedTickets} />}
-
-          {view.isReady && <DrawAlertCard {...view.drawAlert} />}
-          {isLargeSystemText && scanAction}
+          <DrawPanel content={view.drawPanel} onRetry={view.onRetry} />
+          {view.isReady && <MyTickets {...view.myTickets} />}
+          <View style={styles.cta}>
+            <Button label={view.ctaLabel} kind={ButtonKind.PRIMARY} onPress={view.onOpenScan} />
+          </View>
         </ScrollView>
-
-        {!isLargeSystemText && scanAction}
-
-        <AdBanner />
+        {view.isAdVisible && <AdBanner />}
       </SafeAreaView>
 
       <RoundSelectSheet {...view.roundSelectSheet} />
-
-      <TicketDeleteSheet
-        isVisible={view.purchasedTickets.ticketDelete.isSheetOpen}
-        onCancel={view.purchasedTickets.ticketDelete.onCancel}
-        onConfirm={view.purchasedTickets.ticketDelete.onConfirm}
-      />
+      <TicketDeleteSheet {...view.myTickets.ticketDelete} />
+      <PayoutSheet {...view.myTickets.payoutGuide} />
 
       {view.celebrationState.isShown && (
         <Celebration celebration={view.celebrationState.celebration} onDismiss={view.onDismissCelebration} />

@@ -7,8 +7,7 @@ const React = require('react');
 const { Text, View } = require('react-native');
 
 const BannerAdSize = { LARGE_ANCHORED_ADAPTIVE_BANNER: 'LARGE_ANCHORED_ADAPTIVE_BANNER' };
-const AdEventType = { LOADED: 'loaded', CLOSED: 'closed' };
-const TestIds = { ADAPTIVE_BANNER: 'test-banner', INTERSTITIAL: 'test-interstitial' };
+const TestIds = { ADAPTIVE_BANNER: 'test-banner' };
 
 function BannerAd() {
   return React.createElement(
@@ -23,12 +22,4 @@ function BannerAd() {
   );
 }
 
-const InterstitialAd = {
-  createForAdRequest: () => ({
-    addAdEventListener: () => {},
-    load: () => {},
-    show: () => {},
-  }),
-};
-
-module.exports = { BannerAd, BannerAdSize, AdEventType, TestIds, InterstitialAd };
+module.exports = { BannerAd, BannerAdSize, TestIds };

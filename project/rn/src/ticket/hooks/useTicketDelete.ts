@@ -1,34 +1,37 @@
 import { useState } from 'react';
 import { removeTicket } from '../services/ticketService';
-import { TicketResultMessages } from '../enums/messages';
-import { notify } from '../../common/lib/notify';
+import type { TicketCardView } from '../lib/ticketCards';
+
+/** 시트가 닫혀 있으면 지울 용지가 없다 */
+export type TicketDeleteState = { isOpen: false } | { isOpen: true; ticketId: string; title: string; meta: string };
 
 export interface TicketDeleteView {
-  isSheetOpen: boolean;
+  state: TicketDeleteState;
   /** 지울 용지를 정해 확인 시트를 연다 — 홈은 넘겨 보는 용지마다 버튼이 있어 어느 용지인지 함께 받는다 */
-  onAsk: (ticketId: string) => void;
+  onAsk: (card: TicketCardView) => void;
   onCancel: () => void;
   onConfirm: () => void;
 }
 
 export function useTicketDelete(onDeleted: () => void): TicketDeleteView {
-  const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const [targetId, setTargetId] = useState('');
+  const [state, setState] = useState<TicketDeleteState>({ isOpen: false });
 
-  const remove = async (): Promise<void> => {
-    await removeTicket(targetId);
-    setIsSheetOpen(false);
-    notify.info(TicketResultMessages.DELETED);
+  const remove = async (ticketId: string): Promise<void> => {
+    await removeTicket(ticketId);
+    setState({ isOpen: false });
     onDeleted();
   };
 
   return {
-    isSheetOpen,
-    onAsk: (ticketId: string) => {
-      setTargetId(ticketId);
-      setIsSheetOpen(true);
+    state,
+    onAsk: (card: TicketCardView) => {
+      setState({ isOpen: true, ticketId: card.id, title: card.deleteTitle, meta: card.deleteMeta });
     },
-    onCancel: () => setIsSheetOpen(false),
-    onConfirm: () => void remove(),
+    onCancel: () => setState({ isOpen: false }),
+    onConfirm: () => {
+      if (state.isOpen) {
+        void remove(state.ticketId);
+      }
+    },
   };
 }
