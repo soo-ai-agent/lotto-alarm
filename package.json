@@ -18,6 +18,7 @@
     "e2e:build": "EXPO_E2E=1 expo export --platform web --output-dir e2e/dist --clear",
     "e2e": "npm run e2e:build && node e2e/capture.js",
     "onboarding:shots": "npm run e2e:build && node scripts/make-onboarding-shots.js",
+    "docs:shots": "npm run e2e:build && node scripts/make-doc-shots.js",
     "licenses": "node scripts/make-licenses.js"
   },
   "dependencies": {
