@@ -35,6 +35,7 @@ export interface ManualEntryView {
   hint: string;
   isSavable: boolean;
   alertAsk: AlertAskView;
+  onRemoveGame: () => void;
   onSave: () => void;
   onBack: () => void;
 }
@@ -90,6 +91,7 @@ export function useManualEntry(): ManualEntryView {
     hint,
     isSavable: manualGames.isSavable,
     alertAsk,
+    onRemoveGame: manualGames.onRemoveGame,
     onSave: () => void save(),
     onBack: () => navigation.goBack(),
   };

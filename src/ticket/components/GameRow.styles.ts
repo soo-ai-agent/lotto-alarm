@@ -35,6 +35,8 @@ export const gameRowStyles = (theme: Theme) => {
       flexGrow: 1,
       flexDirection: 'row' as const,
       justifyContent: 'space-between' as const,
+      // 글자를 키워 줄이 빠듯해도 공끼리 맞닿지 않는다 — 안 들어가면 결과가 아랫줄로 내려간다
+      gap: space.xs,
       maxWidth: ballSize.row * scale * BALLS_PER_GAME + space.sm * (BALLS_PER_GAME - 1),
     }),
     result: { marginLeft: 'auto' as const, minWidth: size.touch, alignItems: 'flex-end' as const },

@@ -9,5 +9,6 @@ interface AppTextProps extends TextProps {
 export function AppText({ style, ...props }: AppTextProps): React.ReactElement {
   const scale: number = useTextScale();
   const scaledStyle: TextStyle = { ...style, fontSize: style.fontSize * scale, lineHeight: style.lineHeight * scale };
-  return <Text {...props} style={scaledStyle} />;
+  // 한글은 낱말 단위로 줄을 바꾼다 — 기본값은 '실/물' 처럼 낱말 가운데에서 끊는다 (iOS 만 지원)
+  return <Text lineBreakStrategyIOS="hangul-word" {...props} style={scaledStyle} />;
 }

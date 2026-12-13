@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '../../common/components/AppText';
 import { Button } from '../../common/components/Button';
@@ -30,7 +30,14 @@ export default function ManualEntryScreen(): React.ReactElement {
         <View style={styles.body}>
           <GameTabs {...view.gameTabs} />
           <NumberSlots {...view.numberSlots} />
-          <SegmentedControl options={view.pickModes} accessibilityLabel={ManualEntryMessages.PICK_MODE_LABEL} />
+          <View style={styles.gameOptions}>
+            <View style={styles.pickModes}>
+              <SegmentedControl options={view.pickModes} accessibilityLabel={ManualEntryMessages.PICK_MODE_LABEL} />
+            </View>
+            <Pressable onPress={view.onRemoveGame} accessibilityRole="button" style={styles.removeButton}>
+              <AppText style={styles.removeLabel}>{ManualEntryMessages.REMOVE_GAME}</AppText>
+            </Pressable>
+          </View>
           <NumberPad {...view.numberPad} />
         </View>
       </ScrollView>

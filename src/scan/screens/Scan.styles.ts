@@ -5,7 +5,7 @@ import { palette, radius, size, space, typeScale } from '../../common/design/tok
 export const scanStyles = () => ({
   screen: { flex: 1, backgroundColor: palette.camera },
   camera: StyleSheet.absoluteFill,
-  overlay: { flex: 1 },
+  overlay: { flex: 1, backgroundColor: palette.cameraDim },
   manualWrap: { paddingHorizontal: space.screen, paddingBottom: space.xxl },
   manualButton: {
     minHeight: size.button,

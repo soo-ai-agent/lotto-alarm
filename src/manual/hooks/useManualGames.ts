@@ -24,8 +24,6 @@ export interface NumberSlotsView {
   pickedNumbers: PickedNumber[];
   /** 아직 고르지 않은 칸의 자리. 고른 번호 뒤부터 6번째 칸까지 */
   emptyPositions: number[];
-  /** 게임이 둘 이상이면 이 게임을 없애고, 하나뿐이면 고른 번호만 비운다 */
-  onRemoveGame: () => void;
 }
 
 export interface NumberKey {
@@ -42,12 +40,14 @@ export interface NumberPadView {
 export interface ManualGamesView {
   games: Game[];
   isSavable: boolean;
-  /** 저장 버튼 위 안내 — 덜 채운 첫 게임을 짚거나, 저장할 수 있는 게임 수를 알린다 */
+  /** 저장 버튼 위 안내 — 덜 채운 게임을 짚거나, 저장할 수 있는 게임 수를 알린다 */
   hint: string;
   gameTabs: GameTabsView;
   numberSlots: NumberSlotsView;
   pickModes: SelectOption[];
   numberPad: NumberPadView;
+  /** 게임이 둘 이상이면 이 게임을 없애고, 하나뿐이면 고른 번호만 비운다 */
+  onRemoveGame: () => void;
 }
 
 const ALL_NUMBERS: readonly number[] = Array.from(
@@ -74,7 +74,7 @@ export function useManualGames(): ManualGamesView {
   return {
     games,
     isSavable: games.every(isCompleteGame),
-    hint: toHint(games),
+    hint: toHint(games, activeGame),
     gameTabs: {
       tabs: games.map((game, index) => ({
         key: game.label,
@@ -90,13 +90,13 @@ export function useManualGames(): ManualGamesView {
         value, onRemove: () => updateActive({ numbers: withoutNumber(activeGame.numbers, value) }),
       })),
       emptyPositions: Array.from({ length: remaining }, (_, offset) => activeGame.numbers.length + offset),
-      onRemoveGame: () => {
-        if (games.length > 1) {
-          setEntry(withoutActiveGame(entry));
-        } else {
-          updateActive({ numbers: [] });
-        }
-      },
+    },
+    onRemoveGame: () => {
+      if (games.length > 1) {
+        setEntry(withoutActiveGame(entry));
+      } else {
+        updateActive({ numbers: [] });
+      }
     },
     pickModes: PICK_MODES.map((mode) => ({
       key: mode, label: mode, isSelected: activeGame.mode === mode, onSelect: () => updateActive({ mode }),
@@ -111,8 +111,9 @@ export function useManualGames(): ManualGamesView {
   };
 }
 
-function toHint(games: Game[]): string {
-  for (const game of games) {
+/** 보고 있는 게임이 덜 찼으면 그 게임을, 다 찼으면 덜 찬 다른 게임을 알린다 */
+function toHint(games: Game[], activeGame: Game): string {
+  for (const game of [activeGame, ...games]) {
     if (!isCompleteGame(game)) {
       return fillMessage(ManualEntryMessages.HINT_INCOMPLETE, {
         label: game.label, numberCount: NUMBERS_PER_GAME, pickedCount: game.numbers.length,
