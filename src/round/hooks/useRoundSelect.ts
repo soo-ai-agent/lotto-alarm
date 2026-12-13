@@ -44,6 +44,12 @@ export function useRoundSelect(
   initialRound: number,
 ): RoundSelect {
   const [choice, setChoice] = useState<RoundChoiceState>(toChoice(initialRound, currentRound));
+  // 화면이 열린 채 딥링크로 다른 회차가 들어오면 그 회차로 바꾼다
+  const [appliedInitialRound, setAppliedInitialRound] = useState(initialRound);
+  if (initialRound !== appliedInitialRound) {
+    setAppliedInitialRound(initialRound);
+    setChoice(toChoice(initialRound, currentRound));
+  }
   const [isVisible, setIsVisible] = useState(false);
   const [filter, setFilter] = useState(RoundFilter.ALL);
   const [roundCount, setRoundCount] = useState(ROUND_PAGE_SIZE);

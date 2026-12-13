@@ -2,6 +2,7 @@ import React from 'react';
 import { NavigationContainer, type LinkingOptions } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import * as Linking from 'expo-linking';
+import * as SplashScreen from 'expo-splash-screen';
 import { Route } from '../common/enums/routes';
 import type { RootStackParamList } from '../common/types/navigation';
 import Bootstrap from '../onboarding/screens/Bootstrap';
@@ -31,7 +32,8 @@ const linking: LinkingOptions<RootStackParamList> = {
 
 export function Router(): React.ReactElement {
   return (
-    <NavigationContainer linking={linking}>
+    // 딥링크로 열면 첫 화면이 Bootstrap 이 아니다 — 어느 화면으로 시작하든 여기서 네이티브 스플래시를 걷는다
+    <NavigationContainer linking={linking} onReady={() => void SplashScreen.hideAsync()}>
       <Stack.Navigator
         initialRouteName={Route.BOOTSTRAP}
         screenOptions={{ headerShown: false, animation: 'fade', animationDuration: 220 }}
