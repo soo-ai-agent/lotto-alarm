@@ -63,4 +63,4 @@ avdmanager create avd -n lotto-pixel -k "system-images;android-35;google_apis;ar
 - `.env` — AdMob 앱 ID 2개와 배너 광고 단위 ID 2개. `.env.example` 을 복사해 채운다.
   저장소는 공개 전제라 커밋하지 않고, 비어 있으면 `app.config.ts` 가 빌드를 멈춘다.
   EAS 빌드는 같은 이름을 `eas env:create` 로 넣는다
-- `app.json` — 번들 ID (지금은 `com.example.lottolog`)
+- `app.json` — 번들 ID (`ai.soo.lottoalarm`)

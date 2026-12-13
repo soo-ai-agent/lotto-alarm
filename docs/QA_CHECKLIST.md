@@ -16,11 +16,11 @@ npm run start:dev-client
 
 ```bash
 # iOS
-DB="$(xcrun simctl get_app_container booted com.example.lottolog data)/Documents/SQLite/lotto-log.db"
+DB="$(xcrun simctl get_app_container booted ai.soo.lottoalarm data)/Documents/SQLite/lotto-log.db"
 sqlite3 "$DB" "SELECT * FROM tickets;"
 
 # Android
-adb exec-out run-as com.example.lottolog sqlite3 files/SQLite/lotto-log.db "SELECT * FROM tickets;"
+adb exec-out run-as ai.soo.lottoalarm sqlite3 files/SQLite/lotto-log.db "SELECT * FROM tickets;"
 ```
 
 ## 목록
