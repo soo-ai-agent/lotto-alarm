@@ -1,4 +1,4 @@
-import { ballSize, space, tabularNumbers, typeScale } from '../../common/design/tokens';
+import { ballSize, radius, space, tabularNumbers, typeScale } from '../../common/design/tokens';
 import type { Theme } from '../../common/design/tokens';
 
 const PRIZE_ROW_MIN_HEIGHT: number = 56;
@@ -13,6 +13,17 @@ export const drawPanelStyles = (theme: Theme) => ({
     paddingBottom: space.xs,
     alignItems: 'center' as const,
     gap: space.md,
+  },
+  /** 남은 시간은 옅은 파랑 카드에 담아 홈에서 한눈에 띄게 한다 — 글자 색은 그대로 둬 누르는 것으로 보이지 않게 */
+  countdown: {
+    marginTop: space.md,
+    marginHorizontal: space.screen,
+    paddingVertical: space.lg,
+    paddingHorizontal: space.lg,
+    alignItems: 'center' as const,
+    gap: space.sm,
+    borderRadius: radius.card,
+    backgroundColor: theme.tint,
   },
   label: { ...typeScale.body, color: theme.muted, textAlign: 'center' as const },
   timeLeft: { ...typeScale.amount, ...tabularNumbers, color: theme.strong, textAlign: 'center' as const },

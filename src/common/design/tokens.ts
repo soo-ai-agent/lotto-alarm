@@ -39,7 +39,7 @@ export const lightTheme = {
   /** 누를 수 있는 것, 1·2등 강조 */
   primary: '#1F5BD8',
   onPrimary: '#FFFFFF',
-  /** 선택 상태 바탕, 저장 완료 표시 */
+  /** 선택 상태 바탕, 저장 완료 표시, 홈의 남은 시간 카드 */
   tint: '#E8F0FD',
   /** 삭제 확인 시트의 삭제 버튼에만 */
   danger: '#C62F2F',

@@ -23,7 +23,7 @@ export function DrawPanel({ content, onRetry }: DrawPanelProps): React.ReactElem
   switch (content.kind) {
     case DrawPanelKind.COUNTDOWN:
       return (
-        <View accessibilityLabel={DrawPanelMessages.LABEL} style={styles.panel}>
+        <View accessibilityLabel={DrawPanelMessages.LABEL} style={styles.countdown}>
           <AppText style={styles.label}>{content.label}</AppText>
           <AppText style={styles.timeLeft}>{content.timeLeft}</AppText>
           <AppText style={styles.note}>{content.note}</AppText>
