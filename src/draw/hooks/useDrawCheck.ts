@@ -74,7 +74,11 @@ export function useDrawCheck(): DrawCheck {
     if (!isDrawn(round)) {
       return;
     }
-    setCheckingRounds([round]);
+    // 이미 저장된 회차까지 확인 중으로 바꾸면 당첨번호·탭이 한 번 사라졌다 돌아온다
+    const known: DrawByRound = await loadDraws();
+    if (known[round] === undefined) {
+      setCheckingRounds([round]);
+    }
     const collected: CollectDrawsOutcome = await loadOrFetchDraws([round]);
     setDraws(collected.draws);
     setCheckingRounds([]);
