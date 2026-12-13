@@ -8,7 +8,7 @@ import type { SelectOption } from '../types/selectOption';
 interface UnderlineTabsProps {
   tabs: SelectOption[];
   accessibilityLabel: string;
-  /** 탭 줄 오른쪽 끝에 두는 조작 — 번호 직접 입력의 '게임 추가' 만 넘긴다 */
+  /** 마지막 탭 뒤에 두는 조작 — 번호 직접 입력의 '게임 추가' 만 넘긴다 */
   children?: React.ReactNode;
 }
 

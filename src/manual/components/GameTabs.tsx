@@ -7,7 +7,7 @@ import { ManualEntryMessages } from '../enums/messages';
 import { gameTabsStyles } from './GameTabs.styles';
 import type { GameTabsView } from '../hooks/useManualGames';
 
-/** 게임 탭 — 오른쪽 끝의 '게임 추가' 로 한 용지에 5게임까지 늘린다 */
+/** 게임 탭 — 마지막 탭 뒤의 '게임 추가' 로 한 용지에 5게임까지 늘린다 */
 export function GameTabs({ tabs, canAddGame, onAddGame }: GameTabsView): React.ReactElement {
   const styles = useStyles(gameTabsStyles);
 
