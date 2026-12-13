@@ -29,6 +29,7 @@ export const settingsStyles = (theme: Theme) => ({
     justifyContent: 'space-between' as const,
     gap: space.md,
   },
+  notice: { ...typeScale.caption, color: theme.muted, paddingTop: space.sm },
   linkIconSize: 20,
   linkIconColor: theme.muted,
 });

@@ -13,6 +13,8 @@ Expo SDK 57(React Native 0.86) · TypeScript · React Navigation · SQLite 로 �
 - [구조](docs/STRUCTURE.md) — 폴더와 도메인
 - [저장](docs/STORAGE.md) — 기기 안 SQLite 테이블
 - [용지 QR](docs/TICKET_QR.md) — QR 에 담긴 정보와 파싱 규칙
+- [테스트 케이스](docs/TEST_CASES.md) — 화면 기능별 확인 목록
+- [개인정보처리방침](docs/PRIVACY.md) — 앱 설정 화면과 스토어가 가리키는 문서
 - [E2E](e2e/README.md) — 웹 번들로 화면 흐름을 돌리는 하네스
 - [코드 규칙](CLAUDE.md) — 레이어, 화면 무상태, 결과 enum, 메시지 enum
 

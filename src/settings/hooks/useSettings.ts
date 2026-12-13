@@ -1,10 +1,11 @@
 import { useContext } from 'react';
+import { Linking } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useDrawAlert, type DrawAlertView } from '../../alert/hooks/useDrawAlert';
 import { useDevTools, type DevToolsView } from './useDevTools';
 import { ViewSettingsContext, type ViewSettings } from '../../common/design/viewSettingsContext';
 import { ColorMode, TextSize } from '../../common/enums/viewSettings';
-import { ColorModeMessages, TextSizeMessages } from '../enums/messages';
+import { ColorModeMessages, SettingsLinks, TextSizeMessages } from '../enums/messages';
 import { Route } from '../../common/enums/routes';
 import type { StackNavigation } from '../../common/types/navigation';
 import type { SelectOption } from '../../common/types/selectOption';
@@ -17,6 +18,7 @@ export interface SettingsView {
   devTools: DevToolsView;
   onChangeAlert: (isOn: boolean) => void;
   onOpenLicenses: () => void;
+  onOpenPrivacy: () => void;
   onBack: () => void;
 }
 
@@ -49,6 +51,7 @@ export function useSettings(): SettingsView {
     devTools,
     onChangeAlert: drawAlert.onChangeAlert,
     onOpenLicenses: () => navigation.navigate(Route.LICENSES),
+    onOpenPrivacy: () => void Linking.openURL(SettingsLinks.PRIVACY),
     onBack: () => navigation.goBack(),
   };
 }

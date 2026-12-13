@@ -8,6 +8,12 @@ export enum SettingsMessages {
   TEXT_SIZE = '글자 크기',
   INFO_SECTION = '정보',
   LICENSES = '오픈소스 라이선스',
+  PRIVACY = '개인정보처리방침',
+  UNOFFICIAL = '동행복권과 관계없는 개인 앱이에요. 당첨 결과는 동행복권 발표를 받아 보여 드려요.',
+}
+
+export enum SettingsLinks {
+  PRIVACY = 'https://github.com/soo-ai-agent/lotto-alarm-mobile/blob/main/docs/PRIVACY.md',
 }
 
 export enum ColorModeMessages {

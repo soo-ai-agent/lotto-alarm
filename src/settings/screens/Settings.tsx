@@ -55,6 +55,11 @@ export default function SettingsScreen(): React.ReactElement {
             <AppText style={styles.label}>{SettingsMessages.LICENSES}</AppText>
             <Icon name={IconName.CHEVRON_RIGHT} size={styles.linkIconSize} color={styles.linkIconColor} />
           </Pressable>
+          <Pressable onPress={view.onOpenPrivacy} accessibilityRole="link" style={styles.linkRow}>
+            <AppText style={styles.label}>{SettingsMessages.PRIVACY}</AppText>
+            <Icon name={IconName.CHEVRON_RIGHT} size={styles.linkIconSize} color={styles.linkIconColor} />
+          </Pressable>
+          <AppText style={styles.notice}>{SettingsMessages.UNOFFICIAL}</AppText>
 
           {view.isDevBuild && <DevTools {...view.devTools} />}
         </ScrollView>

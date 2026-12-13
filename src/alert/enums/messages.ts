@@ -1,5 +1,5 @@
 export enum DrawAlertMessages {
-  NOTIFICATION_TITLE = '동행복권 로또 추첨이 끝났어요',
+  NOTIFICATION_TITLE = '로또 추첨이 끝났어요',
   NOTIFICATION_BODY = '눌러서 이번 회차 결과를 확인하세요',
 }
 
