@@ -1,6 +1,8 @@
 import { disableDrawAlert, enableDrawAlert, loadAlertPermission } from '../services/drawAlertService';
 import { AlertPermission } from '../enums/alert';
 import { DRAW_ALERT_TIME } from '../../common/lib/round';
+import { getDatabase } from '../../common/storage/database';
+import type { SQLiteDatabase } from 'expo-sqlite';
 
 jest.mock('../api/drawAlert', () => ({
   readPermission: jest.fn(),
@@ -13,8 +15,10 @@ jest.mock('../api/drawAlert', () => ({
 
 const api = jest.requireMock('../api/drawAlert');
 
-beforeEach(() => {
+beforeEach(async () => {
   jest.clearAllMocks();
+  const database: SQLiteDatabase = await getDatabase();
+  await database.execAsync('DELETE FROM settings;');
 });
 
 describe('loadAlertPermission', () => {
@@ -53,6 +57,15 @@ describe('enableDrawAlert', () => {
     await enableDrawAlert();
     const exactAlarmOrder: number = api.requestExactAlarm.mock.invocationCallOrder[0];
     expect(exactAlarmOrder).toBeLessThan(api.scheduleWeeklyAlert.mock.invocationCallOrder[0]);
+  });
+
+  it('정확한 알람 설정 화면은 처음 켤 때 한 번만 연다', async () => {
+    api.requestPermission.mockResolvedValue({ granted: true, canAskAgain: false });
+
+    await enableDrawAlert();
+    await enableDrawAlert();
+    expect(api.requestExactAlarm).toHaveBeenCalledTimes(1);
+    expect(api.scheduleWeeklyAlert).toHaveBeenCalledTimes(2);
   });
 
   it('거부되면 예약하지 않는다', async () => {

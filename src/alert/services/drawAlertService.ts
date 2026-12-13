@@ -37,7 +37,7 @@ export async function loadAlertPermission(): Promise<AlertPermission> {
 export async function enableDrawAlert(): Promise<AlertPermission> {
   const permission: AlertPermission = toPermission(await requestPermission());
   if (permission === AlertPermission.GRANTED) {
-    await requestExactAlarm();
+    await requestExactAlarmOnce();
     await scheduleWeeklyAlert({
       title: DrawAlertMessages.NOTIFICATION_TITLE,
       body: DrawAlertMessages.NOTIFICATION_BODY,
@@ -47,6 +47,16 @@ export async function enableDrawAlert(): Promise<AlertPermission> {
     });
   }
   return permission;
+}
+
+// ponytail: 허용 여부를 읽는 API 가 지금 의존성에 없어 한 번만 묻는다. 거절한 사용자는 알림이 최대 1시간 늦는다 —
+// 다시 물어야 하면 canScheduleExactAlarms 를 읽는 네이티브 모듈을 붙인다
+async function requestExactAlarmOnce(): Promise<void> {
+  if ((await readSetting(SettingKey.EXACT_ALARM_ASKED)) !== '') {
+    return;
+  }
+  await writeSetting(SettingKey.EXACT_ALARM_ASKED, 'true');
+  await requestExactAlarm();
 }
 
 /** 개발 도구에서만 쓴다 — 앱을 내린 뒤 배너를 보려면 몇 초의 여유가 필요하다 */
